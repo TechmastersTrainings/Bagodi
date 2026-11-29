@@ -3,10 +3,11 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import styles from "./ProductDetailPage.module.css";
 import { defaultApiClient } from "@bagodi/api-client";
-import { Product, ProductVariant } from "@bagodi/shared-types";
+import { Product, ProductVariant, PaginatedResponse } from "@bagodi/shared-types";
 import { useAuth } from "@bagodi/authentication";
 import { ProductGallery } from "./components/ProductGallery";
 import { SizeChartModal } from "./components/SizeChartModal";
+import { ProductCard } from "../catalogue/components/ProductCard";
 import {
   Button,
   SkeletonCard,
@@ -14,17 +15,20 @@ import {
   ApiErrorCard,
 } from "@bagodi/shared-components";
 import {
-  ShoppingBag,
-  Zap,
   Heart,
   ShieldCheck,
   RotateCcw,
   Truck,
-  Ruler,
-  Check,
-  AlertTriangle,
+  ChevronRight,
+  ChevronLeft,
+  LayoutGrid,
+  Minus,
+  Plus,
+  Star,
 } from "lucide-react";
 import { formatPriceINR } from "@bagodi/utilities";
+
+type DetailTab = "description" | "shipping" | "care";
 
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -34,6 +38,8 @@ export const ProductDetailPage: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
+  const [quantity, setQuantity] = useState<number>(1);
+  const [activeTab, setActiveTab] = useState<DetailTab>("description");
   const [isSizeChartOpen, setIsSizeChartOpen] = useState<boolean>(false);
   const [cartSuccessNotice, setCartSuccessNotice] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
@@ -71,11 +77,25 @@ export const ProductDetailPage: React.FC = () => {
     retry: 1,
   });
 
-  // Resolve authoritative product from backend
   const product = productData;
   const isWishlisted = Boolean(
     product?.id && wishlistItems.some((item) => item.productId === product.id)
   );
+
+  // Related products in same category
+  const { data: relatedData } = useQuery<PaginatedResponse<Product>>({
+    queryKey: ["related-products", product?.category?.id],
+    queryFn: () =>
+      defaultApiClient.get<PaginatedResponse<Product>>("/products", {
+        params: { categoryId: product?.category?.id, pageSize: 5 },
+      }),
+    enabled: Boolean(product?.category?.id),
+    retry: false,
+  });
+
+  const relatedProducts = (relatedData?.items || [])
+    .filter((p) => p.id !== product?.id)
+    .slice(0, 4);
 
   // Extract unique sizes and colors from product variants
   const variants = product?.variants || [];
@@ -84,21 +104,19 @@ export const ProductDetailPage: React.FC = () => {
     new Set(variants.map((v) => JSON.stringify({ name: v.colorName, hex: v.colorHex })))
   ).map((str) => JSON.parse(str) as { name: string; hex?: string });
 
-  // Initialize selected size and color once product loads
   useEffect(() => {
     if (variants.length > 0) {
       const initialVariant = variants.find((v) => v.availableStock > 0) || variants[0];
       setSelectedSize(initialVariant.size);
       setSelectedColor(initialVariant.colorName);
+      setQuantity(1);
     }
   }, [product]);
 
-  // Resolve active variant based on selected size and color
   const activeVariant: ProductVariant | undefined = variants.find(
     (v) => v.size === selectedSize && (v.colorName === selectedColor || uniqueColors.length <= 1)
   ) || variants[0];
 
-  // 2. Add to Cart Mutation (Real Backend Endpoint)
   const addToCartMutation = useMutation({
     mutationFn: (payload: { variantId: string; variant_id: string; quantity: number }) =>
       defaultApiClient.post("/cart/items", payload),
@@ -116,7 +134,7 @@ export const ProductDetailPage: React.FC = () => {
       await addToCartMutation.mutateAsync({
         variantId: activeVariant.id,
         variant_id: activeVariant.id,
-        quantity: 1,
+        quantity,
       });
       navigate("/checkout");
     } catch (err) {
@@ -131,18 +149,35 @@ export const ProductDetailPage: React.FC = () => {
     addToCartMutation.mutate({
       variantId: activeVariant.id,
       variant_id: activeVariant.id,
-      quantity: 1,
+      quantity,
     });
+  };
+
+  const handleWishlist = () => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: `/product/${id}` } });
+      return;
+    }
+    if (product?.id) {
+      wishlistToggleMutation.mutate({
+        productId: product.id,
+        currentlyWishlisted: isWishlisted,
+      });
+    }
   };
 
   if (isLoading) {
     return (
-      <div className={styles.pdpGrid}>
-        <SkeletonCard height="560px" />
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-          <SkeletonCard height="40px" />
-          <SkeletonCard height="80px" />
-          <SkeletonCard height="160px" />
+      <div className={styles.modavePdpRoot}>
+        <div className={styles.container}>
+          <div className={styles.pdpGrid}>
+            <SkeletonCard height="560px" />
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              <SkeletonCard height="36px" />
+              <SkeletonCard height="72px" />
+              <SkeletonCard height="180px" />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -150,25 +185,33 @@ export const ProductDetailPage: React.FC = () => {
 
   if (error) {
     return (
-      <ApiErrorCard
-        title="Could not load garment details"
-        message="Failed to retrieve product information from the backend service."
-        onRetry={() => refetch()}
-      />
+      <div className={styles.modavePdpRoot}>
+        <div className={styles.container}>
+          <ApiErrorCard
+            title="Could not load garment details"
+            message="Failed to retrieve product information from the backend service."
+            onRetry={() => refetch()}
+          />
+        </div>
+      </div>
     );
   }
 
   if (!product) {
     return (
-      <EmptyState
-        title="Garment Not Found"
-        description="The requested garment is not available or has been discontinued."
-        action={
-          <Link to="/catalogue">
-            <Button size="sm">Browse Full Catalogue</Button>
-          </Link>
-        }
-      />
+      <div className={styles.modavePdpRoot}>
+        <div className={styles.container}>
+          <EmptyState
+            title="Garment Not Found"
+            description="The requested garment is not available or has been discontinued."
+            action={
+              <Link to="/catalogue">
+                <Button size="sm">Browse Full Catalogue</Button>
+              </Link>
+            }
+          />
+        </div>
+      </div>
     );
   }
 
@@ -177,223 +220,399 @@ export const ProductDetailPage: React.FC = () => {
   const discountPercent = mrp && mrp > sellingPrice ? Math.round(((mrp - sellingPrice) / mrp) * 100) : 0;
   const isOutOfStock = !activeVariant || activeVariant.availableStock <= 0;
   const isLowStock = activeVariant && activeVariant.availableStock > 0 && activeVariant.availableStock <= 3;
+  const hasRealRating = Number(product.reviewCount || 0) > 0 && Number(product.averageRating || 0) > 0;
 
   return (
-    <div className={styles.pdpContainer}>
-      {/* Breadcrumb Navigation */}
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumbs">
-        <Link to="/">Home</Link>
-        <span>/</span>
-        <Link to={`/catalogue?categoryId=${product.category?.id}`}>{product.category?.name || "Apparel"}</Link>
-        <span>/</span>
-        <span style={{ color: "var(--text-primary)" }}>{product.name}</span>
-      </nav>
+    <div className={styles.modavePdpRoot}>
+      <div className={styles.container}>
+        {/* 1. Modave Top Breadcrumb + Quick Grid Navigation */}
+        <div className={styles.topNavRow}>
+          <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+            <Link to="/" className={styles.breadcrumbLink}>Homepage</Link>
+            <ChevronRight size={13} className={styles.breadcrumbSep} />
+            <Link
+              to={`/catalogue?categoryId=${product.category?.id || ""}`}
+              className={styles.breadcrumbLink}
+            >
+              {product.category?.name || "Apparel"}
+            </Link>
+            <ChevronRight size={13} className={styles.breadcrumbSep} />
+            <span className={styles.breadcrumbCurrent}>{product.name}</span>
+          </nav>
 
-      <div className={styles.pdpGrid}>
-        {/* Left: Multi-Angle Image Gallery */}
-        <ProductGallery images={product.images || []} productName={product.name} />
+          <div className={styles.prevNextIcons}>
+            <button
+              type="button"
+              className={styles.navIconBtn}
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <Link to="/catalogue" className={styles.navIconBtn} aria-label="Back to catalogue grid">
+              <LayoutGrid size={16} />
+            </Link>
+          </div>
+        </div>
 
-        {/* Right: Product Details & Variant Resolution */}
-        <div className={styles.detailsArea}>
-          <div className={styles.brandHeader}>
-            <div className={styles.brandBadgeRow}>
-              <span className={styles.brandName}>{product.brand?.name || "Bagodi Collection"}</span>
-              <span className={styles.authenticityTag}>100% Authentic Handloom</span>
-            </div>
+        {/* 2. Two-Column Product Main */}
+        <div className={styles.pdpGrid}>
+          {/* Left: Vertical Thumbnails + 3:4 Portrait Gallery */}
+          <ProductGallery images={product.images || []} productName={product.name} />
+
+          {/* Right: Modave Product Info Stack */}
+          <div className={styles.detailsArea}>
+            <span className={styles.categoryKicker}>
+              {product.brand?.name || product.category?.name || "BAGODI COLLECTION"}
+            </span>
+
             <h1 className={styles.productTitle}>{product.name}</h1>
-          </div>
 
-          {/* Pricing Block */}
-          <div className={styles.priceBlock}>
-            <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
-            {mrp && mrp > sellingPrice && <span className={styles.mrp}>{formatPriceINR(mrp)}</span>}
-            {discountPercent > 0 && <span className={styles.discountPill}>{discountPercent}% OFF</span>}
-          </div>
-          <span className={styles.taxNotice}>Inclusive of all applicable GST taxes.</span>
+            {hasRealRating && (
+              <div className={styles.ratingRow}>
+                <div className={styles.starsRow}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={14}
+                      fill={i < Math.round(Number(product.averageRating)) ? "#181818" : "none"}
+                      color="#181818"
+                    />
+                  ))}
+                </div>
+                <span className={styles.reviewCountText}>({product.reviewCount} reviews)</span>
+              </div>
+            )}
 
-          {/* Color Selection (if multiple colors exist) */}
-          {uniqueColors.length > 1 && (
-            <div className={styles.sectionBlock}>
-              <div className={styles.sectionHeaderRow}>
-                <span className={styles.sectionLabel}>
-                  Color: <strong>{selectedColor}</strong>
-                </span>
-              </div>
-              <div className={styles.colorSwatches}>
-                {uniqueColors.map((c) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    title={c.name}
-                    className={`${styles.colorSwatchBtn} ${selectedColor === c.name ? styles.colorSwatchBtnActive : ""}`}
-                    style={{ backgroundColor: c.hex || "var(--bg-tertiary)" }}
-                    onClick={() => setSelectedColor(c.name)}
-                  />
-                ))}
-              </div>
+            {/* Price Row */}
+            <div className={styles.priceBlock}>
+              <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
+              {mrp && mrp > sellingPrice && (
+                <span className={styles.mrp}>{formatPriceINR(mrp)}</span>
+              )}
+              {discountPercent > 0 && (
+                <span className={styles.discountPill}>-{discountPercent}%</span>
+              )}
             </div>
-          )}
 
-          {/* Size Selection */}
-          <div className={styles.sectionBlock}>
-            <div className={styles.sectionHeaderRow}>
-              <span className={styles.sectionLabel}>Select Size</span>
+            {/* Short Description */}
+            <p className={styles.shortDesc}>
+              {product.description && !product.description.startsWith("http")
+                ? product.description
+                : "Authentic garment tailored with premium handpicked fabric and artisanal finish at Bagodi Flagship Boutique, Bidar."}
+            </p>
+
+            {/* Color Swatches */}
+            {uniqueColors.length > 1 && (
+              <div className={styles.variantBlock}>
+                <div className={styles.variantHeader}>
+                  <span className={styles.variantLabel}>
+                    Colors: <strong>{selectedColor}</strong>
+                  </span>
+                </div>
+                <div className={styles.colorSwatches}>
+                  {uniqueColors.map((c) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      title={c.name}
+                      className={`${styles.colorSwatchBtn} ${
+                        selectedColor === c.name ? styles.colorSwatchActive : ""
+                      }`}
+                      style={{ backgroundColor: c.hex || "#E5E5E5" }}
+                      onClick={() => setSelectedColor(c.name)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Size Selector */}
+            {uniqueSizes.length > 0 && (
+              <div className={styles.variantBlock}>
+                <div className={styles.variantHeader}>
+                  <span className={styles.variantLabel}>
+                    Size: <strong>{selectedSize}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.sizeGuideBtn}
+                    onClick={() => setIsSizeChartOpen(true)}
+                  >
+                    Size Guide
+                  </button>
+                </div>
+
+                <div className={styles.sizeGrid}>
+                  {uniqueSizes.map((sz) => {
+                    const variantForSize = variants.find(
+                      (v) => v.size === sz && (v.colorName === selectedColor || uniqueColors.length <= 1)
+                    );
+                    const hasStock = variantForSize && variantForSize.availableStock > 0;
+                    const isSelected = selectedSize === sz;
+
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        disabled={!hasStock}
+                        className={[
+                          styles.sizePillBtn,
+                          isSelected ? styles.sizePillActive : "",
+                          !hasStock ? styles.sizePillDisabled : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                        onClick={() => setSelectedSize(sz)}
+                      >
+                        {sz}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Stock Status Line */}
+            {isOutOfStock ? (
+              <p className={styles.stockOutText}>Out of stock in this variant.</p>
+            ) : isLowStock ? (
+              <p className={styles.stockLowText}>
+                Only {activeVariant.availableStock} left in stock at Bidar Flagship Store.
+              </p>
+            ) : null}
+
+            {/* Quantity + Add to Cart + Wishlist */}
+            <div className={styles.quantityRow}>
+              <span className={styles.variantLabel}>Quantity:</span>
+            </div>
+            <div className={styles.ctaRow}>
+              <div className={styles.qtyStepper} aria-label="Quantity selector">
+                <button
+                  type="button"
+                  className={styles.qtyBtn}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className={styles.qtyValue}>{quantity}</span>
+                <button
+                  type="button"
+                  className={styles.qtyBtn}
+                  onClick={() =>
+                    setQuantity((q) =>
+                      Math.min(activeVariant?.availableStock || 10, q + 1)
+                    )
+                  }
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+
               <button
                 type="button"
-                className={styles.sizeChartTrigger}
-                onClick={() => setIsSizeChartOpen(true)}
+                className={styles.addToCartBtn}
+                disabled={isOutOfStock || !activeVariant || addToCartMutation.isPending}
+                onClick={handleAddToBag}
               >
-                <Ruler size={14} /> Size Chart
+                {addToCartMutation.isPending
+                  ? "ADDING..."
+                  : isOutOfStock
+                  ? "SOLD OUT"
+                  : `ADD TO CART — ${formatPriceINR(sellingPrice * quantity)}`}
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.wishlistCircleBtn} ${isWishlisted ? styles.wishlistActive : ""}`}
+                aria-label="Save to Wishlist"
+                onClick={handleWishlist}
+              >
+                <Heart
+                  size={18}
+                  fill={isWishlisted ? "#E43131" : "none"}
+                  color={isWishlisted ? "#E43131" : "#181818"}
+                />
               </button>
             </div>
 
-            <div className={styles.sizeGrid}>
-              {uniqueSizes.map((sz) => {
-                const variantForSize = variants.find(
-                  (v) => v.size === sz && (v.colorName === selectedColor || uniqueColors.length <= 1)
-                );
-                const hasStock = variantForSize && variantForSize.availableStock > 0;
-                const isSelected = selectedSize === sz;
-
-                return (
-                  <button
-                    key={sz}
-                    type="button"
-                    disabled={!hasStock}
-                    className={[
-                      styles.sizeButton,
-                      isSelected ? styles.sizeButtonActive : "",
-                      !hasStock ? styles.sizeButtonDisabled : "",
-                    ].filter(Boolean).join(" ")}
-                    onClick={() => setSelectedSize(sz)}
-                  >
-                    <span>{sz}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Live Stock Availability Alert */}
-            {isOutOfStock ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--text-xs)", color: "var(--status-danger)" }}>
-                <AlertTriangle size={14} /> Out of stock in this size. Please select another variant.
-              </div>
-            ) : isLowStock ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--text-xs)", color: "var(--status-warning)" }}>
-                <AlertTriangle size={14} /> Hurry! Only {activeVariant.availableStock} piece(s) left in stock.
-              </div>
-            ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--text-xs)", color: "var(--status-success)" }}>
-                <Check size={14} /> Ready for immediate dispatch from Bidar Flagship Store.
-              </div>
-            )}
-          </div>
-
-          {/* SKU & Barcode Metadata */}
-          {activeVariant && (
-            <div className={styles.skuDetails}>
-              <span>SKU: {activeVariant.sku}</span>
-              <span>•</span>
-              <span>Barcode: {activeVariant.barcode}</span>
-            </div>
-          )}
-
-          {/* Action Buttons: Buy Now + Add to Bag + Wishlist */}
-          <div className={styles.actionsContainer}>
+            {/* Buy It Now Outlined Pill */}
             <button
               type="button"
-              className={styles.buyNowActionBtn}
+              className={styles.buyNowBtn}
               disabled={isOutOfStock || !activeVariant || isBuyingNow}
               onClick={handleBuyNow}
             >
-              <Zap size={18} fill="#FFFFFF" />
-              <span>{isBuyingNow ? "Processing..." : "Buy Now"}</span>
+              {isBuyingNow ? "PROCESSING..." : "BUY IT NOW"}
             </button>
 
-            <button
-              type="button"
-              className={styles.addToBagActionBtn}
-              disabled={isOutOfStock || !activeVariant || addToCartMutation.isPending}
-              onClick={handleAddToBag}
-            >
-              <ShoppingBag size={18} />
-              <span>{addToCartMutation.isPending ? "Adding..." : isOutOfStock ? "Sold Out" : "Add to Bag"}</span>
-            </button>
-
-            <button
-              type="button"
-              className={styles.wishlistBtn}
-              aria-label="Save to Wishlist"
-              onClick={() => {
-                if (!isAuthenticated) {
-                  navigate("/login", { state: { from: `/product/${id}` } });
-                  return;
-                }
-                if (product?.id) {
-                  wishlistToggleMutation.mutate({
-                    productId: product.id,
-                    currentlyWishlisted: isWishlisted,
-                  });
-                }
-              }}
-            >
-              <Heart
-                size={20}
-                fill={isWishlisted ? "#6B1E2B" : "none"}
-                color={isWishlisted ? "#6B1E2B" : "#1C1714"}
-              />
-            </button>
-          </div>
-
-          {cartSuccessNotice && (
-            <div style={{ padding: "var(--space-3)", background: "var(--status-success-bg)", border: "1px solid var(--status-success-border)", borderRadius: "var(--radius-md)", color: "var(--status-success)", fontSize: "var(--text-xs)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span>Item added to your bag!</span>
-              <Link to="/cart" style={{ textDecoration: "underline", fontWeight: "bold" }}>
-                View Bag & Checkout
-              </Link>
-            </div>
-          )}
-
-          {/* Guarantees & Assurances */}
-          <div className={styles.assuranceList}>
-            <div className={styles.assuranceItem}>
-              <Truck size={18} style={{ color: "var(--accent-primary)" }} />
-              <span>Standard delivery available across Karnataka and pan-India.</span>
-            </div>
-            <div className={styles.assuranceItem}>
-              <RotateCcw size={18} style={{ color: "var(--accent-primary)" }} />
-              <span>
-                {product.returnEligible
-                  ? `${product.returnWindowDays || 7}-Day Hassle-Free Returns & Size Exchanges`
-                  : "Final Sale: Not eligible for return."}
-              </span>
-            </div>
-            <div className={styles.assuranceItem}>
-              <ShieldCheck size={18} style={{ color: "var(--accent-primary)" }} />
-              <span>100% Authentic Handpicked Fabric • Inspected by TechMasters / Bagodi</span>
-            </div>
-          </div>
-
-          {/* Garment Details & Description */}
-          <div className={styles.accordionSection}>
-            <h3 className={styles.accordionTitle}>Garment Details & Heritage Craft</h3>
-            <p className={styles.descriptionText}>
-              {product.description && !product.description.startsWith("http")
-                ? product.description
-                : "Authentic premium garment tailored with highest quality materials and artisanal finish at Bagodi Flagship Boutique."}
-            </p>
-            {product.fabricDetails && (
-              <p className={styles.descriptionText}>
-                <strong>Fabric & Weave:</strong> {product.fabricDetails}
-              </p>
+            {cartSuccessNotice && (
+              <div className={styles.cartNotice}>
+                <span>Added to your shopping bag.</span>
+                <Link to="/cart" className={styles.cartNoticeLink}>
+                  View Bag &amp; Checkout
+                </Link>
+              </div>
             )}
-            {product.careInstructions && (
-              <p className={styles.descriptionText}>
-                <strong>Care Instructions:</strong> {product.careInstructions}
-              </p>
-            )}
+
+            {/* Delivery & Return Assurances */}
+            <div className={styles.assuranceList}>
+              <div className={styles.assuranceItem}>
+                <Truck size={18} strokeWidth={1.6} />
+                <span>
+                  Estimated Delivery: <strong>2–5 days</strong> across Karnataka &amp; pan-India.
+                </span>
+              </div>
+              <div className={styles.assuranceItem}>
+                <RotateCcw size={18} strokeWidth={1.6} />
+                <span>
+                  {product.returnEligible
+                    ? `Return within ${product.returnWindowDays || 7} days of purchase.`
+                    : "Final Sale: Not eligible for return."}
+                </span>
+              </div>
+              <div className={styles.assuranceItem}>
+                <ShieldCheck size={18} strokeWidth={1.6} />
+                <span>100% Authentic BAGODI Heritage • In-store alteration available in Bidar.</span>
+              </div>
+            </div>
+
+            {/* Product Meta List */}
+            <div className={styles.metaList}>
+              {activeVariant?.sku && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaKey}>SKU:</span>
+                  <span className={styles.metaVal}>{activeVariant.sku}</span>
+                </div>
+              )}
+              <div className={styles.metaRow}>
+                <span className={styles.metaKey}>Brand:</span>
+                <span className={styles.metaVal}>{product.brand?.name || "Bagodi"}</span>
+              </div>
+              <div className={styles.metaRow}>
+                <span className={styles.metaKey}>Available:</span>
+                <span className={styles.metaVal}>{isOutOfStock ? "Out of stock" : "In stock"}</span>
+              </div>
+              {product.category?.name && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaKey}>Category:</span>
+                  <span className={styles.metaVal}>{product.category.name}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Safe Checkout Strip */}
+            <div className={styles.safeCheckoutRow}>
+              <span className={styles.safeCheckoutLabel}>Guaranteed safe checkout:</span>
+              <div className={styles.paymentBadges}>
+                <span className={styles.payBadge}>UPI</span>
+                <span className={styles.payBadge}>VISA</span>
+                <span className={styles.payBadge}>MASTERCARD</span>
+                <span className={styles.payBadge}>RUPAY</span>
+                <span className={styles.payBadge}>COD</span>
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* 3. Modave Centered Tabbed Details Section */}
+        <section className={styles.tabsSection}>
+          <div className={styles.tabHeaders} role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "description"}
+              className={`${styles.tabBtn} ${activeTab === "description" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("description")}
+            >
+              Description
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "shipping"}
+              className={`${styles.tabBtn} ${activeTab === "shipping" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("shipping")}
+            >
+              Shipping &amp; Returns
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "care"}
+              className={`${styles.tabBtn} ${activeTab === "care" ? styles.tabBtnActive : ""}`}
+              onClick={() => setActiveTab("care")}
+            >
+              Care &amp; Tailoring
+            </button>
+          </div>
+
+          <div className={styles.tabContentBox}>
+            {activeTab === "description" && (
+              <div className={styles.tabTwoCol}>
+                <div>
+                  <h3 className={styles.tabSubHeading}>{product.name.toUpperCase()}</h3>
+                  <p className={styles.tabParagraph}>
+                    {product.description && !product.description.startsWith("http")
+                      ? product.description
+                      : "Curated at Bagodi Flagship Boutique, Bidar. Crafted with authentic materials, balanced proportions, and enduring comfort for celebratory and everyday occasions."}
+                  </p>
+                </div>
+                <div>
+                  <h3 className={styles.tabSubHeading}>FABRIC &amp; SPECIFICATIONS</h3>
+                  <ul className={styles.tabList}>
+                    {product.fabricDetails && <li>Fabric &amp; Weave: {product.fabricDetails}</li>}
+                    <li>Inclusive of all applicable GST taxes</li>
+                    <li>Quality inspected at Bagodi Flagship Store, Bidar</li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "shipping" && (
+              <div className={styles.tabTwoCol}>
+                <div>
+                  <h3 className={styles.tabSubHeading}>DISPATCH &amp; DELIVERY</h3>
+                  <p className={styles.tabParagraph}>
+                    Orders are dispatched directly from Bagodi Shopping Mall, Meenakshi Tower, Udgir Road, Bidar. Standard delivery takes 2–5 business days across Karnataka and pan-India.
+                  </p>
+                </div>
+                <div>
+                  <h3 className={styles.tabSubHeading}>RETURNS &amp; EXCHANGES</h3>
+                  <p className={styles.tabParagraph}>
+                    {product.returnEligible
+                      ? `Eligible for hassle-free returns and size exchanges within ${product.returnWindowDays || 7} days of delivery in unused condition with original tags.`
+                      : "This item is marked Final Sale and is not eligible for return."}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "care" && (
+              <div>
+                <h3 className={styles.tabSubHeading}>GARMENT CARE &amp; ALTERATIONS</h3>
+                <p className={styles.tabParagraph}>
+                  {product.careInstructions ||
+                    "Dry clean recommended for pure silks, embroidered ethnic wear, and tailored wool suiting. Complimentary in-store tailoring and alterations are available at our Bidar flagship store."}
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 4. Related Products Section */}
+        {relatedProducts.length > 0 && (
+          <section className={styles.relatedSection}>
+            <h2 className={styles.relatedHeading}>Related Products</h2>
+            <div className={styles.relatedGrid}>
+              {relatedProducts.map((rel) => (
+                <ProductCard key={rel.id} product={rel} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Size Chart Modal */}

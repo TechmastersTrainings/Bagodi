@@ -1,10 +1,10 @@
+import "@bagodi/design-system/css";
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@bagodi/authentication";
 import { AppRoutes } from "./routes/AppRoutes";
 import { Button } from "@bagodi/shared-components";
-import "@bagodi/design-system/css";
 
 interface ErrorBoundaryProps {
   children: ReactNode;

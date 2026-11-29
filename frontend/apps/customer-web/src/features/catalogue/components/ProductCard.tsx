@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { defaultApiClient } from "@bagodi/api-client";
 import styles from "./ProductCard.module.css";
 import { Product } from "@bagodi/shared-types";
-import { Heart, ShoppingBag, Star } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import { formatPriceINR } from "@bagodi/utilities";
 
 export interface ProductCardProps {
@@ -12,6 +12,7 @@ export interface ProductCardProps {
   onWishlistToggle?: (productId: string) => void;
   isWishlisted?: boolean;
   onAddToBag?: (product: Product) => void;
+  layout?: "grid" | "list";
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -19,23 +20,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onWishlistToggle,
   isWishlisted = false,
   onAddToBag,
+  layout = "grid",
 }) => {
   const queryClient = useQueryClient();
   const [isImgLoaded, setIsImgLoaded] = useState(false);
   const [isHeartBumping, setIsHeartBumping] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   const images = product.images || [];
   const primaryImage = images.find((img) => img.isPrimary) || images[0];
   const alternateImage = images.find((img) => img.url && img.url !== primaryImage?.url) || null;
 
-  const firstVariant = product.variants?.[0];
+  const variants = product.variants || [];
+  const firstVariant = variants[0];
   const sellingPrice = Number(firstVariant ? firstVariant.sellingPrice : product.basePrice || 0);
   const mrp = firstVariant?.mrp != null ? Number(firstVariant.mrp) : 0;
   const hasDiscount = mrp > sellingPrice;
+  const discountPercent = hasDiscount ? Math.round(((mrp - sellingPrice) / mrp) * 100) : 0;
 
-  const reviewCount = Number(product.reviewCount || 0);
-  const averageRating = Number(product.averageRating || 0);
-  const hasRealRating = reviewCount > 0 && averageRating > 0;
+  const colorSwatches = Array.from(
+    new Map(
+      variants
+        .filter((v) => v.colorHex || v.colorName)
+        .map((v) => [v.colorName || v.colorHex || "", { name: v.colorName, hex: v.colorHex || "#181818" }])
+    ).values()
+  ).slice(0, 4);
 
   const productHref = `/product/${product.slug || product.id}`;
 
@@ -53,6 +62,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["customer-cart"] });
+      setAddedFeedback(true);
+      window.setTimeout(() => setAddedFeedback(false), 1800);
     },
   });
 
@@ -61,6 +72,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.stopPropagation();
     if (onAddToBag) {
       onAddToBag(product);
+      setAddedFeedback(true);
+      window.setTimeout(() => setAddedFeedback(false), 1800);
       return;
     }
     internalAddToBagMutation.mutate(product);
@@ -74,8 +87,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     onWishlistToggle?.(product.id);
   };
 
+  const isAdding = internalAddToBagMutation.isPending;
+
   return (
-    <article className={styles.cardRoot}>
+    <article className={`${styles.cardRoot} ${layout === "list" ? styles.cardList : ""}`}>
       <div
         className={`${styles.imageStage} ${
           alternateImage ? styles.hasSecondImage : styles.zoomOnlyHover
@@ -99,68 +114,84 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <img
               src={alternateImage.url}
               alt=""
-              aria-hidden="true"
               className={styles.secondaryImg}
               loading="lazy"
             />
           )}
         </Link>
 
-        {hasDiscount && <span className={styles.saleTag}>Sale</span>}
+        {/* Top-left Discount Pill (-25%) */}
+        {discountPercent > 0 && (
+          <span className={styles.saleBadge}>-{discountPercent}%</span>
+        )}
 
-        {onWishlistToggle && (
+        {/* Top-right Circular Action Icons (Wishlist + Quick View) */}
+        <div className={styles.listProductBtn}>
           <button
             type="button"
-            className={`${styles.wishlistBtn} ${isHeartBumping ? styles.heartBump : ""}`}
+            className={`${styles.circleActionBtn} ${isWishlisted ? styles.circleActionActive : ""} ${
+              isHeartBumping ? styles.heartBump : ""
+            }`}
             onClick={handleWishlistClick}
-            aria-label={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
+            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            title={isWishlisted ? "Saved in wishlist" : "Save to wishlist"}
           >
             <Heart
-              size={15}
-              fill={isWishlisted ? "#6B1E2B" : "none"}
-              color={isWishlisted ? "#6B1E2B" : "#1C1714"}
+              size={16}
+              strokeWidth={1.7}
+              fill={isWishlisted ? "#E43131" : "none"}
+              color={isWishlisted ? "#E43131" : "#181818"}
             />
           </button>
-        )}
+          <Link
+            to={productHref}
+            className={styles.circleActionBtn}
+            aria-label={`View ${product.name}`}
+            title="View Product"
+          >
+            <Eye size={16} strokeWidth={1.7} color="#181818" />
+          </Link>
+        </div>
 
-        <button
-          type="button"
-          className={styles.quickAddDesktopBtn}
-          onClick={handleQuickAdd}
-          disabled={internalAddToBagMutation.isPending}
-        >
-          <ShoppingBag size={13} />
-          <span>Quick Add</span>
-        </button>
-
-        <button
-          type="button"
-          className={styles.quickAddMobileBtn}
-          onClick={handleQuickAdd}
-          disabled={internalAddToBagMutation.isPending}
-          aria-label={`Add ${product.name} to bag`}
-        >
-          <ShoppingBag size={15} />
-        </button>
+        {/* Bottom-inside-image Pill ADD TO CART Button */}
+        <div className={styles.listBtnMain}>
+          <button
+            type="button"
+            className={styles.addToCartPill}
+            onClick={handleQuickAdd}
+            disabled={isAdding}
+          >
+            {isAdding ? "ADDING..." : addedFeedback ? "ADDED TO CART" : "ADD TO CART"}
+          </button>
+        </div>
       </div>
 
-      <div className={styles.cardBody}>
-        <Link to={productHref} className={styles.titleLink}>
-          <h3 className={styles.productName}>{product.name}</h3>
+      <div className={styles.cardInfo}>
+        <Link to={productHref} className={styles.productTitle}>
+          {product.name}
         </Link>
 
-        {hasRealRating && (
-          <div className={styles.ratingRow}>
-            <Star size={12} fill="#8A6A2F" color="#8A6A2F" />
-            <span className={styles.ratingScore}>{averageRating.toFixed(1)}</span>
-            <span className={styles.ratingCount}>({reviewCount})</span>
-          </div>
+        <div className={styles.priceRow}>
+          {hasDiscount && <span className={styles.oldPrice}>{formatPriceINR(mrp)}</span>}
+          <span className={styles.currentPrice}>{formatPriceINR(sellingPrice)}</span>
+        </div>
+
+        {layout === "list" && product.description && !product.description.startsWith("http") && (
+          <p className={styles.listDesc}>{product.description}</p>
         )}
 
-        <div className={styles.priceRow}>
-          <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
-          {hasDiscount && <span className={styles.mrp}>{formatPriceINR(mrp)}</span>}
-        </div>
+        {colorSwatches.length > 1 && (
+          <div className={styles.swatchRow} aria-label="Available colors">
+            {colorSwatches.map((swatch, idx) => (
+              <span
+                key={`${swatch.name}-${idx}`}
+                className={`${styles.swatchDot} ${idx === 0 ? styles.swatchDotActive : ""}`}
+                style={{ backgroundColor: swatch.hex }}
+                title={swatch.name}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );

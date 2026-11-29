@@ -1,37 +1,41 @@
-/* Quiet Luxury Minimal Product Card (4:5 aspect ratio · consistent framing) */
+/* Modave Faithful Product Card — Kumbh Sans · #181818 · 8px radius · 1:1.33 aspect */
 
 .cardRoot {
+  font-family: "Kumbh Sans", sans-serif;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-  transition: border-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: transparent;
 }
 
-.cardRoot:hover {
-  border-color: var(--border-prominent);
+.cardList {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #E9E9E9;
 }
 
 .imageStage {
   position: relative;
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  aspect-ratio: 1 / 1.33;
+  border-radius: 8px;
   overflow: hidden;
-  background-color: var(--bg-secondary);
+  background-color: #F7F7F7;
 }
 
 .imgLoading::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(90deg, #F3ECE1 25%, #FAF6EF 50%, #F3ECE1 75%);
+  background: linear-gradient(90deg, #F3F3F3 0%, #FAFAFA 50%, #F3F3F3 100%);
   background-size: 200% 100%;
-  animation: ivoryCardShimmer 1.4s ease-in-out infinite;
+  animation: cardShimmer 1.4s infinite ease-in-out;
+  z-index: 1;
 }
 
-@keyframes ivoryCardShimmer {
+@keyframes cardShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
@@ -40,7 +44,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  position: relative;
 }
 
 .primaryImg,
@@ -48,15 +51,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
-  filter: saturate(0.92);
+  object-position: center 20%;
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease;
 }
 
 .primaryImg {
   opacity: 0;
-  transition:
-    opacity 450ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .imgReady {
@@ -67,208 +67,248 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  z-index: 2;
-  transition: opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (hover: hover) {
-  .hasSecondImage:hover .secondaryImg {
-    opacity: 1;
-  }
+.hasSecondImage:hover .secondaryImg {
+  opacity: 1;
+  transform: scale(1.04);
+}
 
-  .zoomOnlyHover:hover .primaryImg {
-    transform: scale(1.05);
-  }
+.zoomOnlyHover:hover .primaryImg {
+  transform: scale(1.05);
 }
 
 .fallbackImgPlaceholder {
   width: 100%;
   height: 100%;
-  background-color: var(--bg-secondary);
+  background: #F4F4F4;
 }
 
-.saleTag {
+/* Top-left -25% Sale Badge */
+.saleBadge {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 12px;
+  left: 12px;
   z-index: 3;
-  padding: 3px 9px;
-  background-color: var(--accent);
-  color: #FAF6EF;
-  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background-color: #E43131;
+  color: #FFFFFF;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 2px;
+  line-height: 1.2;
 }
 
-.wishlistBtn {
+/* Top-right Circular Action Buttons */
+.listProductBtn {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 4;
-  width: 34px;
-  height: 34px;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.imageStage:hover .listProductBtn {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.circleActionBtn {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background-color: rgba(250, 246, 239, 0.9);
-  border: 1px solid rgba(28, 23, 20, 0.1);
+  background-color: #FFFFFF;
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
-.wishlistBtn:hover {
-  background-color: #FAF6EF;
+.circleActionBtn:hover {
+  background-color: #181818;
+}
+
+.circleActionBtn:hover svg {
+  stroke: #FFFFFF;
+}
+
+.circleActionActive svg {
+  stroke: #E43131;
 }
 
 .heartBump {
-  animation: productHeartBump 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: heartPop 0.35s ease;
 }
 
-@keyframes productHeartBump {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.15); }
-  100% { transform: scale(1); }
+@keyframes heartPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
 }
 
-.quickAddDesktopBtn {
+/* Bottom Pill ADD TO CART */
+.listBtnMain {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 4;
-  height: 38px;
-  background-color: rgba(28, 23, 20, 0.92);
-  color: #FAF6EF;
-  border: 1px solid var(--primary);
-  border-radius: 2px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
   opacity: 0;
   transform: translateY(10px);
-  transition:
-    opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    background-color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.cardRoot:hover .quickAddDesktopBtn,
-.cardRoot:focus-within .quickAddDesktopBtn {
+.imageStage:hover .listBtnMain {
   opacity: 1;
   transform: translateY(0);
 }
 
-.quickAddDesktopBtn:hover {
-  background-color: #2E2621;
+.addToCartPill {
+  width: 100%;
+  height: 40px;
+  border-radius: 99px;
+  border: none;
+  background-color: #FFFFFF;
+  color: #181818;
+  font-family: "Kumbh Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-.quickAddMobileBtn {
-  display: none;
+.addToCartPill:hover:not(:disabled) {
+  background-color: #181818;
+  color: #FFFFFF;
 }
 
-.cardBody {
-  padding: 14px 14px 16px;
+.addToCartPill:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Card Info Below Image */
+.cardInfo {
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background-color: var(--surface);
 }
 
-.titleLink {
-  display: block;
-}
-
-.productName {
-  font-family: var(--font-serif);
-  font-style: normal;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--primary);
+.productTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #181818;
+  text-decoration: none;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: color 0.2s ease;
 }
 
-.titleLink:hover .productName {
-  color: var(--gold-text);
-}
-
-.ratingRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.ratingScore {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.ratingCount {
-  color: var(--text-muted);
+.productTitle:hover {
+  color: #E43131;
 }
 
 .priceRow {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
 }
 
-.sellingPrice {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.mrp {
-  font-size: 13px;
-  color: var(--text-muted);
+.oldPrice {
+  font-size: 14px;
+  font-weight: 400;
+  color: #A0A0A0;
   text-decoration: line-through;
 }
 
-@media (max-width: 768px) {
-  .quickAddDesktopBtn {
-    display: none;
-  }
-
-  .quickAddMobileBtn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 4;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background-color: rgba(250, 246, 239, 0.94);
-    border: 1px solid rgba(28, 23, 20, 0.14);
-    color: var(--primary);
-    box-shadow: var(--shadow-sm);
-  }
+.currentPrice {
+  font-size: 16px;
+  font-weight: 600;
+  color: #181818;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .imgLoading::before,
-  .primaryImg,
-  .secondaryImg,
-  .heartBump,
-  .quickAddDesktopBtn {
-    animation: none;
-    transition: none;
+.listDesc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4D4E4F;
+  margin-top: 4px;
+  max-width: 560px;
+}
+
+.swatchRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.swatchDot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 24, 24, 0.16);
+  padding: 2px;
+}
+
+.swatchDotActive {
+  outline: 1.5px solid #181818;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .cardList {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .listProductBtn {
+    opacity: 1;
+    transform: none;
+    top: 8px;
+    right: 8px;
+  }
+
+  .circleActionBtn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .listBtnMain {
+    opacity: 1;
+    transform: none;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .addToCartPill {
+    height: 34px;
+    font-size: 11px;
+  }
+
+  .saleBadge {
+    top: 8px;
+    left: 8px;
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .productTitle,
+  .currentPrice {
+    font-size: 14px;
   }
 }

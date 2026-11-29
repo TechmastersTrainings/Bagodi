@@ -37,11 +37,7 @@ h1, h2, h3, h4 {
   outline-offset: 2px;
 }
 
-button,
-input,
-optgroup,
-select,
-textarea {
+:where(button, input, optgroup, select, textarea) {
   font-family: inherit;
   font-size: 100%;
   font-weight: inherit;
@@ -51,15 +47,11 @@ textarea {
   padding: 0;
 }
 
-button,
-select {
+:where(button, select) {
   text-transform: none;
 }
 
-button,
-[type='button'],
-[type='reset'],
-[type='submit'] {
+:where(button, [type='button'], [type='reset'], [type='submit']) {
   -webkit-appearance: button;
   appearance: button;
   background-color: transparent;

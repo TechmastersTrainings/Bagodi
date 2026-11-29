@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@bagodi/authentication";
 import styles from "./CataloguePage.module.css";
@@ -15,15 +15,15 @@ import { ProductCard } from "./components/ProductCard";
 import {
   Search,
   X,
-  ChevronLeft,
   ChevronRight,
   ChevronDown,
-  LayoutGrid,
-  Grid3X3,
   SlidersHorizontal,
-  Sparkles,
+  List,
+  Check,
 } from "lucide-react";
 import { useDebounce } from "@bagodi/utilities";
+
+type GridDensity = "list" | "two" | "three" | "four" | "five";
 
 export const CataloguePage: React.FC = () => {
   const navigate = useNavigate();
@@ -46,8 +46,9 @@ export const CataloguePage: React.FC = () => {
   // UI States
   const [searchInput, setSearchInput] = useState(initialSearch);
   const debouncedSearch = useDebounce(searchInput, 400);
-  const [gridCols, setGridCols] = useState<"four" | "three">("four");
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [gridDensity, setGridDensity] = useState<GridDensity>("four");
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [saleOnly, setSaleOnly] = useState(searchParams.get("offers") === "true");
 
   const { data: wishlistEntries = [] } = useQuery<{ productId: string }[]>({
     queryKey: ["customer-wishlist"],
@@ -104,7 +105,7 @@ export const CataloguePage: React.FC = () => {
     retry: false,
   });
 
-  // Active Category resolution (with alias mapping for storefront navigation links)
+  // Active Category resolution
   const activeCategory = useMemo(() => {
     if (!categoryParam) return undefined;
     const catSlug = categoryParam.toLowerCase();
@@ -167,7 +168,7 @@ export const CataloguePage: React.FC = () => {
     ? (serverProductData as unknown as any[])
     : [];
 
-  const products: Product[] = rawProducts.map((p) => ({
+  const allProducts: Product[] = rawProducts.map((p) => ({
     ...p,
     isActive: Boolean(p.isActive ?? (p.status === "active" && p.is_published !== false)),
     isArchived: Boolean(p.isArchived ?? (p.status === "archived")),
@@ -175,10 +176,19 @@ export const CataloguePage: React.FC = () => {
     basePrice: Number(p.basePrice) || (p.variants?.[0]?.base_price ? Number(p.variants[0].base_price) : 0),
   }));
 
-  const totalCount = serverProductData?.total ?? products.length;
+  const products = useMemo(() => {
+    if (!saleOnly) return allProducts;
+    return allProducts.filter((p) => {
+      const v = p.variants?.[0];
+      const price = Number(v ? v.sellingPrice : p.basePrice || 0);
+      const mrp = v?.mrp != null ? Number(v.mrp) : 0;
+      return mrp > price;
+    });
+  }, [allProducts, saleOnly]);
+
+  const totalCount = saleOnly ? products.length : (serverProductData?.total ?? products.length);
   const totalPages = serverProductData?.totalPages ?? Math.max(1, Math.ceil(totalCount / 16));
 
-  // Helper to update searchParams
   const updateParam = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(searchParams);
     if (value !== undefined && value !== "") {
@@ -225,6 +235,7 @@ export const CataloguePage: React.FC = () => {
   const handleClearAll = () => {
     setSearchParams(new URLSearchParams());
     setSearchInput("");
+    setSaleOnly(false);
   };
 
   const handleWishlistToggle = (id: string) => {
@@ -235,13 +246,13 @@ export const CataloguePage: React.FC = () => {
     wishlistToggleMutation.mutate({ id, saved: wishlistedIds.includes(id) });
   };
 
-  // Active filters calculation
   const activeBrandName = brands.find((b) => b.id === brandId || b.slug === brandId)?.name;
   const hasActiveFilters =
     Boolean(activeCategory) ||
     Boolean(activeBrandName) ||
     selectedSizes.length > 0 ||
     inStockOnly ||
+    saleOnly ||
     minPrice !== undefined ||
     maxPrice !== undefined ||
     Boolean(debouncedSearch);
@@ -251,344 +262,337 @@ export const CataloguePage: React.FC = () => {
     (activeBrandName ? 1 : 0) +
     selectedSizes.length +
     (inStockOnly ? 1 : 0) +
+    (saleOnly ? 1 : 0) +
     (minPrice !== undefined || maxPrice !== undefined ? 1 : 0) +
     (debouncedSearch ? 1 : 0);
 
+  const gridClassMap: Record<GridDensity, string> = {
+    list: styles.gridList,
+    two: styles.gridTwo,
+    three: styles.gridThree,
+    four: styles.gridFour,
+    five: styles.gridFive,
+  };
+
+  const renderColsIcon = (cols: number) => (
+    <span className={styles.dotsIcon} aria-hidden="true">
+      {Array.from({ length: cols }).map((_, i) => (
+        <span key={i} className={styles.dotCol}>
+          <i />
+          <i />
+        </span>
+      ))}
+    </span>
+  );
+
   return (
-    <div className={styles.catalogueRoot}>
-      <div className={styles.mainContentContainer}>
-        {/* Compact Luxury Editorial Category Title */}
-        <div className={styles.categoryTitleHeader}>
-          <div className={styles.categoryTitleLeft}>
-            <nav className={styles.breadcrumbsRow} aria-label="Breadcrumb">
-              <span className={styles.breadcrumbLink}>Home</span>
-              <span className={styles.breadcrumbDivider}>/</span>
-              <span className={styles.breadcrumbLink}>Catalogue</span>
-              {activeCategory && (
-                <>
-                  <span className={styles.breadcrumbDivider}>/</span>
-                  <span className={styles.breadcrumbCurrent}>{activeCategory.name}</span>
-                </>
-              )}
-            </nav>
-            <h1 className={styles.pageCategoryTitle}>
-              {activeCategory ? activeCategory.name : "All Collections"}
-            </h1>
-          </div>
-          <div className={styles.categoryTitleRight}>
-            <span className={styles.curatedCounterPill}>
-              <Sparkles size={13} color="#6B1E2B" />
-              <span>{totalCount} Curated Masterpieces</span>
+    <div className={styles.modaveShopRoot}>
+      {/* 1. Modave Warm Sand Page Title Banner */}
+      <section className={styles.pageTitleBanner}>
+        <div className={styles.pageTitleInner}>
+          <h1 className={styles.pageHeading}>
+            {activeCategory ? activeCategory.name : "All Collections"}
+          </h1>
+          <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
+            <Link to="/" className={styles.breadcrumbLink}>
+              Homepage
+            </Link>
+            <ChevronRight size={13} className={styles.breadcrumbSep} />
+            <span className={styles.breadcrumbCurrent}>
+              {activeCategory ? activeCategory.name : "Shop"}
             </span>
-          </div>
+          </nav>
         </div>
+      </section>
 
-        {/* 2. Luxury Interactive Toolbar */}
-        <div className={styles.topToolbar} role="toolbar" aria-label="Catalogue Controls">
-          <div className={styles.toolbarLeft}>
-            <span className={styles.itemCountText}>
-              Showing <span>{totalCount}</span> Luxury Masterpieces
-            </span>
-
-            {/* Mobile Filter Trigger Button */}
-            <button
-              type="button"
-              className={styles.mobileFilterBtn}
-              onClick={() => setIsMobileFilterOpen(true)}
-              aria-label="Open Filter Refinements"
-            >
-              <SlidersHorizontal size={14} />
-              <span>Refine</span>
-              {activeFilterCount > 0 && <span className={styles.filterBadgeCount}>{activeFilterCount}</span>}
-            </button>
-          </div>
-
-          <div className={styles.toolbarRight}>
-            {/* Search Input */}
-            <div className={styles.searchWrapper}>
-              <Search size={15} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Search silk, suiting, bridal..."
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className={styles.searchInput}
-                aria-label="Search garments in catalogue"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  className={styles.searchClearBtn}
-                  onClick={() => setSearchInput("")}
-                  aria-label="Clear search text"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-
-            {/* Sort Selector */}
-            <div className={styles.sortContainer}>
-              <select
-                className={styles.sortSelect}
-                value={sortBy}
-                onChange={(e) => updateParam("sortBy", e.target.value)}
-                aria-label="Sort garments"
-              >
-                <option value="newest">Newest Arrivals</option>
-                <option value="popular">Curated Bestsellers</option>
-                <option value="price_asc">Price: Accessible to Royal</option>
-                <option value="price_desc">Price: Royal to Accessible</option>
-              </select>
-              <ChevronDown size={14} className={styles.sortChevron} />
-            </div>
-
-            {/* Grid View Switcher */}
-            <div className={styles.viewSwitcher} aria-label="Grid density switcher">
+      {/* 2. Main Shop Container */}
+      <section className={styles.shopSection}>
+        <div className={styles.container}>
+          {/* Modave Shop Control Bar */}
+          <div className={styles.shopControlBar} role="toolbar" aria-label="Catalogue Controls">
+            <div className={styles.controlLeft}>
               <button
                 type="button"
-                className={`${styles.viewBtn} ${gridCols === "four" ? styles.viewBtnActive : ""}`}
-                onClick={() => setGridCols("four")}
-                aria-label="4-Column Compact Grid"
-                title="4-Column Grid"
+                className={styles.filterToggleBtn}
+                onClick={() => setIsFilterDrawerOpen(true)}
+                aria-label="Open Filters"
               >
-                <LayoutGrid size={15} />
+                <SlidersHorizontal size={15} />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className={styles.filterCountBadge}>{activeFilterCount}</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.saleFilterToggle} ${saleOnly ? styles.saleFilterActive : ""}`}
+                onClick={() => setSaleOnly((prev) => !prev)}
+                aria-pressed={saleOnly}
+              >
+                <span className={styles.saleCheckCircle}>
+                  {saleOnly && <Check size={11} strokeWidth={2.5} />}
+                </span>
+                <span>Shop sale items only</span>
+              </button>
+            </div>
+
+            {/* Center Layout Switcher */}
+            <div className={styles.layoutSwitcher} aria-label="Grid layout switcher">
+              <button
+                type="button"
+                className={`${styles.layoutIconBtn} ${gridDensity === "list" ? styles.layoutActive : ""}`}
+                onClick={() => setGridDensity("list")}
+                aria-label="List view"
+                title="List view"
+              >
+                <List size={17} />
               </button>
               <button
                 type="button"
-                className={`${styles.viewBtn} ${gridCols === "three" ? styles.viewBtnActive : ""}`}
-                onClick={() => setGridCols("three")}
-                aria-label="3-Column Editorial Grid"
-                title="3-Column Editorial Grid"
+                className={`${styles.layoutIconBtn} ${gridDensity === "two" ? styles.layoutActive : ""}`}
+                onClick={() => setGridDensity("two")}
+                aria-label="2-column grid"
+                title="2 columns"
               >
-                <Grid3X3 size={15} />
+                {renderColsIcon(2)}
+              </button>
+              <button
+                type="button"
+                className={`${styles.layoutIconBtn} ${styles.desktopLayoutOnly} ${gridDensity === "three" ? styles.layoutActive : ""}`}
+                onClick={() => setGridDensity("three")}
+                aria-label="3-column grid"
+                title="3 columns"
+              >
+                {renderColsIcon(3)}
+              </button>
+              <button
+                type="button"
+                className={`${styles.layoutIconBtn} ${styles.desktopLayoutOnly} ${gridDensity === "four" ? styles.layoutActive : ""}`}
+                onClick={() => setGridDensity("four")}
+                aria-label="4-column grid"
+                title="4 columns"
+              >
+                {renderColsIcon(4)}
+              </button>
+              <button
+                type="button"
+                className={`${styles.layoutIconBtn} ${styles.desktopLayoutOnly} ${gridDensity === "five" ? styles.layoutActive : ""}`}
+                onClick={() => setGridDensity("five")}
+                aria-label="5-column grid"
+                title="5 columns"
+              >
+                {renderColsIcon(5)}
               </button>
             </div>
-          </div>
-        </div>
 
-        {/* 3. Active Filter Chips Row */}
-        {hasActiveFilters && (
-          <div className={styles.activeFiltersBar}>
-            <span className={styles.filterPrefix}>Refinements:</span>
+            {/* Right: Search + Sort Dropdown */}
+            <div className={styles.controlRight}>
+              <div className={styles.inlineSearchBox}>
+                <Search size={14} className={styles.inlineSearchIcon} />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className={styles.inlineSearchInput}
+                  aria-label="Search products"
+                />
+                {searchInput && (
+                  <button
+                    type="button"
+                    className={styles.inlineSearchClear}
+                    onClick={() => setSearchInput("")}
+                    aria-label="Clear search"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
 
-            {activeCategory && (
-              <span className={styles.filterPill}>
-                Category: {activeCategory.name}
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => handleCategorySelect(undefined)}
-                  aria-label={`Remove ${activeCategory.name} filter`}
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-
-            {activeBrandName && (
-              <span className={styles.filterPill}>
-                Brand: {activeBrandName}
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => updateParam("brandId", undefined)}
-                  aria-label={`Remove ${activeBrandName} filter`}
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-
-            {selectedSizes.map((sz) => (
-              <span key={sz} className={styles.filterPill}>
-                Size: {sz}
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => handleSizeToggle(sz)}
-                  aria-label={`Remove size ${sz} filter`}
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
-
-            {inStockOnly && (
-              <span className={styles.filterPill}>
-                In-Stock Only
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => updateParam("inStockOnly", undefined)}
-                  aria-label="Remove in-stock only filter"
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-
-            {(minPrice !== undefined || maxPrice !== undefined) && (
-              <span className={styles.filterPill}>
-                Price: ₹{minPrice || 0} – ₹{maxPrice || "Max"}
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => handlePriceChange(undefined, undefined)}
-                  aria-label="Remove price filter"
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-
-            {debouncedSearch && (
-              <span className={styles.filterPill}>
-                Search: "{debouncedSearch}"
-                <button
-                  type="button"
-                  className={styles.removeFilterBtn}
-                  onClick={() => setSearchInput("")}
-                  aria-label="Remove search query"
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            )}
-
-            <button type="button" className={styles.clearAllFiltersBtn} onClick={handleClearAll}>
-              Clear All
-            </button>
-          </div>
-        )}
-
-        {/* 4. Two-Column Layout (Sidebar + Product Grid) */}
-        <div className={styles.mainLayout}>
-          {/* Desktop Filter Sidebar */}
-          <div className={styles.sidebarDesktop}>
-            <FilterSidebar
-              categories={categories}
-              brands={brands}
-              selectedCategoryId={activeCategory?.slug || activeCategory?.id}
-              selectedBrandId={brandId}
-              selectedSizes={selectedSizes}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              inStockOnly={inStockOnly}
-              onCategorySelect={handleCategorySelect}
-              onBrandSelect={(id) => updateParam("brandId", id)}
-              onSizeToggle={handleSizeToggle}
-              onPriceChange={handlePriceChange}
-              onInStockToggle={(val) => updateParam("inStockOnly", val ? "true" : undefined)}
-              onClearAll={handleClearAll}
-            />
+              <div className={styles.sortWrap}>
+                <span className={styles.sortLabel}>Sort by:</span>
+                <div className={styles.sortSelectBox}>
+                  <select
+                    className={styles.sortSelect}
+                    value={sortBy}
+                    onChange={(e) => updateParam("sortBy", e.target.value)}
+                    aria-label="Sort products"
+                  >
+                    <option value="popular">Best selling</option>
+                    <option value="newest">Newest arrivals</option>
+                    <option value="price_asc">Price, low to high</option>
+                    <option value="price_desc">Price, high to low</option>
+                  </select>
+                  <ChevronDown size={14} className={styles.sortChevron} />
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Product Grid Area */}
-          <div className={styles.productGridArea}>
-            {isProductsLoading ? (
-              <div className={gridCols === "four" ? styles.gridFourCol : styles.gridThreeCol}>
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} style={{ height: 290, background: "#FAF8F5", borderRadius: 12 }} />
+          {/* Active Filters & Product Count Meta Row */}
+          {(hasActiveFilters || totalCount > 0) && (
+            <div className={styles.metaFilterRow}>
+              <span className={styles.productCountLabel}>
+                {totalCount} {totalCount === 1 ? "Product" : "Products"} Found
+              </span>
+
+              {hasActiveFilters && (
+                <div className={styles.activePillsWrap}>
+                  {activeCategory && (
+                    <button
+                      type="button"
+                      className={styles.activePill}
+                      onClick={() => handleCategorySelect(undefined)}
+                    >
+                      <span>{activeCategory.name}</span>
+                      <X size={12} />
+                    </button>
+                  )}
+                  {activeBrandName && (
+                    <button
+                      type="button"
+                      className={styles.activePill}
+                      onClick={() => updateParam("brandId", undefined)}
+                    >
+                      <span>{activeBrandName}</span>
+                      <X size={12} />
+                    </button>
+                  )}
+                  {selectedSizes.map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      className={styles.activePill}
+                      onClick={() => handleSizeToggle(sz)}
+                    >
+                      <span>Size: {sz}</span>
+                      <X size={12} />
+                    </button>
+                  ))}
+                  {saleOnly && (
+                    <button
+                      type="button"
+                      className={styles.activePill}
+                      onClick={() => setSaleOnly(false)}
+                    >
+                      <span>Sale Only</span>
+                      <X size={12} />
+                    </button>
+                  )}
+                  <button type="button" className={styles.clearAllBtn} onClick={handleClearAll}>
+                    Clear All
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Product Grid */}
+          {isProductsLoading ? (
+            <div className={gridClassMap[gridDensity]}>
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className={styles.skeletonCard} />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <div className={styles.emptyBox}>
+              <h2 className={styles.emptyTitle}>No products match your selection</h2>
+              <p className={styles.emptyDesc}>
+                Try clearing some filters or browsing all BAGODI collections.
+              </p>
+              <button type="button" className={styles.emptyResetPill} onClick={handleClearAll}>
+                Reset All Filters
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className={gridClassMap[gridDensity]}>
+                {products.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isWishlisted={wishlistedIds.includes(product.id)}
+                    onWishlistToggle={handleWishlistToggle}
+                    layout={gridDensity === "list" ? "list" : "grid"}
+                  />
                 ))}
               </div>
-            ) : products.length === 0 ? (
-              <div className={styles.emptyAtelierCard}>
-                <div className={styles.emptyIconWrapper}>
-                  <Sparkles size={28} />
-                </div>
-                <h2 className={styles.emptyTitle}>No Matching Garments Found</h2>
-                <p className={styles.emptyDesc}>
-                  We could not find garments matching your active filter criteria. Try adjusting your price bracket,
-                  clearing selected sizes, or exploring our entire heritage collection.
-                </p>
-                <button type="button" className={styles.emptyResetBtn} onClick={handleClearAll}>
-                  Reset All Filters
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className={gridCols === "four" ? styles.gridFourCol : styles.gridThreeCol}>
-                  {products.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      isWishlisted={wishlistedIds.includes(product.id)}
-                      onWishlistToggle={handleWishlistToggle}
-                    />
-                  ))}
-                </div>
 
-                {/* Pagination Controls */}
-                {totalPages > 1 && (
-                  <div className={styles.paginationRow} aria-label="Pagination Navigation">
-                    <button
-                      type="button"
-                      className={styles.pageBtn}
-                      disabled={page <= 1}
-                      onClick={() => updateParam("page", String(page - 1))}
-                    >
-                      <ChevronLeft size={16} />
-                      <span>Previous</span>
-                    </button>
-
-                    <span className={styles.pageText}>
-                      Page {page} of {totalPages}
-                    </span>
-
-                    <button
-                      type="button"
-                      className={styles.pageBtn}
-                      disabled={page >= totalPages}
-                      onClick={() => updateParam("page", String(page + 1))}
-                    >
-                      <span>Next</span>
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+              {/* Modave Square Pagination */}
+              {totalPages > 1 && (
+                <nav className={styles.pagination} aria-label="Pagination Navigation">
+                  {Array.from({ length: totalPages }).map((_, idx) => {
+                    const pNum = idx + 1;
+                    return (
+                      <button
+                        key={pNum}
+                        type="button"
+                        className={`${styles.pageNumBtn} ${page === pNum ? styles.pageNumActive : ""}`}
+                        onClick={() => updateParam("page", String(pNum))}
+                      >
+                        {pNum}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className={styles.pageNumBtn}
+                    disabled={page >= totalPages}
+                    onClick={() => updateParam("page", String(page + 1))}
+                    aria-label="Next page"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
         </div>
-      </div>
+      </section>
 
-      {/* 5. Mobile Filter Drawer */}
-      {isMobileFilterOpen && (
-        <div className={styles.mobileDrawerOverlay} onClick={() => setIsMobileFilterOpen(false)}>
-          <div className={styles.mobileDrawerContent} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.drawerCloseHeader}>
-              <span className={styles.drawerTitle}>Refine Catalogue</span>
+      {/* 3. Modave Slide-Over Filter Drawer */}
+      {isFilterDrawerOpen && (
+        <div className={styles.drawerOverlay} onClick={() => setIsFilterDrawerOpen(false)}>
+          <aside
+            className={styles.filterDrawer}
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Filter Products"
+          >
+            <div className={styles.drawerHeader}>
+              <h2 className={styles.drawerTitle}>Filters</h2>
               <button
                 type="button"
                 className={styles.drawerCloseBtn}
-                onClick={() => setIsMobileFilterOpen(false)}
+                onClick={() => setIsFilterDrawerOpen(false)}
                 aria-label="Close filters"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <FilterSidebar
-              categories={categories}
-              brands={brands}
-              selectedCategoryId={activeCategory?.slug || activeCategory?.id}
-              selectedBrandId={brandId}
-              selectedSizes={selectedSizes}
-              minPrice={minPrice}
-              maxPrice={maxPrice}
-              inStockOnly={inStockOnly}
-              onCategorySelect={(slug) => {
-                handleCategorySelect(slug);
-                setIsMobileFilterOpen(false);
-              }}
-              onBrandSelect={(id) => updateParam("brandId", id)}
-              onSizeToggle={handleSizeToggle}
-              onPriceChange={handlePriceChange}
-              onInStockToggle={(val) => updateParam("inStockOnly", val ? "true" : undefined)}
-              onClearAll={handleClearAll}
-            />
-          </div>
+            <div className={styles.drawerBody}>
+              <FilterSidebar
+                categories={categories}
+                brands={brands}
+                selectedCategoryId={activeCategory?.slug || activeCategory?.id}
+                selectedBrandId={brandId}
+                selectedSizes={selectedSizes}
+                minPrice={minPrice}
+                maxPrice={maxPrice}
+                inStockOnly={inStockOnly}
+                onCategorySelect={(slug) => {
+                  handleCategorySelect(slug);
+                  setIsFilterDrawerOpen(false);
+                }}
+                onBrandSelect={(id) => updateParam("brandId", id)}
+                onSizeToggle={handleSizeToggle}
+                onPriceChange={handlePriceChange}
+                onInStockToggle={(val) => updateParam("inStockOnly", val ? "true" : undefined)}
+                onClearAll={handleClearAll}
+              />
+            </div>
+          </aside>
         </div>
       )}
     </div>
