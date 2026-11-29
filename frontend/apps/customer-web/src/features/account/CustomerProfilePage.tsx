@@ -221,7 +221,7 @@ export const CustomerProfilePage: React.FC = () => {
         )}
 
         {profileErrorMsg && (
-          <div className={styles.feedbackBanner} style={{ background: "#FEF2F2", borderColor: "#FCA5A5", color: "#B91C1C" }}>
+          <div className={styles.feedbackBanner} style={{ background: "#FEF2F2", borderColor: "#FCA5A5", color: "#6B1E2B" }}>
             <AlertCircle size={16} />
             <span>{profileErrorMsg}</span>
           </div>
@@ -404,7 +404,7 @@ export const CustomerProfilePage: React.FC = () => {
             </div>
 
             {addressFormError && (
-              <div className={styles.feedbackBanner} style={{ background: "#FEF2F2", borderColor: "#FCA5A5", color: "#B91C1C", marginBottom: "var(--space-4)" }}>
+              <div className={styles.feedbackBanner} style={{ background: "#FEF2F2", borderColor: "#FCA5A5", color: "#6B1E2B", marginBottom: "var(--space-4)" }}>
                 <AlertCircle size={15} />
                 <span>{addressFormError}</span>
               </div>
@@ -520,7 +520,7 @@ export const CustomerProfilePage: React.FC = () => {
                     id="isDefaultCheckbox"
                     checked={addressFormData.isDefault}
                     onChange={(e) => setAddressFormData({ ...addressFormData, isDefault: e.target.checked })}
-                    style={{ width: 16, height: 16, accentColor: "#A51F27" }}
+                    style={{ width: 16, height: 16, accentColor: "#6B1E2B" }}
                   />
                   <label htmlFor="isDefaultCheckbox" style={{ fontSize: 13, color: "#374151", cursor: "pointer" }}>
                     Set as default delivery address

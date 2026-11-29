@@ -5,8 +5,8 @@
 .catalogueRoot {
   width: 100%;
   min-height: 100vh;
-  background: #FFFFFF;
-  color: #1A1511;
+  background: var(--bg);
+  color: var(--text);
   display: flex;
   flex-direction: column;
 }
@@ -26,8 +26,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: var(--space-4) 0 var(--space-2);
-  border-bottom: 1px solid #D9C7A3;
+  padding: var(--space-4) 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
   gap: 12px;
 }
@@ -45,33 +45,34 @@
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #888888;
+  color: var(--text-muted);
 }
 
 .breadcrumbLink {
-  color: #777777;
+  color: var(--text-muted);
 }
 
 .breadcrumbDivider {
-  color: #B69A75;
+  color: var(--gold-text);
   font-size: 10px;
 }
 
 .breadcrumbCurrent {
-  color: #0A0A0A;
+  color: var(--primary);
   font-weight: 700;
 }
 
 .pageCategoryTitle {
-  font-family: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: #0A0A0A;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--primary);
   margin: 0;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .categoryTitleRight {
@@ -132,8 +133,8 @@
   align-items: center;
   gap: 8px;
   background: #1A1511;
-  color: #F4DFB0;
-  border: 1px solid #C49A4B;
+  color: #FAF6EF;
+  border: 1px solid #B8925A;
   padding: 8px 16px;
   border-radius: 9999px;
   font-size: 12px;
@@ -148,7 +149,7 @@
 }
 
 .filterBadgeCount {
-  background: #C49A4B;
+  background: #B8925A;
   color: #17120D;
   font-size: 10px;
   width: 18px;
@@ -186,7 +187,7 @@
 
 .searchInput:focus {
   background: #FFFFFF;
-  border-color: #C49A4B;
+  border-color: #B8925A;
   box-shadow: 0 0 0 3px rgba(196, 154, 75, 0.16);
 }
 
@@ -242,7 +243,7 @@
 }
 
 .sortSelect:focus {
-  border-color: #C49A4B;
+  border-color: #B8925A;
   background: #FFFFFF;
 }
 
@@ -279,7 +280,7 @@
 }
 
 .viewBtn:hover {
-  color: #111111;
+  color: #1C1714;
 }
 
 .viewBtnActive {
@@ -316,7 +317,7 @@
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 600;
-  color: #111111;
+  color: #1C1714;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
@@ -332,13 +333,13 @@
 }
 
 .removeFilterBtn:hover {
-  color: #A51F27;
+  color: #6B1E2B;
 }
 
 .clearAllFiltersBtn {
   background: none;
   border: none;
-  color: #A51F27;
+  color: #6B1E2B;
   font-size: 12px;
   font-weight: 700;
   text-decoration: underline;
@@ -427,9 +428,9 @@
 
 .emptyResetBtn,
 button.emptyResetBtn {
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%) !important;
-  color: #F4DFB0 !important;
-  border: 1px solid #C49A4B !important;
+  background: var(--primary) !important;
+  color: #FAF6EF !important;
+  border: 1px solid #B8925A !important;
   padding: 12px 28px;
   border-radius: 9999px;
   font-size: 13px;
@@ -444,7 +445,7 @@ button.emptyResetBtn {
 
 .emptyResetBtn:hover,
 button.emptyResetBtn:hover {
-  background: linear-gradient(135deg, #59121C 0%, #3E0B12 100%) !important;
+  background: #2E2621 !important;
   border-color: #DFBE78 !important;
   color: #FFFDF8 !important;
   transform: translateY(-2px);
@@ -471,7 +472,7 @@ button.pageBtn {
   border-radius: 9999px;
   background-color: #FFFFFF !important;
   border: 1px solid #D8D2C7 !important;
-  color: #111111 !important;
+  color: #1C1714 !important;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -541,7 +542,7 @@ button.pageBtn:hover:not(:disabled) {
   background: none;
   border: none;
   cursor: pointer;
-  color: #111111;
+  color: #1C1714;
 }
 
 @media (max-width: 1200px) {

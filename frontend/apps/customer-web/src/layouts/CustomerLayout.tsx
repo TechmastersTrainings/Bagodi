@@ -13,13 +13,9 @@ import {
   LogOut,
   RotateCcw,
   Package,
-  Truck,
-  ShieldCheck,
-  Headphones,
   Instagram,
   Facebook,
   Youtube,
-  Twitter,
   Home,
   Grid,
 } from "lucide-react";
@@ -72,10 +68,50 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isMobileAccountDrawerOpen, setIsMobileAccountDrawerOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isBagBumping, setIsBagBumping] = useState(false);
+  const prevCartCountRef = useRef<number>(cartCount);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
   );
   const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  const ANNOUNCEMENTS = [
+    "Since 1968 · Tailoring & alterations in-store",
+    "Curated pure silks, fine suiting & festive apparel · Bidar",
+    "Complimentary bridal & suiting consultations in-store",
+  ];
+
+  // Rotate single editorial announcement every 4s
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setAnnouncementIndex((prev) => (prev + 1) % ANNOUNCEMENTS.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Condense sticky header after 40px scroll
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Micro-bump bag icon when count increases
+  useEffect(() => {
+    if (cartCount > prevCartCountRef.current) {
+      setIsBagBumping(true);
+      const timer = window.setTimeout(() => setIsBagBumping(false), 480);
+      prevCartCountRef.current = cartCount;
+      return () => window.clearTimeout(timer);
+    }
+    prevCartCountRef.current = cartCount;
+  }, [cartCount]);
 
   // Sync mobile viewport detection so top-right header actions are completely disabled on mobile
   useEffect(() => {
@@ -151,36 +187,20 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
   return (
     <div className={styles.layoutRoot}>
       {/* ================================================================
-          1. TOP ANNOUNCEMENT STRIP (Signature Bagodi Red #A51F27)
+          1. TOP HERITAGE ANNOUNCEMENT STRIP
           ================================================================ */}
-      <div className={styles.announcementStrip}>
+      <div className={styles.announcementStrip} aria-live="polite">
         <div className={styles.announcementInner}>
-          <div className={styles.announcementItem}>
-            <Truck size={13} className={styles.announcementIcon} />
-            <span>Free Shipping on Orders Above ₹999</span>
-          </div>
-          <span className={styles.announcementDivider}>|</span>
-          <div className={styles.announcementItem}>
-            <RotateCcw size={13} className={styles.announcementIcon} />
-            <span>Easy Returns & Replacements</span>
-          </div>
-          <span className={styles.announcementDivider}>|</span>
-          <div className={styles.announcementItem}>
-            <ShieldCheck size={13} className={styles.announcementIcon} />
-            <span>Secure Payments (UPI / COD)</span>
-          </div>
-          <span className={styles.announcementDivider}>|</span>
-          <div className={styles.announcementItem}>
-            <Headphones size={13} className={styles.announcementIcon} />
-            <span>24×7 Customer Support</span>
-          </div>
+          <p key={announcementIndex} className={styles.announcementItem}>
+            {ANNOUNCEMENTS[announcementIndex]}
+          </p>
         </div>
       </div>
 
       {/* ================================================================
           2. SIGNATURE BAGODI MAIN HEADER
           ================================================================ */}
-      <header className={styles.header}>
+      <header className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""}`}>
         <div className={styles.headerMainRow}>
           {/* Left: Hamburger Menu */}
           <div className={styles.headerLeft}>
@@ -312,7 +332,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 
               <Link
                 to="/cart"
-                className={styles.headerActionBtn}
+                className={`${styles.headerActionBtn} ${isBagBumping ? styles.bagBump : ""}`}
                 aria-label="Shopping Bag"
                 title="Shopping Bag"
               >
@@ -405,7 +425,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                 </li>
                 <li>
                   <Link to="/catalogue?category=kids-wear" onClick={() => setIsMenuOpen(false)}>
-                    Kid's Wear & Festive Sets
+                    Kidswear & Festive Sets
                   </Link>
                 </li>
                 <li>
@@ -499,11 +519,11 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                 <a
                   href="#twitter"
                   className={styles.socialCircle}
-                  aria-label="X / Twitter (Unconfigured pending verified handle)"
+                  aria-label="Follow Bagodi on X"
                   title="X"
                   onClick={(e) => e.preventDefault()}
                 >
-                  <Twitter size={14} />
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                 </a>
               </div>
             </div>
@@ -514,7 +534,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
               <ul className={styles.footerLinks}>
                 <li><Link to="/catalogue?category=mens-wear">Men's Wear</Link></li>
                 <li><Link to="/catalogue?category=womens-wear">Women's Wear</Link></li>
-                <li><Link to="/catalogue?category=kids-wear">Kid's Wear</Link></li>
+                <li><Link to="/catalogue?category=kids-wear">Kidswear</Link></li>
                 <li><Link to="/catalogue?category=sarees">Sarees</Link></li>
                 <li><Link to="/catalogue?category=blazers">Blazers</Link></li>
                 <li><Link to="/catalogue?offers=true">Festive Collection</Link></li>
@@ -620,7 +640,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                 title="X"
                 onClick={(e) => e.preventDefault()}
               >
-                <Twitter size={14} />
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
               </a>
             </div>
 
@@ -699,7 +719,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
           onClick={() => triggerHaptic("selection")}
           className={`${styles.mobileNavItem} ${location.pathname === "/cart" ? styles.mobileNavItemActive : ""}`}
         >
-          <div className={styles.mobileNavIconWrap}>
+          <div className={`${styles.mobileNavIconWrap} ${isBagBumping ? styles.bagBump : ""}`}>
             <ShoppingBag size={20} strokeWidth={1.8} />
             {cartCount > 0 && <span className={styles.mobileNavBadge}>{cartCount}</span>}
           </div>

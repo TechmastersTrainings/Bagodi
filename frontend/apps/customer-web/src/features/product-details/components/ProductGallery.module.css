@@ -28,11 +28,11 @@
 }
 
 .thumbButton:hover {
-  border-color: #C49A4B;
+  border-color: #B8925A;
 }
 
 .thumbActive {
-  border: 2px solid #C49A4B;
+  border: 2px solid #B8925A;
   box-shadow: 0 0 0 2px rgba(196, 154, 75, 0.28);
 }
 

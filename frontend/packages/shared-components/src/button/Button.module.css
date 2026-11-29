@@ -1,107 +1,117 @@
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   font-family: var(--font-sans);
   font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-md);
-  transition: all var(--duration-fast) var(--ease-spring);
+  letter-spacing: 0.06em;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
   cursor: pointer;
-  position: relative;
+  transition:
+    background-color 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
   user-select: none;
   white-space: nowrap;
 }
 
-.button:active:not(:disabled) {
-  transform: translateY(1.5px) scale(0.985);
-}
-
 .button:disabled {
-  opacity: 0.5;
+  opacity: 0.52;
   cursor: not-allowed;
   pointer-events: none;
 }
 
+.button:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+}
+
+/* Variants — Flat Quiet Luxury */
+.primary {
+  background-color: var(--primary);
+  color: #FAF6EF;
+  border-color: var(--primary);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: #2E2621;
+  border-color: #2E2621;
+}
+
+.secondary {
+  background-color: transparent;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: rgba(28, 23, 20, 0.05);
+}
+
+.outline {
+  background-color: transparent;
+  color: var(--text);
+  border-color: var(--border-prominent);
+}
+
+.outline:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: rgba(28, 23, 20, 0.03);
+}
+
+.danger {
+  background-color: var(--accent);
+  color: #FAF6EF;
+  border-color: var(--accent);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: #561622;
+  border-color: #561622;
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--text-muted);
+  border-color: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  color: var(--primary);
+  background-color: rgba(28, 23, 20, 0.04);
+}
+
 /* Sizes */
 .sm {
-  height: 32px;
-  padding: 0 var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-4);
   font-size: var(--text-xs);
 }
 
 .md {
-  height: 40px;
-  padding: 0 var(--space-4);
+  height: 44px;
+  padding: 0 var(--space-5);
   font-size: var(--text-sm);
 }
 
 .lg {
-  height: 48px;
+  height: 52px;
   padding: 0 var(--space-6);
-  font-size: var(--text-base);
-}
-
-/* Variants */
-.primary {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, #2C231B 100%);
-  color: var(--accent-contrast);
-  border: 1px solid rgba(196, 154, 75, 0.45);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 245, 224, 0.22);
-}
-
-.primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--accent-primary-hover) 0%, #420D14 100%);
-  border-color: rgba(223, 190, 120, 0.65);
-  box-shadow: var(--shadow-md), var(--shadow-glow-accent);
-}
-
-.secondary {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-sm), var(--shadow-inner-highlight);
-}
-
-.secondary:hover:not(:disabled) {
-  background: var(--bg-elevated);
-  border-color: var(--border-prominent);
-}
-
-.outline {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-}
-
-.outline:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--border-prominent);
-}
-
-.danger {
-  background: var(--status-danger);
-  color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  box-shadow: var(--shadow-sm), var(--shadow-glow-danger);
-}
-
-.danger:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.ghost {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid transparent;
-}
-
-.ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-primary);
+  font-size: var(--text-sm);
 }
 
 .fullWidth {
   width: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

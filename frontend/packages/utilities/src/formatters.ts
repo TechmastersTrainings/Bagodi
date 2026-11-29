@@ -13,6 +13,17 @@ export const formatINR = (amount: number | string): string => {
   }).format(numeric);
 };
 
+export const formatPriceINR = (amount: number | string): string => {
+  const numeric = typeof amount === "number" ? amount : Number(amount);
+  if (isNaN(numeric)) return "₹0";
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+  }).format(numeric === 0 ? 0 : numeric);
+};
+
 export const formatDate = (isoString?: string): string => {
   if (!isoString) return "-";
   try {

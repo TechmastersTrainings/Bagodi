@@ -5,7 +5,7 @@ import { defaultApiClient } from "@bagodi/api-client";
 import { CartResponse } from "@bagodi/shared-types";
 import { Button, EmptyState, ApiErrorCard, SkeletonLine, PerspectiveCard3D } from "@bagodi/shared-components";
 import { ShoppingBag, ArrowRight, Trash2, Plus, Minus, Tag, ShieldCheck, AlertCircle } from "lucide-react";
-import { formatINR } from "@bagodi/utilities";
+import { formatPriceINR } from "@bagodi/utilities";
 import styles from "./CartPage.module.css";
 
 export const CartPage: React.FC = () => {
@@ -211,9 +211,9 @@ export const CartPage: React.FC = () => {
 
                     {/* Price Column */}
                     <div className={styles.priceColumn}>
-                      <div className={styles.itemTotal}>{formatINR(totalPrice)}</div>
+                      <div className={styles.itemTotal}>{formatPriceINR(totalPrice)}</div>
                       {item.quantity > 1 && (
-                        <div className={styles.itemUnit}>({formatINR(unitPrice)} each)</div>
+                        <div className={styles.itemUnit}>({formatPriceINR(unitPrice)} each)</div>
                       )}
                     </div>
                   </div>
@@ -283,13 +283,13 @@ export const CartPage: React.FC = () => {
             {/* Calculations Breakdown */}
             <div className={styles.breakdownRow}>
               <span>Bag Subtotal</span>
-              <span>{formatINR((cart as any).pricing?.subtotal ?? (cart as any).subtotal ?? 0)}</span>
+              <span>{formatPriceINR((cart as any).pricing?.subtotal ?? (cart as any).subtotal ?? 0)}</span>
             </div>
 
             {((cart as any).pricing?.discountTotal ?? (cart as any).discount_amount ?? 0) > 0 && (
               <div className={styles.breakdownRow} style={{ color: "var(--status-success)" }}>
                 <span>Discount Savings</span>
-                <span>-{formatINR((cart as any).pricing?.discountTotal ?? (cart as any).discount_amount ?? 0)}</span>
+                <span>-{formatPriceINR((cart as any).pricing?.discountTotal ?? (cart as any).discount_amount ?? 0)}</span>
               </div>
             )}
 
@@ -299,7 +299,7 @@ export const CartPage: React.FC = () => {
                 {((cart as any).pricing?.deliveryCharge ?? 0) === 0 ? (
                   <span style={{ color: "var(--status-success)", fontWeight: "bold" }}>FREE</span>
                 ) : (
-                  formatINR((cart as any).pricing?.deliveryCharge ?? 0)
+                  formatPriceINR((cart as any).pricing?.deliveryCharge ?? 0)
                 )}
               </span>
             </div>
@@ -307,7 +307,7 @@ export const CartPage: React.FC = () => {
             <div className={styles.breakdownTotal}>
               <span>Payable Total</span>
               <span style={{ color: "var(--accent-primary)" }}>
-                {formatINR((cart as any).pricing?.finalTotal ?? (cart as any).total_amount ?? (cart as any).subtotal ?? 0)}
+                {formatPriceINR((cart as any).pricing?.finalTotal ?? (cart as any).total_amount ?? (cart as any).subtotal ?? 0)}
               </span>
             </div>
 

@@ -277,7 +277,7 @@ export const CataloguePage: React.FC = () => {
           </div>
           <div className={styles.categoryTitleRight}>
             <span className={styles.curatedCounterPill}>
-              <Sparkles size={13} color="#A51F27" />
+              <Sparkles size={13} color="#6B1E2B" />
               <span>{totalCount} Curated Masterpieces</span>
             </span>
           </div>

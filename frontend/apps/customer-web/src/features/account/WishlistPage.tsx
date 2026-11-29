@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { defaultApiClient } from "@bagodi/api-client";
 import { ApiErrorCard, Button, EmptyState, SkeletonCard } from "@bagodi/shared-components";
-import { formatINR } from "@bagodi/utilities";
+import { formatPriceINR } from "@bagodi/utilities";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { AccountNavTabs } from "./AccountNavTabs";
 
@@ -114,7 +114,7 @@ export const WishlistPage: React.FC = () => {
                 flexDirection: "column",
               }}
             >
-              <Link to={`/product/${item.slug || item.productId}`} style={{ display: "block", aspectRatio: "4/5", background: "#F8F8F6" }}>
+              <Link to={`/product/${item.slug || item.productId}`} style={{ display: "block", aspectRatio: "4/5", background: "var(--bg-secondary)" }}>
                 <img
                   src={item.imageUrl || "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=85"}
                   alt={item.name}
@@ -123,7 +123,7 @@ export const WishlistPage: React.FC = () => {
               </Link>
               <div style={{ padding: "var(--space-4)", flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
                 {item.categoryName && (
-                  <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em", color: "#8C6825", fontWeight: 700 }}>
+                  <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--gold-text)", fontWeight: 700 }}>
                     {item.categoryName}
                   </span>
                 )}
@@ -131,7 +131,7 @@ export const WishlistPage: React.FC = () => {
                   {item.name}
                 </Link>
                 <div style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: "var(--text-base)" }}>
-                  {formatINR(item.basePrice)}
+                  {formatPriceINR(item.basePrice)}
                 </div>
                 <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 8 }}>
                   <Button

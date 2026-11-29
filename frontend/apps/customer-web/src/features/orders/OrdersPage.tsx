@@ -26,7 +26,7 @@ function openTaxInvoicePrintWindow(order: any) {
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
       <img src="/bagodi-logo.jpg" alt="Bagodi Shopping Mall" style="height:56px;width:auto;" />
       <div>
-        <h2 style="margin:0;color:#A51F27">BAGODI SHOPPING MALL • TAX INVOICE</h2>
+        <h2 style="margin:0;color:#6B1E2B">BAGODI SHOPPING MALL • TAX INVOICE</h2>
         <p style="margin:4px 0 0;font-size:12px;color:#555">Meenakshi Tower, Udgir Road, Bidar, Karnataka 585401 | GSTIN: 29AABCB1234F1Z1</p>
       </div>
     </div>
@@ -147,7 +147,7 @@ export const OrdersPage: React.FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  leftIcon={<XCircle size={14} color="#A51F27" />}
+                  leftIcon={<XCircle size={14} color="#6B1E2B" />}
                   disabled={cancelOrderMutation.isPending}
                   onClick={() => {
                     if (window.confirm(`Cancel order #${orderNumber}?`)) {

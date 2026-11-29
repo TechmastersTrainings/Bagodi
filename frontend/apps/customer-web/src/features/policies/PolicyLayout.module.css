@@ -4,8 +4,8 @@
 
 .pageRoot {
   width: 100%;
-  background: #FFFFFF;
-  color: #1A1511;
+  background: var(--bg);
+  color: var(--text);
   min-height: calc(100vh - 120px);
   padding: 2rem 1.5rem 4rem 1.5rem;
 }
@@ -59,7 +59,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #C49A4B 0%, #18130F 50%, #C49A4B 100%);
+  background: var(--gold);
 }
 
 .complianceBadge {
@@ -146,15 +146,15 @@
 }
 
 .tabBtn:hover {
-  border-color: #C49A4B;
+  border-color: #B8925A;
   color: #1A1511;
   background: #FFFFFF;
 }
 
 .tabBtnActive {
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%) !important;
-  border-color: #C49A4B !important;
-  color: #F4DFB0 !important;
+  background: var(--primary) !important;
+  border-color: #B8925A !important;
+  color: #FAF6EF !important;
   box-shadow: 0 4px 14px rgba(24, 18, 12, 0.2);
 }
 
@@ -279,7 +279,7 @@
 .calloutBox {
   background: #FAFAFA;
   border: 1px solid #E5E0D5;
-  border-left: 4px solid #C49A4B;
+  border-left: 4px solid #B8925A;
   border-radius: 0 10px 10px 0;
   padding: 1.15rem 1.25rem;
   margin: 1.25rem 0;
@@ -289,7 +289,7 @@
 }
 
 .calloutIcon {
-  color: #A51F27;
+  color: #6B1E2B;
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -349,7 +349,7 @@
 .grievanceCard {
   background: #FFFFFF;
   border: 1px solid #E2DDD2;
-  border-top: 2px solid #C49A4B;
+  border-top: 2px solid #B8925A;
   border-radius: 14px;
   padding: 1.5rem 1.75rem;
   margin-top: 2rem;
@@ -368,7 +368,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: #A51F27;
+  background: #6B1E2B;
   color: #FFFFFF;
   padding: 0.25rem 0.65rem;
   border-radius: 4px;
@@ -406,7 +406,7 @@
 }
 
 .grievanceIcon {
-  color: #A51F27;
+  color: #6B1E2B;
   flex-shrink: 0;
   margin-top: 2px;
 }

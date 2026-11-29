@@ -264,7 +264,7 @@ export const PrivacyPolicyPage: React.FC = () => {
         </h2>
         <p className={styles.paragraph}>
           In accordance with Section 9 of the DPDP Act 2023, Bagodi does not undertake targeted advertising or profiling
-          directed at minors under the age of 18. Garments in our Kid&rsquo;s Wear section are sold exclusively for purchase
+          directed at minors under the age of 18. Garments in our Kidswear section are sold exclusively for purchase
           by legal adult guardians.
         </p>
       </section>

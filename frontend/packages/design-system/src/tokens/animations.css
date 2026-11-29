@@ -1,18 +1,19 @@
 :root {
-  --duration-instant: 50ms;
-  --duration-fast: 150ms;
-  --duration-normal: 250ms;
-  --duration-smooth: 350ms;
-  --duration-slow: 400ms;
-  --duration-slower: 600ms;
-  --duration-ambient: 2400ms;
+  --duration-instant: 120ms;
+  --duration-fast: 300ms;
+  --duration-normal: 400ms;
+  --duration-smooth: 500ms;
+  --duration-slow: 650ms;
+  --duration-slower: 800ms;
+  --duration-ambient: 8000ms;
 
   --ease-linear: linear;
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-smooth: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-luxury: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @keyframes spin {
@@ -28,7 +29,7 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -37,11 +38,17 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp var(--duration-smooth) var(--ease-out) forwards;
+  animation: fadeInUp var(--duration-smooth) var(--ease-luxury) forwards;
 }
 
 @keyframes laserSweep {
   0% { top: 0%; opacity: 0.9; }
   50% { top: 96%; opacity: 0.9; }
   100% { top: 0%; opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    animation: none;
+  }
 }

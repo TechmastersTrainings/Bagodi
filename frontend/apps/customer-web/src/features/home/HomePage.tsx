@@ -21,7 +21,7 @@ import {
   Phone,
   CheckCircle2,
 } from "lucide-react";
-import { formatINR } from "@bagodi/utilities";
+import { formatPriceINR } from "@bagodi/utilities";
 import heroBandhgalaSuitImg from "../../assets/hero-bandhgala-suit.jpg";
 import heroFestiveSilksImg from "../../assets/hero-festive-silks.jpg";
 
@@ -72,6 +72,15 @@ const HERO_SLIDES = [
   },
 ];
 
+interface StorefrontReview {
+  id: string;
+  customerName: string;
+  comment: string;
+  rating: number;
+  sourceLabel?: string;
+  sourceUrl?: string;
+}
+
 const BRAND_LETTERS = ["B", "A", "G", "O", "D", "I"];
 const WELCOMES_LETTERS = ["W", "E", "L", "C", "O", "M", "E", "S"];
 const YOU_LETTERS = ["Y", "O", "U"];
@@ -80,11 +89,29 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
+  const homeRootRef = useRef<HTMLDivElement>(null);
+  const [loadedImgIds, setLoadedImgIds] = useState<Record<string, boolean>>({});
+  const [heartBumpId, setHeartBumpId] = useState<string | null>(null);
   const { data: wishlistItems = [] } = useQuery<{ productId: string }[]>({
     queryKey: ["customer-wishlist"],
     queryFn: () => defaultApiClient.get<{ productId: string }[]>("/wishlist"),
     enabled: isAuthenticated,
     retry: false,
+  });
+  const { data: customerReviews = [] } = useQuery<StorefrontReview[]>({
+    queryKey: ["storefront-reviews"],
+    queryFn: async () => {
+      try {
+        const res = await defaultApiClient.get<StorefrontReview[] | { items?: StorefrontReview[] }>("/reviews");
+        if (Array.isArray(res)) return res;
+        if (res && Array.isArray((res as any).items)) return (res as any).items;
+        return [];
+      } catch {
+        return [];
+      }
+    },
+    retry: false,
+    staleTime: 300_000,
   });
   const wishlistedIds = new Set(wishlistItems.map((item) => item.productId));
   const toggleWishlistMutation = useMutation({
@@ -107,12 +134,12 @@ export const HomePage: React.FC = () => {
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
-  // Auto-advancing moving carousel effect
+  // Auto-advancing hero slideshow (8s zoom / 6.5s dwell)
   useEffect(() => {
     if (isAutoPlayPaused) return;
     const interval = setInterval(() => {
       setActiveHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4500);
+    }, 6500);
     return () => clearInterval(interval);
   }, [isAutoPlayPaused, activeHeroSlide]);
 
@@ -173,6 +200,31 @@ export const HomePage: React.FC = () => {
     basePrice: Number(p.basePrice) || (p.variants?.[0]?.base_price ? Number(p.variants[0].base_price) : 0),
   }));
 
+  // Subtle one-shot fade-up reveal via IntersectionObserver (respects prefers-reduced-motion)
+  useEffect(() => {
+    const root = homeRootRef.current;
+    if (!root || typeof window === "undefined") return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.setAttribute("data-revealed", "true"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-revealed", "true");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [activeEditTab, featuredProducts.length, customerReviews.length]);
+
   // 2. Add to Bag Mutation
   const addToBagMutation = useMutation({
     mutationFn: async (product: Product) => {
@@ -212,7 +264,7 @@ export const HomePage: React.FC = () => {
       img: "https://pub-03ae4e5c962b409a94ad6b59adcef912.r2.dev/products/27487cc39d0b4ec780a7c09f5f17e5f0.webp",
     },
     {
-      name: "Kid's Wear",
+      name: "Kidswear",
       href: "/catalogue?category=kids-wear",
       img: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=1200&q=90",
     },
@@ -234,7 +286,7 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className={styles.homeContainer}>
+    <div ref={homeRootRef} className={styles.homeContainer}>
       {/* ================================================================
           1. LARGE EDITORIAL CAMPAIGN HERO CAROUSEL WITH MOVING MARQUEE
           ================================================================ */}
@@ -247,15 +299,13 @@ export const HomePage: React.FC = () => {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Sliding Marquee Track */}
-          <div
-            className={styles.heroSliderTrack}
-            style={{ transform: `translateX(-${activeHeroSlide * 100}%)` }}
-          >
+          {/* Crossfade Hero Slides with 8s Slow Zoom */}
+          <div className={styles.heroSliderTrack}>
             {HERO_SLIDES.map((slide, idx) => (
               <div
                 key={slide.id}
                 className={`${styles.heroSlide} ${activeHeroSlide === idx ? styles.heroSlideActive : ""}`}
+                aria-hidden={activeHeroSlide !== idx}
               >
                 <img
                   src={slide.img}
@@ -268,7 +318,10 @@ export const HomePage: React.FC = () => {
 
                 <div className={styles.heroContentWrapper}>
                   <div className={styles.heroContent}>
-                    <span className={styles.heroSuperTitle}>{slide.superTitle}</span>
+                    <div className={styles.heroEyebrowRow}>
+                      <span className={styles.heroHeritageBadge}>Est. 1968</span>
+                      <span className={styles.heroSuperTitle}>{slide.superTitle}</span>
+                    </div>
                     <h1 className={styles.heroTitle}>{slide.title}</h1>
                     <p className={styles.heroSubtitle}>{slide.subtitle}</p>
                     <Link to={slide.ctaHref} className={styles.heroCtaBtn}>
@@ -299,25 +352,18 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
 
-          {/* Luxury Editorial Marquee Ticker */}
+          {/* Static Architectural Heritage Strip */}
           <div className={styles.heroMarqueeStrip}>
-            <div className={styles.heroMarqueeTrack}>
-              {[...Array(2)].map((_, i) => (
-                <div key={i} className={styles.heroMarqueeContent}>
-                  <span>ESTABLISHED 1968</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                  <span>BIDAR FLAGSHIP MALL</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                  <span>SILK MARK CERTIFIED 100% PURE SILK</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                  <span>RAYMOND MASTER TAILORING ATELIER</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                  <span>ROYAL FESTIVE PRET & BRIDAL COUTURE</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                  <span>INSURED DOORSTEP DISPATCH</span>
-                  <span className={styles.marqueeSeparator}>✦</span>
-                </div>
-              ))}
+            <div className={styles.heroHeritageBar}>
+              <span>EST. 1968</span>
+              <span className={styles.marqueeSeparator}>·</span>
+              <span>BIDAR FLAGSHIP STORE</span>
+              <span className={styles.marqueeSeparator}>·</span>
+              <span>SILK MARK PURE SILKS</span>
+              <span className={styles.marqueeSeparator}>·</span>
+              <span>BESPOKE TAILORING &amp; ALTERATIONS</span>
+              <span className={styles.marqueeSeparator}>·</span>
+              <span>CURATED FAMILY APPAREL</span>
             </div>
           </div>
         </div>
@@ -326,7 +372,7 @@ export const HomePage: React.FC = () => {
       {/* ================================================================
           2. GRAND WELCOME ARCH ("BAGODI WELCOMES YOU" CALLIGRAPHY INK)
           ================================================================ */}
-      <section className={styles.welcomeArchSection} aria-label="Bagodi Welcomes You">
+      <section className={styles.welcomeArchSection} aria-label="Bagodi Welcomes You" data-reveal="">
         <div className={styles.welcomeArchCard}>
           <div className={styles.heroWelcomeArch} aria-hidden="true">
             {/* Word 1: BAGODI */}
@@ -396,16 +442,22 @@ export const HomePage: React.FC = () => {
           3. EXPLORE THE BAGODI WORLD (CATEGORY SHOWCASE)
           ================================================================ */}
       <section className={styles.worldSection}>
-        <div className={styles.sectionHeadingWrapper}>
+        <div className={styles.sectionHeadingWrapper} data-reveal="">
           <div className={styles.ornamentLineLeft} />
           <h2 className={styles.sectionHeading}>Explore the Bagodi World</h2>
           <div className={styles.ornamentLineRight} />
         </div>
-        <p className={styles.sectionSubtext}>Shop from a wide range of premium collections</p>
+        <p className={styles.sectionSubtext} data-reveal="">Shop from a wide range of premium collections</p>
 
         <div className={styles.worldGrid}>
           {worldCategories.map((cat, idx) => (
-            <Link key={idx} to={cat.href} className={styles.worldCard}>
+            <Link
+              key={idx}
+              to={cat.href}
+              className={styles.worldCard}
+              data-reveal=""
+              style={{ transitionDelay: `${idx * 85}ms` }}
+            >
               <div className={styles.worldCardImageWrapper}>
                 <img src={cat.img} alt={cat.name} className={styles.worldCardImg} loading="lazy" />
                 <div className={styles.worldCardOverlay} />
@@ -420,12 +472,10 @@ export const HomePage: React.FC = () => {
           4. THE BAGODI EDIT (CURATED STYLES GRID)
           ================================================================ */}
       <section className={styles.editSection}>
-        <div className={styles.editHeaderRow}>
+        <div className={styles.editHeaderRow} data-reveal="">
           <div className={styles.editHeaderLeft}>
             <h2 className={styles.editTitle}>The Bagodi Edit</h2>
-          </div>
-          <div className={styles.editHeaderCenter}>
-            <span className={styles.editSubtitle}>Handpicked styles for every occasion</span>
+            <p className={styles.editSubtitle}>Handpicked styles for every occasion</p>
           </div>
           <div className={styles.editHeaderRight}>
             <Link to="/catalogue" className={styles.viewAllLink}>
@@ -492,71 +542,136 @@ export const HomePage: React.FC = () => {
           />
         ) : (
           <div className={styles.productsGrid}>
-            {featuredProducts.slice(0, 5).map((prod) => {
-              const primaryImage = prod.images?.[0]?.url || "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=85";
+            {(featuredProducts.length >= 8
+              ? featuredProducts.slice(0, 8)
+              : featuredProducts.length >= 4
+                ? featuredProducts.slice(0, 4)
+                : featuredProducts
+            ).map((prod, idx) => {
+              const primaryImage =
+                prod.images?.[0]?.url ||
+                "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=85";
+              const secondaryImage = prod.images?.[1]?.url || "";
               const firstVariant = prod.variants?.[0];
-              const sellingPrice = firstVariant?.sellingPrice || prod.basePrice;
-              const mrp = firstVariant?.mrp ? Number(firstVariant.mrp) : sellingPrice * 1.35;
+              const sellingPrice = Number(firstVariant?.sellingPrice || prod.basePrice || 0);
+              const mrp = firstVariant?.mrp != null ? Number(firstVariant.mrp) : 0;
+              const reviewCount = Number(prod.reviewCount || 0);
+              const averageRating = Number(prod.averageRating || 0);
+              const hasRealRating = reviewCount > 0 && averageRating > 0;
+              const productHref = `/product/${prod.slug || prod.id}`;
+              const isWishlisted = wishlistedIds.has(prod.id);
+              const isImgLoaded = Boolean(loadedImgIds[prod.id]);
 
               return (
-                <div key={prod.id} className={styles.productCard}>
-                  {/* Image & Wishlist Button */}
-                  <div className={styles.productImgWrapper}>
-                    <img src={primaryImage} alt={prod.name} className={styles.productImg} loading="lazy" />
+                <article
+                  key={prod.id}
+                  className={styles.productCard}
+                  data-reveal=""
+                  style={{ transitionDelay: `${(idx % 4) * 85}ms` }}
+                >
+                  <div
+                    className={`${styles.productImgWrapper} ${
+                      secondaryImage ? styles.hasSecondImage : styles.zoomOnlyHover
+                    } ${!isImgLoaded ? styles.imgLoading : ""}`}
+                  >
+                    <Link to={productHref} className={styles.productImgLink} aria-label={prod.name}>
+                      <img
+                        src={primaryImage}
+                        alt={prod.name}
+                        className={`${styles.productImg} ${isImgLoaded ? styles.imgReady : ""}`}
+                        loading="lazy"
+                        onLoad={() => setLoadedImgIds((prev) => ({ ...prev, [prod.id]: true }))}
+                        onError={() => setLoadedImgIds((prev) => ({ ...prev, [prod.id]: true }))}
+                      />
+                      {secondaryImage && (
+                        <img
+                          src={secondaryImage}
+                          alt=""
+                          aria-hidden="true"
+                          className={styles.productImgSecondary}
+                          loading="lazy"
+                        />
+                      )}
+                    </Link>
+
                     <button
                       type="button"
-                      className={styles.wishlistBtn}
-                      aria-label={wishlistedIds.has(prod.id) ? "Remove from Wishlist" : "Add to Wishlist"}
+                      className={`${styles.wishlistBtn} ${
+                        heartBumpId === prod.id ? styles.wishlistHeartBump : ""
+                      }`}
+                      aria-label={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         if (!isAuthenticated) {
                           navigate("/login");
                           return;
                         }
+                        setHeartBumpId(prod.id);
+                        window.setTimeout(() => setHeartBumpId((cur) => (cur === prod.id ? null : cur)), 380);
                         toggleWishlistMutation.mutate(prod.id);
                       }}
                     >
                       <Heart
                         size={15}
-                        fill={wishlistedIds.has(prod.id) ? "currentColor" : "none"}
-                        color={wishlistedIds.has(prod.id) ? "#8B1A24" : "currentColor"}
+                        fill={isWishlisted ? "#6B1E2B" : "none"}
+                        color={isWishlisted ? "#6B1E2B" : "#1C1714"}
                       />
+                    </button>
+
+                    {/* Desktop Quick Add on hover */}
+                    <button
+                      type="button"
+                      className={styles.quickAddDesktopBtn}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        addToBagMutation.mutate(prod);
+                      }}
+                      disabled={addToBagMutation.isPending}
+                    >
+                      <ShoppingBag size={13} />
+                      <span>Quick Add</span>
+                    </button>
+
+                    {/* Mobile compact Bag Icon Button */}
+                    <button
+                      type="button"
+                      className={styles.quickAddMobileBtn}
+                      aria-label={`Add ${prod.name} to bag`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        addToBagMutation.mutate(prod);
+                      }}
+                      disabled={addToBagMutation.isPending}
+                    >
+                      <ShoppingBag size={15} />
                     </button>
                   </div>
 
-                  {/* Product Details */}
+                  {/* Minimal Calm Details */}
                   <div className={styles.productInfo}>
-                    <Link to={`/product/${prod.slug || prod.id}`} className={styles.productTitleLink}>
+                    <Link to={productHref} className={styles.productTitleLink}>
                       <h3 className={styles.productTitle}>{prod.name}</h3>
                     </Link>
 
-                    {/* Star Rating */}
-                    <div className={styles.ratingRow}>
-                      <Star size={12} fill="#B69A75" color="#B69A75" />
-                      <span className={styles.ratingScore}>4.5</span>
-                      <span className={styles.ratingCount}>(128)</span>
-                    </div>
+                    {hasRealRating && (
+                      <div className={styles.ratingRow}>
+                        <Star size={12} fill="#8A6A2F" color="#8A6A2F" />
+                        <span className={styles.ratingScore}>{averageRating.toFixed(1)}</span>
+                        <span className={styles.ratingCount}>({reviewCount})</span>
+                      </div>
+                    )}
 
-                    {/* Pricing */}
                     <div className={styles.priceRow}>
-                      <span className={styles.sellingPrice}>{formatINR(sellingPrice)}</span>
+                      <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
                       {mrp > sellingPrice && (
-                        <span className={styles.mrpPrice}>{formatINR(mrp)}</span>
+                        <span className={styles.mrpPrice}>{formatPriceINR(mrp)}</span>
                       )}
                     </div>
-
-                    {/* Add to Bag CTA Button */}
-                    <button
-                      type="button"
-                      className={styles.addToBagBtn}
-                      onClick={() => addToBagMutation.mutate(prod)}
-                      disabled={addToBagMutation.isPending}
-                    >
-                      <ShoppingBag size={14} />
-                      <span>Add to Bag</span>
-                    </button>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -564,15 +679,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          5. OCCASION-LED SHOPPING COLLECTIONS (3 EDITORIAL BANNERS)
+          5. OCCASION-LED SHOPPING COLLECTIONS (EDITORIAL BANNERS)
           ================================================================ */}
       <section className={styles.occasionsSection}>
         <div className={styles.occasionsGrid}>
-          {/* Card 1: Wedding Essentials */}
-          <div className={`${styles.occasionCard} ${styles.weddingCard}`}>
+          {/* Card 1: Wedding & Festive Promo (Emerald #0F3D33 accent) */}
+          <div className={`${styles.occasionCard} ${styles.weddingCard}`} data-reveal="">
             <div className={styles.occasionTextContent}>
+              <span className={styles.occasionEyebrow}>Bridal &amp; Festive</span>
               <h3 className={styles.occasionTitle}>Wedding Essentials</h3>
-              <p className={styles.occasionDesc}>Timeless styles for your special day</p>
+              <p className={styles.occasionDesc}>Timeless silks and heirloom craftsmanship</p>
               <Link to="/catalogue?category=wedding" className={styles.occasionBtn}>
                 <span>Shop Wedding</span>
                 <ArrowRight size={13} />
@@ -583,44 +699,57 @@ export const HomePage: React.FC = () => {
                 src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=85"
                 alt="Wedding Essentials"
                 className={styles.occasionImg}
+                loading="lazy"
               />
             </div>
           </div>
 
-          {/* Card 2: Everyday Elegance */}
-          <div className={`${styles.occasionCard} ${styles.everydayCard}`}>
+          {/* Card 2: Blazers & Raymond Suiting Promo (Navy #141B2D accent) */}
+          <div
+            className={`${styles.occasionCard} ${styles.everydayCard}`}
+            data-reveal=""
+            style={{ transitionDelay: "90ms" }}
+          >
             <div className={styles.occasionTextContent}>
-              <h3 className={styles.occasionTitle}>Everyday Elegance</h3>
-              <p className={styles.occasionDesc}>Comfortable, stylish and versatile</p>
-              <Link to="/catalogue?category=mens-wear" className={styles.occasionBtn}>
-                <span>Shop Everyday</span>
+              <span className={styles.occasionEyebrow}>Blazers &amp; Suiting</span>
+              <h3 className={styles.occasionTitle}>Tailored Distinction</h3>
+              <p className={styles.occasionDesc}>Fine wool suiting and bespoke formalwear</p>
+              <Link to="/catalogue?category=blazers" className={styles.occasionBtn}>
+                <span>Explore Blazers</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
             <div className={styles.occasionImageWrapper}>
               <img
                 src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=85"
-                alt="Everyday Elegance"
+                alt="Tailored Suiting and Blazers"
                 className={styles.occasionImg}
+                loading="lazy"
               />
             </div>
           </div>
 
-          {/* Card 3: Seasonal Offers */}
-          <div className={`${styles.occasionCard} ${styles.offersCard}`}>
+          {/* Card 3: Seasonal Offers (Espresso / Maroon subtle accent) */}
+          <div
+            className={`${styles.occasionCard} ${styles.offersCard}`}
+            data-reveal=""
+            style={{ transitionDelay: "180ms" }}
+          >
             <div className={styles.occasionTextContent}>
-              <h3 className={styles.occasionTitle}>Seasonal Offers</h3>
-              <p className={styles.occasionDesc}>Up to 40% Off on selected collections</p>
+              <span className={styles.occasionEyebrow}>Limited Edit</span>
+              <h3 className={styles.occasionTitle}>Festive Offers</h3>
+              <p className={styles.occasionDesc}>Select festive silhouettes &amp; family wardrobes</p>
               <Link to="/catalogue?offers=true" className={styles.occasionBtn}>
-                <span>Shop Offers</span>
+                <span>View Offers</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
             <div className={styles.occasionImageWrapper}>
               <img
                 src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=600&q=85"
-                alt="Seasonal Offers"
+                alt="Festive Offers"
                 className={styles.occasionImg}
+                loading="lazy"
               />
             </div>
           </div>
@@ -628,91 +757,49 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          6. WHAT OUR CUSTOMERS SAY (TESTIMONIALS)
+          6. REAL CUSTOMER REVIEWS (HIDDEN AUTOMATICALLY WHEN EMPTY)
           ================================================================ */}
-      <section className={styles.testimonialsSection}>
-        <div className={styles.sectionHeadingWrapper}>
-          <div className={styles.ornamentLineLeft} />
-          <h2 className={styles.sectionHeading}>What Our Customers Say</h2>
-          <div className={styles.ornamentLineRight} />
-        </div>
-
-        <div className={styles.testimonialsGrid}>
-          {/* Testimonial 1 */}
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialHeader}>
-              <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
-                alt="Rahul S."
-                className={styles.customerAvatar}
-              />
-              <div className={styles.quoteMark}>“</div>
-            </div>
-            <p className={styles.testimonialText}>
-              Amazing collection and great quality. Delivery was quick and hassle-free!
-            </p>
-            <div className={styles.customerMeta}>
-              <strong className={styles.customerName}>Rahul S.</strong>
-              <div className={styles.starRating}>
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={13} fill="#B69A75" color="#B69A75" />
-                ))}
-              </div>
-            </div>
+      {customerReviews.length > 0 && (
+        <section className={styles.testimonialsSection} data-reveal="">
+          <div className={styles.sectionHeadingWrapper}>
+            <div className={styles.ornamentLineLeft} />
+            <h2 className={styles.sectionHeading}>What Our Customers Say</h2>
+            <div className={styles.ornamentLineRight} />
           </div>
 
-          {/* Testimonial 2 */}
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialHeader}>
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-                alt="Priya K."
-                className={styles.customerAvatar}
-              />
-              <div className={styles.quoteMark}>“</div>
-            </div>
-            <p className={styles.testimonialText}>
-              Loved the saree I ordered. The fabric, fit and finish are excellent!
-            </p>
-            <div className={styles.customerMeta}>
-              <strong className={styles.customerName}>Priya K.</strong>
-              <div className={styles.starRating}>
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={13} fill="#B69A75" color="#B69A75" />
-                ))}
+          <div className={styles.testimonialsGrid}>
+            {customerReviews.slice(0, 3).map((review) => (
+              <div key={review.id} className={styles.testimonialCard}>
+                <div className={styles.quoteMark}>“</div>
+                <p className={styles.testimonialText}>{review.comment}</p>
+                <div className={styles.customerMeta}>
+                  <strong className={styles.customerName}>{review.customerName}</strong>
+                  <div className={styles.starRating} aria-label={`${review.rating} out of 5 stars`}>
+                    {[...Array(Math.max(1, Math.min(5, Math.round(review.rating || 5))))].map((_, i) => (
+                      <Star key={i} size={13} fill="#8A6A2F" color="#8A6A2F" />
+                    ))}
+                  </div>
+                  {review.sourceUrl && (
+                    <a
+                      href={review.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.reviewSourceLink}
+                    >
+                      {review.sourceLabel || "Verified Review"}
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
+            ))}
           </div>
-
-          {/* Testimonial 3 */}
-          <div className={styles.testimonialCard}>
-            <div className={styles.testimonialHeader}>
-              <img
-                src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
-                alt="Amit D."
-                className={styles.customerAvatar}
-              />
-              <div className={styles.quoteMark}>“</div>
-            </div>
-            <p className={styles.testimonialText}>
-              Trusted platform for the latest trends. Smooth shopping experience!
-            </p>
-            <div className={styles.customerMeta}>
-              <strong className={styles.customerName}>Amit D.</strong>
-              <div className={styles.starRating}>
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={13} fill="#B69A75" color="#B69A75" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================================================================
           7. STAY IN THE BAGODI CIRCLE (NEWSLETTER STRIP)
           ================================================================ */}
-      <section className={styles.newsletterSection}>
+      <section className={styles.newsletterSection} data-reveal="">
         <div className={styles.newsletterInner}>
           <div className={styles.newsletterLeft}>
             <div className={styles.envelopeIconCircle}>
@@ -755,16 +842,16 @@ export const HomePage: React.FC = () => {
       {/* ================================================================
           8. STORE EXPERIENCE & HERITAGE
           ================================================================ */}
-      <section id="store-experience" className={styles.storeExperienceSection}>
+      <section id="store-experience" className={styles.storeExperienceSection} data-reveal="">
         <div className={styles.storeExperienceInner}>
           <div className={styles.storeExperienceText}>
-            <span className={styles.storeSuperTitle}>BIDAR'S PREMIER FASHION ADDRESS</span>
+            <span className={styles.storeSuperTitle}>Bidar&apos;s Premier Fashion House · Est. 1968</span>
             <h2 className={styles.storeTitle}>Experience Bagodi Shopping Mall</h2>
             <p className={styles.storeParagraph}>
               Rising with its distinctive architectural presence in Bidar, Karnataka, Bagodi Shopping Mall houses multiple floors of curated fashion: Raymond bespoke suiting, handpicked bridal silks, designer sarees, and celebration wear for the entire family.
             </p>
             <div className={styles.storeBadgeGroup}>
-              <span className={styles.storeBadge}>ESTABLISHED IN BIDAR</span>
+              <span className={styles.storeBadge}>EST. 1968 · BIDAR</span>
               <span className={styles.storeBadge}>AUTHENTIC SILK MARK</span>
               <span className={styles.storeBadge}>RAYMOND AUTHORISED</span>
             </div>

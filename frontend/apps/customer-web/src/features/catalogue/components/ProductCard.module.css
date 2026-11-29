@@ -1,299 +1,274 @@
-/* ==========================================================================
-   Bagodi Haute Couture Product Card — Luxury Editorial Presentation
-   ========================================================================== */
+/* Quiet Luxury Minimal Product Card (4:5 aspect ratio · consistent framing) */
 
 .cardRoot {
-  position: relative;
   display: flex;
   flex-direction: column;
-  background: #FFFFFF;
-  border-radius: 14px;
-  border: 1px solid #E5E0D5;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 16px rgba(24, 18, 12, 0.04);
+  transition: border-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .cardRoot:hover {
-  transform: translateY(-4px);
-  border-color: #C49A4B;
-  box-shadow: 0 12px 28px rgba(24, 18, 12, 0.12), 0 2px 8px rgba(196, 154, 75, 0.14);
+  border-color: var(--border-prominent);
 }
 
-.cardLink {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-
-/* Image Canvas & Cross-fade: Compact Square Aspect Ratio */
-.imageCanvas {
+.imageStage {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  max-height: 280px;
-  background: #F8F8F6;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
+  background-color: var(--bg-secondary);
 }
 
-.productImage {
+.imgLoading::before {
+  content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #F3ECE1 25%, #FAF6EF 50%, #F3ECE1 75%);
+  background-size: 200% 100%;
+  animation: ivoryCardShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ivoryCardShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.imageLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.primaryImg,
+.secondaryImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
-  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  object-position: center 18%;
+  filter: saturate(0.92);
 }
 
 .primaryImg {
+  opacity: 0;
+  transition:
+    opacity 450ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.imgReady {
   opacity: 1;
-  z-index: 1;
 }
 
 .secondaryImg {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   z-index: 2;
+  transition: opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.cardRoot:hover .primaryImg {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .hasSecondImage:hover .secondaryImg {
+    opacity: 1;
+  }
+
+  .zoomOnlyHover:hover .primaryImg {
+    transform: scale(1.05);
+  }
 }
 
-.cardRoot:hover .secondaryImg {
-  opacity: 1;
-  transform: scale(1.04);
+.fallbackImgPlaceholder {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-secondary);
 }
 
-/* Floating Actions & Badges */
-.cardTopBadges {
+.saleTag {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.hallmarkBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  background: rgba(10, 10, 10, 0.85);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #F8E7C2;
-  font-family: var(--font-sans);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  border-radius: 9999px;
-  border: 1px solid rgba(197, 161, 91, 0.35);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.hallmarkBadgeRed {
-  background: rgba(89, 18, 28, 0.94);
-  color: #F6E9CE;
-  border-color: rgba(223, 190, 120, 0.45);
-}
-
-.discountBadge {
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%);
-  color: #F4DFB0;
-  border: 1px solid rgba(196, 154, 75, 0.55);
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2.5px 7px;
-  border-radius: 9999px;
-  align-self: flex-start;
-  box-shadow: 0 2px 6px rgba(20, 15, 10, 0.25);
-}
-
-.wishlistButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 4;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #444444;
-}
-
-.wishlistButton:hover {
-  transform: scale(1.1);
-  background-color: #FFFFFF !important;
-  color: #A51F27;
-  box-shadow: 0 4px 10px rgba(165, 31, 39, 0.2);
-}
-
-.wishlistActive {
-  color: #A51F27;
-}
-
-/* Size Chips Preview Overlay */
-.sizePreviewBar {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  display: flex;
-  gap: 3px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
-  opacity: 1;
-  transition: opacity 0.2s ease;
-}
-
-.cardRoot:hover .sizePreviewBar {
-  opacity: 0;
-}
-
-.sizeChip {
-  font-size: 8.5px;
-  font-weight: 700;
-  color: #111111;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(4px);
-  padding: 2px 5px;
-  border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-/* Content Area */
-.contentArea {
-  padding: 10px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.brandRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brandLabel {
-  font-family: var(--font-sans);
-  font-size: 9.5px;
-  font-weight: 800;
+  padding: 3px 9px;
+  background-color: var(--accent);
+  color: #FAF6EF;
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8C827A;
+  border-radius: 2px;
 }
 
-.colorDotsRow {
-  display: flex;
-  gap: 3px;
-}
-
-.colorDot {
-  width: 8px;
-  height: 8px;
+.wishlistBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  background-color: rgba(250, 246, 239, 0.9);
+  border: 1px solid rgba(28, 23, 20, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.productTitle {
-  font-family: var(--font-sans);
-  font-size: 12.5px;
+.wishlistBtn:hover {
+  background-color: #FAF6EF;
+}
+
+.heartBump {
+  animation: productHeartBump 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes productHeartBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.quickAddDesktopBtn {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  height: 38px;
+  background-color: rgba(28, 23, 20, 0.92);
+  color: #FAF6EF;
+  border: 1px solid var(--primary);
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
   font-weight: 600;
-  color: #171A18;
-  line-height: 1.3;
-  margin: 0;
-  overflow: hidden;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cardRoot:hover .quickAddDesktopBtn,
+.cardRoot:focus-within .quickAddDesktopBtn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.quickAddDesktopBtn:hover {
+  background-color: #2E2621;
+}
+
+.quickAddMobileBtn {
+  display: none;
+}
+
+.cardBody {
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: var(--surface);
+}
+
+.titleLink {
+  display: block;
+}
+
+.productName {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  min-height: 32px;
-  transition: color 0.2s ease;
+  overflow: hidden;
+  transition: color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.cardRoot:hover .productTitle {
-  color: #8C6825;
+.titleLink:hover .productName {
+  color: var(--gold-text);
+}
+
+.ratingRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ratingScore {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ratingCount {
+  color: var(--text-muted);
 }
 
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
 }
 
 .sellingPrice {
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 800;
-  color: #1A1511;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .mrp {
-  font-size: 11px;
-  color: #9A8F82;
+  font-size: 13px;
+  color: var(--text-muted);
   text-decoration: line-through;
 }
 
-.savingsTag {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #1E5B3E;
-  margin-left: auto;
+@media (max-width: 768px) {
+  .quickAddDesktopBtn {
+    display: none;
+  }
+
+  .quickAddMobileBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba(250, 246, 239, 0.94);
+    border: 1px solid rgba(28, 23, 20, 0.14);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
-@media (max-width: 640px) {
-  .cardRoot {
-    border-radius: 10px;
-  }
-  .imageCanvas {
-    aspect-ratio: 1 / 1;
-  }
-  .contentArea {
-    padding: 8px 8px 10px;
-    gap: 3px;
-  }
-  .brandLabel {
-    font-size: 8.5px;
-    letter-spacing: 0.08em;
-  }
-  .productTitle {
-    font-size: 11px;
-    min-height: 28px;
-    line-height: 1.25;
-  }
-  .priceRow {
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .sellingPrice {
-    font-size: 12.5px;
-  }
-  .mrp {
-    font-size: 10px;
-  }
-  .savingsTag {
-    font-size: 8.5px;
-  }
-  .hallmarkBadge {
-    font-size: 7.5px;
-    padding: 2px 5px;
-  }
-  .wishlistButton {
-    width: 26px;
-    height: 26px;
-    top: 6px;
-    right: 6px;
+@media (prefers-reduced-motion: reduce) {
+  .imgLoading::before,
+  .primaryImg,
+  .secondaryImg,
+  .heartBump,
+  .quickAddDesktopBtn {
+    animation: none;
+    transition: none;
   }
 }

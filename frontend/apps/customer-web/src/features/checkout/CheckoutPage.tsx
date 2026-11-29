@@ -798,7 +798,7 @@ export const CheckoutPage: React.FC = () => {
                 <span>Insured Bidar Flagship Dispatch</span>
               </div>
               <div className={styles.trustItem}>
-                <RotateCcw size={13} color="#A51F27" />
+                <RotateCcw size={13} color="#6B1E2B" />
                 <span>7-Day Easy Exchange Policy</span>
               </div>
             </div>

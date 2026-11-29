@@ -42,7 +42,7 @@ export const ContactPage: React.FC = () => {
 
           <section style={{ padding: "1.5rem", background: "#FFFFFF", border: "1px solid #E5DED3", borderRadius: 14 }}>
             <h2 style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 0 }}>
-              <HelpCircle size={18} color="#A51F27" /> Frequently Asked Questions & Partner Inquiries
+              <HelpCircle size={18} color="#6B1E2B" /> Frequently Asked Questions & Partner Inquiries
             </h2>
             <p>
               <strong>Orders, Delivery & OTP Handover:</strong> Hyperlocal Bidar orders ship via our dedicated fleet with 6-digit OTP verification; outstation shipments include full tracking in My Orders.

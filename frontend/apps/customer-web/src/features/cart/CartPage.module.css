@@ -204,7 +204,7 @@
 .summaryCard {
   background: #FFFFFF;
   border: 1px solid #E2DDD2;
-  border-top: 3px solid #C49A4B;
+  border-top: 3px solid #B8925A;
   border-radius: var(--radius-2xl);
   padding: var(--space-6);
   position: sticky;

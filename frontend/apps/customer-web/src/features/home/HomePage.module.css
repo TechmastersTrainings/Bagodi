@@ -1,60 +1,66 @@
-/* ==========================================================================
-   BAGODI EDITORIAL LUXURY HOMEPAGE STYLES
-   Matches visual direction: media_1795382235121_9b102713.jpg
-   Brand Palette:
-   - Bagodi Red: #A51F27 (Dark Red: #8E161D)
-   - Warm Ivory: #F6F1E9 (Light: #FBF9F6)
-   - Charcoal: #26231F
-   - Muted Gold: #B69A75
-   - Sand / Border: #E5DED3
-   ========================================================================== */
+/* Bagodi Quiet Luxury Homepage — Ivory #FAF6EF · Espresso #1C1714 · Gold #B8925A / #8A6A2F · Maroon #6B1E2B */
 
 .homeContainer {
   width: 100%;
-  background: #FFFFFF;
-  color: var(--bagodi-charcoal, #1A1511);
-  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
-  overflow-x: hidden;
-  padding-bottom: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+  padding-bottom: 96px;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
-/* ==========================================================================
-   1. LARGE EDITORIAL CAMPAIGN HERO
-   ========================================================================== */
+/* ================================================================
+   SCROLL REVEAL (ONCE ONLY VIA INTERSECTION OBSERVER)
+   ================================================================ */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 650ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================================================================
+   1. EDITORIAL CROSSFADE HERO (1s FADE + 8s SLOW ZOOM)
+   ================================================================ */
 .heroSection {
-  max-width: 1400px;
-  margin: 1rem auto 1.5rem;
-  padding: 0 1.5rem;
+  width: 100%;
+  position: relative;
 }
 
 .heroBanner {
   position: relative;
   width: 100%;
-  height: 540px;
-  border-radius: 20px;
+  height: clamp(460px, 68vh, 660px);
+  background-color: var(--primary);
   overflow: hidden;
-  border: 1px solid rgba(196, 154, 75, 0.45);
-  box-shadow: 0 18px 46px rgba(18, 13, 8, 0.22);
-  background-color: #14100C;
 }
 
 .heroSliderTrack {
-  display: flex;
+  position: relative;
   width: 100%;
   height: 100%;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .heroSlide {
-  min-width: 100%;
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 1000ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.heroSlideActive {
+  opacity: 1;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 .heroBgImg {
@@ -63,12 +69,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
-  transition: transform 5s cubic-bezier(0.1, 1, 0.1, 1);
+  filter: saturate(0.88) contrast(1.04);
+  transform: scale(1);
 }
 
 .heroSlideActive .heroBgImg {
-  transform: scale(1.04);
+  animation: heroSlowZoom 8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes heroSlowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
 .heroGradientOverlay {
@@ -76,961 +91,796 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(16, 13, 11, 0.72) 0%,
-    rgba(16, 13, 11, 0.42) 38%,
-    rgba(16, 13, 11, 0.1) 70%,
-    rgba(16, 13, 11, 0) 100%
+    rgba(28, 23, 20, 0.78) 0%,
+    rgba(28, 23, 20, 0.45) 55%,
+    rgba(28, 23, 20, 0.22) 100%
   );
-  pointer-events: none;
+  z-index: 2;
 }
 
 .heroContentWrapper {
   position: relative;
-  z-index: 2;
-  padding-left: clamp(2rem, 5vw, 4.5rem);
-  max-width: 580px;
+  z-index: 3;
+  max-width: 1400px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-8) 44px;
+  display: flex;
+  align-items: center;
 }
 
 .heroContent {
+  max-width: 600px;
+  color: #FAF6EF;
+}
+
+.heroEyebrowRow {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.heroHeritageBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid rgba(184, 146, 90, 0.8);
+  color: var(--gold);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: rgba(28, 23, 20, 0.42);
 }
 
 .heroSuperTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #F3D498;
-  margin-bottom: 0.5rem;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  color: #EAE1D3;
 }
 
 .heroTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(2.4rem, 4.5vw, 3.75rem);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(34px, 4.6vw, 56px);
   font-weight: 700;
-  font-style: italic;
-  color: #FFFFFF;
-  line-height: 1.08;
-  margin: 0 0 0.5rem 0;
-  letter-spacing: -0.02em;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+  line-height: 1.12;
+  color: #FAF6EF;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
 }
 
 .heroSubtitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
-  font-style: italic;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.92);
-  margin: 0 0 1.75rem 0;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #E2D9CB;
+  margin-bottom: 28px;
+  max-width: 480px;
 }
 
 .heroCtaBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  background: linear-gradient(135deg, #E8CA82 0%, #C69B49 58%, #A57C2E 100%);
-  color: #16120D;
-  border: 1px solid rgba(255, 244, 214, 0.45);
-  padding: 0.82rem 1.9rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 8px 24px rgba(18, 12, 6, 0.38), inset 0 1px 0 rgba(255, 250, 235, 0.65);
+  gap: 10px;
+  padding: 13px 26px;
+  background-color: #FAF6EF;
+  color: var(--primary);
+  border: 1px solid #FAF6EF;
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .heroCtaBtn:hover {
-  background: linear-gradient(135deg, #F3D998 0%, #D4AA56 58%, #B38836 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(196, 154, 75, 0.42), inset 0 1px 0 rgba(255, 252, 242, 0.8);
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: var(--primary);
 }
 
 .heroDots {
   position: absolute;
-  bottom: 3.25rem;
-  left: clamp(2rem, 5vw, 4.5rem);
+  bottom: 52px;
+  right: var(--space-8);
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  z-index: 5;
+  gap: 8px;
 }
 
 .dot {
-  appearance: none;
-  -webkit-appearance: none;
-  display: inline-block;
-  min-width: 9px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: rgba(255, 253, 248, 0.42);
-  border: 1.5px solid rgba(232, 213, 174, 0.85);
-  outline: none;
-  padding: 0;
-  margin: 0;
+  width: 24px;
+  height: 2px;
+  background-color: rgba(250, 246, 239, 0.36);
+  border: none;
   cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dot:hover {
-  background-color: #FFFDF8;
-  border-color: #FFFDF8;
-  transform: scale(1.2);
+  padding: 6px 0;
+  background-clip: content-box;
+  transition:
+    background-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .dotActive {
-  background-color: #DFBE78 !important;
-  border-color: #FFF5DC !important;
-  width: 28px !important;
-  border-radius: 9999px !important;
-  box-shadow: 0 2px 12px rgba(223, 190, 120, 0.55);
+  width: 36px;
+  background-color: var(--gold);
 }
 
-.heroNavBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  border: 1px solid rgba(229, 222, 211, 0.9) !important;
-  color: #26231F !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 5;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 4px 14px rgba(38, 35, 31, 0.12);
-}
-
-.heroNavBtn:hover {
-  background-color: #FFFFFF !important;
-  color: #A51F27 !important;
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 18px rgba(165, 31, 39, 0.2);
-}
-
-.heroPrevBtn {
-  left: 1.25rem;
-}
-
-.heroNextBtn {
-  right: 1.25rem;
-}
-
-/* ==========================================================================
-   HERO MARQUEE TICKER (SILKY CONTINUOUS SCROLL)
-   ========================================================================== */
+/* Static Heritage Divider Strip */
 .heroMarqueeStrip {
   position: absolute;
-  bottom: 0;
   left: 0;
   right: 0;
-  height: 32px;
-  background: rgba(20, 15, 11, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
+  bottom: 0;
   z-index: 4;
-  border-top: 1px solid rgba(196, 154, 75, 0.42);
+  background-color: rgba(28, 23, 20, 0.9);
+  border-top: 1px solid rgba(184, 146, 90, 0.3);
+  padding: 10px var(--space-4);
 }
 
-.heroMarqueeTrack {
+.heroHeritageBar {
+  max-width: 1400px;
+  margin: 0 auto;
   display: flex;
-  white-space: nowrap;
-  animation: heroMarqueeScroll 28s linear infinite;
-  will-change: transform;
-}
-
-.heroMarqueeStrip:hover .heroMarqueeTrack {
-  animation-play-state: paused;
-}
-
-.heroMarqueeContent {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
-  padding-right: 1.5rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  justify-content: center;
+  gap: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #F6F1E9;
+  color: #FAF6EF;
 }
 
 .marqueeSeparator {
-  color: #C5A15B;
-  font-size: 0.65rem;
+  color: var(--gold);
 }
 
-@keyframes heroMarqueeScroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-/* ==========================================================================
-   2. GRAND WELCOME ARCH ("BAGODI WELCOMES YOU" CALLIGRAPHY INK ANIMATION)
-   ========================================================================== */
+/* ================================================================
+   2. QUIET HERITAGE ARCHITECTURAL STATEMENT
+   ================================================================ */
 .welcomeArchSection {
-  max-width: 1400px;
-  margin: 0 auto 2.5rem;
-  padding: 0 1.5rem;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .welcomeArchCard {
-  background: linear-gradient(135deg, #191410 0%, #271E17 50%, #15100C 100%);
-  border: 1px solid rgba(196, 154, 75, 0.55);
-  border-radius: 16px;
-  padding: 1.85rem 2rem 1.55rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 12px 32px rgba(20, 15, 10, 0.18), inset 0 1px 0 rgba(232, 213, 174, 0.2);
-  position: relative;
-  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  padding: 40px 32px;
+  text-align: center;
 }
 
 .heroWelcomeArch {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 1.4vw, 18px);
-  width: 100%;
-  user-select: none;
-  flex-wrap: nowrap;
+  gap: 8px 18px;
 }
 
 .archGroup {
   display: inline-flex;
-  align-items: center;
-  gap: clamp(2px, 0.5vw, 6px);
-}
-
-.archDot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #DFBE78;
-  box-shadow: 0 0 10px rgba(223, 190, 120, 0.75);
-  margin: 0 clamp(3px, 0.6vw, 10px);
-  opacity: 0;
-  animation: stampInkDot 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  animation-delay: calc(var(--char-i, 0) * 0.11s);
+  align-items: baseline;
+  gap: 3px;
 }
 
 .watermarkLetter {
-  position: relative;
-  display: inline-block;
-  font-family: 'Bodoni Moda', 'Playfair Display', 'Cinzel', serif;
-  font-size: clamp(1.2rem, 2.5vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: clamp(0.08em, 0.16vw, 0.18em);
-  text-transform: uppercase;
-  background: linear-gradient(
-    135deg,
-    #FFF0C4 0%,
-    #DFBE78 35%,
-    #B48634 68%,
-    #F8E5B3 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.75px rgba(223, 190, 120, 0.38);
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
-  opacity: 0;
-  animation:
-    bookWriteInk 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite,
-    goldShimmerSweep 5s ease-in-out infinite alternate;
-  animation-delay:
-    calc(var(--char-i, 0) * 0.11s),
-    0s;
-  will-change: clip-path, transform, opacity, filter;
-}
-
-/* Golden Nib Gleam at the Tip of the Writing Stroke */
-.watermarkLetter::after {
-  content: '';
-  position: absolute;
-  top: 10%;
-  right: -2px;
-  width: 4px;
-  height: 80%;
-  background: radial-gradient(circle, #FFF4D0 0%, #E3A835 60%, transparent 100%);
-  border-radius: 9999px;
-  opacity: 0;
-  pointer-events: none;
-  animation: nibWritingGleam 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  animation-delay: calc(var(--char-i, 0) * 0.11s);
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.08em;
 }
 
 .primaryBrandLetter {
-  font-size: clamp(1.35rem, 2.8vw, 2.7rem);
-  font-weight: 900;
-  -webkit-text-stroke: 1px rgba(232, 200, 130, 0.55);
+  color: var(--primary);
+}
+
+.archDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--gold);
 }
 
 .bookArchivalRule {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: min(100%, 460px);
-  margin-top: 10px;
-  opacity: 0;
-  animation: bookRuleFadeIn 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  animation-delay: 1.6s;
-  user-select: none;
+  gap: 14px;
+  max-width: 320px;
+  margin: 18px auto 14px;
 }
 
 .bookRuleLineLeft,
 .bookRuleLineRight {
   flex: 1;
   height: 1px;
-  background: linear-gradient(to right, transparent, rgba(223, 190, 120, 0.65), transparent);
+  background-color: var(--border-prominent);
 }
 
 .bookRuleFlourish {
-  font-size: 11px;
-  color: #DFBE78;
-  opacity: 0.92;
-  text-shadow: 0 0 8px rgba(223, 190, 120, 0.65);
+  color: var(--gold-text);
+  font-size: 13px;
 }
 
 .welcomeSubtitle {
-  margin: 8px 0 0;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(232, 213, 174, 0.86);
-  text-align: center;
+  color: var(--gold-text);
+  font-weight: 600;
 }
 
-/* Calligraphic Book Writing Keyframes */
-@keyframes bookWriteInk {
-  0% {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    -webkit-clip-path: inset(0 100% 0 0);
-    transform: translateY(5px) skewX(-4deg) scale(0.92);
-    filter: blur(3px) brightness(1.3) drop-shadow(0 0 6px rgba(227, 27, 35, 0.7));
-  }
-  1.4% {
-    opacity: 0.95;
-    clip-path: inset(0 30% 0 0);
-    -webkit-clip-path: inset(0 30% 0 0);
-    transform: translateY(2px) skewX(-2deg) scale(0.98);
-    filter: blur(1px) brightness(1.15) drop-shadow(0 0 4px rgba(197, 161, 91, 0.5));
-  }
-  2.8% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    -webkit-clip-path: inset(0 0 0 0);
-    transform: translateY(0) skewX(0deg) scale(1);
-    filter: blur(0px) brightness(1) drop-shadow(0 1px 4px rgba(227, 27, 35, 0.18));
-  }
-  72% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    -webkit-clip-path: inset(0 0 0 0);
-    transform: translateY(0) skewX(0deg) scale(1);
-    filter: blur(0px) brightness(1) drop-shadow(0 1px 4px rgba(227, 27, 35, 0.18));
-  }
-  82% {
-    opacity: 0;
-    clip-path: inset(0 0 0 0);
-    -webkit-clip-path: inset(0 0 0 0);
-    transform: translateY(-3px) scale(0.98);
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    -webkit-clip-path: inset(0 100% 0 0);
-    transform: translateY(5px) scale(0.92);
-    filter: blur(3px);
-  }
-}
-
-@keyframes nibWritingGleam {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  0.8% {
-    opacity: 1;
-    transform: scale(1.6);
-    box-shadow: 0 0 10px #FFF4D0, 0 0 18px rgba(227, 168, 53, 0.85);
-  }
-  2.4% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes stampInkDot {
-  0% {
-    opacity: 0;
-    transform: scale(0);
-    box-shadow: 0 0 0 rgba(197, 161, 91, 0);
-  }
-  0.6% {
-    opacity: 1;
-    transform: scale(2.2);
-    box-shadow: 0 0 16px rgba(197, 161, 91, 1);
-  }
-  1.8% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 8px rgba(197, 161, 91, 0.6);
-  }
-  72% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 8px rgba(197, 161, 91, 0.6);
-  }
-  82% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes goldShimmerSweep {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes bookRuleFadeIn {
-  0% {
-    opacity: 0;
-    transform: scaleX(0.4);
-  }
-  6% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-  72% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-  82% {
-    opacity: 0;
-    transform: scaleX(0.6);
-  }
-  100% {
-    opacity: 0;
-    transform: scaleX(0.4);
-  }
-}
-
-/* ==========================================================================
-   3. EXPLORE THE BAGODI WORLD (CATEGORY SHOWCASE)
-   ========================================================================== */
-.worldSection {
-  max-width: 1400px;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
-}
-
+/* ================================================================
+   SHARED SECTION HEADINGS
+   ================================================================ */
 .sectionHeadingWrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
-  margin-bottom: 0.35rem;
+  gap: 20px;
+  margin-bottom: 10px;
 }
 
 .ornamentLineLeft,
 .ornamentLineRight {
-  flex: 0 0 60px;
+  width: 64px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #C49A4B);
-}
-
-.ornamentLineRight {
-  background: linear-gradient(90deg, #C49A4B, transparent);
+  background-color: var(--gold);
 }
 
 .sectionHeading {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(26px, 3vw, 34px);
   font-weight: 700;
-  color: #1A1511;
-  margin: 0;
+  color: var(--primary);
   text-align: center;
   letter-spacing: -0.01em;
 }
 
 .sectionSubtext {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
   text-align: center;
-  font-size: 0.875rem;
-  color: #6B6052;
-  margin: 0 0 1.75rem 0;
+  margin-bottom: 36px;
+}
+
+/* ================================================================
+   3. EXPLORE THE BAGODI WORLD (UNIFORM 4:5 CATEGORY TILES)
+   ================================================================ */
+.worldSection {
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .worldGrid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .worldCard {
-  text-decoration: none;
   display: block;
-  border-radius: 14px;
-  border: 1px solid rgba(196, 154, 75, 0.4);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
   overflow: hidden;
-  box-shadow: 0 8px 22px rgba(24, 18, 12, 0.08);
-  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  transition: border-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .worldCard:hover {
-  transform: translateY(-4px);
-  border-color: #C49A4B;
-  box-shadow: 0 14px 30px rgba(24, 18, 12, 0.16);
+  border-color: var(--gold-text);
 }
 
 .worldCardImageWrapper {
   position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 13px;
-  background-color: #E3D6BF;
+  background-color: var(--bg-secondary);
 }
 
 .worldCardImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 10%;
-  transition: transform 0.4s ease;
+  object-position: center 20%;
+  filter: saturate(0.84) contrast(1.03) sepia(0.06);
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .worldCard:hover .worldCardImg {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .worldCardOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(18, 14, 10, 0.72) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(28, 23, 20, 0.56) 0%,
+    rgba(28, 23, 20, 0.08) 45%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
 .worldCardPill {
   position: absolute;
-  bottom: 0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: rgba(20, 15, 11, 0.88);
-  border: 1px solid rgba(223, 190, 120, 0.45);
-  backdrop-filter: blur(6px);
-  color: #F6E9CE;
-  font-size: 0.78rem;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 14px;
+  background-color: rgba(250, 246, 239, 0.94);
+  border: 1px solid rgba(28, 23, 20, 0.1);
+  color: var(--primary);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 600;
-  padding: 0.35rem 0.9rem;
-  border-radius: 9999px;
-  white-space: nowrap;
-  letter-spacing: 0.03em;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.worldCard:hover .worldCardPill {
-  background-color: #C49A4B;
-  border-color: #F5E1B6;
-  color: #17120D;
-}
-
-/* ==========================================================================
-   4. THE BAGODI EDIT (CURATED PRODUCTS)
-   ========================================================================== */
+/* ================================================================
+   4. THE BAGODI EDIT (LEFT-ALIGNED SUBTITLE & MINIMAL 4-COL GRID)
+   ================================================================ */
 .editSection {
   max-width: 1400px;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .editHeaderRow {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-6);
+  margin-bottom: 24px;
+}
+
+.editHeaderLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
 }
 
 .editTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.85rem;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(26px, 3vw, 34px);
   font-weight: 700;
-  color: #1A1511;
-  margin: 0;
-  letter-spacing: -0.01em;
+  color: var(--primary);
+  line-height: 1.2;
 }
 
 .editSubtitle {
-  font-size: 0.875rem;
-  color: #6B6052;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.editHeaderRight {
+  display: flex;
+  align-items: center;
+  padding-top: 6px;
+  flex-shrink: 0;
 }
 
 .viewAllLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #8C6825;
-  text-decoration: none;
-  transition: gap 0.2s ease, color 0.2s ease;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--gold);
+  transition: color 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .viewAllLink:hover {
-  gap: 0.55rem;
-  color: #59121C;
+  color: var(--gold-text);
 }
 
 .editTabsRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 1.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.35rem;
-  scrollbar-width: none;
-}
-
-.editTabsRow::-webkit-scrollbar {
-  display: none;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
 }
 
 .editTabBtn {
-  background: #FFFFFF;
-  border: 1px solid #E5E0D5;
-  color: #544B42;
-  font-size: 0.84rem;
-  font-weight: 600;
-  padding: 0.45rem 1.15rem;
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  position: relative;
+  padding: 10px 2px 12px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition:
+    color 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .editTabBtn:hover {
-  color: #1A1511;
-  border-color: #C49A4B;
-  background-color: #FFFFFF;
+  color: var(--primary);
 }
 
 .editTabActive {
-  background: linear-gradient(135deg, #1E1813 0%, #2C221A 100%) !important;
-  border-color: #C49A4B !important;
-  color: #F3DFB1 !important;
-  box-shadow: 0 4px 14px rgba(24, 18, 12, 0.22);
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--gold);
 }
 
+/* Product Grid — Full Rows of 4 on Desktop, 2 on Mobile */
 .productsGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1.15rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 22px;
 }
 
 .productCard {
-  background-color: #FFFFFF;
-  border: 1px solid #E5E0D5;
-  border-radius: 14px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 16px rgba(24, 18, 12, 0.05);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  transition: border-color 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .productCard:hover {
-  transform: translateY(-4px);
-  border-color: #C49A4B;
-  box-shadow: 0 12px 28px rgba(24, 18, 12, 0.12);
+  border-color: var(--border-prominent);
 }
 
 .productImgWrapper {
   position: relative;
-  width: 100%;
   aspect-ratio: 4 / 5;
-  background-color: #F8F8F6;
   overflow: hidden;
+  background-color: var(--bg-secondary);
 }
 
-.productImg {
+/* Soft ivory shimmer placeholder strictly until image resolves */
+.imgLoading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    #F3ECE1 25%,
+    #FAF6EF 50%,
+    #F3ECE1 75%
+  );
+  background-size: 200% 100%;
+  animation: ivoryShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ivoryShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.productImgLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.productImg,
+.productImgSecondary {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease;
+  object-position: center 18%;
+  filter: saturate(0.92);
 }
 
-.productCard:hover .productImg {
-  transform: scale(1.04);
+.productImg {
+  opacity: 0;
+  transition:
+    opacity 450ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.imgReady {
+  opacity: 1;
+}
+
+.productImgSecondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .hasSecondImage:hover .productImgSecondary {
+    opacity: 1;
+  }
+
+  .zoomOnlyHover:hover .productImg {
+    transform: scale(1.05);
+  }
 }
 
 .wishlistBtn {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  width: 32px;
-  height: 32px;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border: 1px solid rgba(229, 222, 211, 0.8) !important;
-  color: #5C554E !important;
-  display: flex;
+  background-color: rgba(250, 246, 239, 0.9);
+  border: 1px solid rgba(28, 23, 20, 0.1);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  z-index: 2;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .wishlistBtn:hover {
-  background-color: #FFFFFF !important;
-  color: #A51F27 !important;
-  transform: scale(1.1);
+  background-color: #FAF6EF;
+}
+
+.wishlistHeartBump {
+  animation: heartTapScale 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes heartTapScale {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Desktop Hover Quick-Add vs Mobile Bag Icon */
+.quickAddDesktopBtn {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  height: 38px;
+  background-color: rgba(28, 23, 20, 0.92);
+  color: #FAF6EF;
+  border: 1px solid var(--primary);
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.productCard:hover .quickAddDesktopBtn,
+.productCard:focus-within .quickAddDesktopBtn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.quickAddDesktopBtn:hover {
+  background-color: #2E2621;
+}
+
+.quickAddMobileBtn {
+  display: none;
 }
 
 .productInfo {
-  padding: 0.85rem;
+  padding: 14px 14px 16px;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  gap: 6px;
+  background-color: var(--surface);
 }
 
 .productTitleLink {
-  text-decoration: none;
-  color: inherit;
+  display: block;
 }
 
 .productTitle {
-  font-size: 0.84rem;
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 17px;
   font-weight: 600;
-  color: #26231F;
-  margin: 0 0 0.35rem 0;
-  line-height: 1.3;
+  line-height: 1.35;
+  color: var(--primary);
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  transition: color 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.productTitle:hover {
-  color: #A51F27;
+.productTitleLink:hover .productTitle {
+  color: var(--gold-text);
 }
 
 .ratingRow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  margin-bottom: 0.4rem;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .ratingScore {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #26231F;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .ratingCount {
-  font-size: 0.72rem;
-  color: #8C847A;
+  color: var(--text-muted);
 }
 
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
+  gap: 8px;
 }
 
 .sellingPrice {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #26231F;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .mrpPrice {
-  font-size: 0.78rem;
-  color: #8C847A;
+  font-size: 13px;
+  color: var(--text-muted);
   text-decoration: line-through;
 }
 
-.addToBagBtn {
-  margin-top: auto;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%) !important;
-  color: #F6E8CA !important;
-  border: 1px solid rgba(196, 154, 75, 0.45) !important;
-  border-radius: 8px;
-  padding: 0.58rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: all 0.22s ease;
-}
-
-.addToBagBtn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #59121C 0%, #3E0B12 100%) !important;
-  color: #FFFDF8 !important;
-  border-color: #C49A4B !important;
-  box-shadow: 0 4px 12px rgba(89, 18, 28, 0.28);
-}
-
-.addToBagBtn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-/* ==========================================================================
-   5. OCCASION-LED SHOPPING COLLECTIONS (3 BANNERS)
-   ========================================================================== */
+/* ================================================================
+   5. EDITORIAL PROMO BANNERS (EMERALD WEDDING + NAVY BLAZERS)
+   ================================================================ */
 .occasionsSection {
   max-width: 1400px;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .occasionsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
 }
 
 .occasionCard {
-  border-radius: 14px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 180px;
-  box-shadow: 0 6px 18px rgba(38, 35, 31, 0.06);
   position: relative;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.occasionCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(38, 35, 31, 0.1);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  min-height: 240px;
+  border-radius: 2px;
+  overflow: hidden;
+  color: #FAF6EF;
 }
 
 .weddingCard {
-  background: linear-gradient(135deg, #4D101B 0%, #2A070D 100%);
-  border: 1px solid rgba(223, 190, 120, 0.42);
-  color: #FFFDF8;
+  background-color: var(--emerald);
 }
 
 .everydayCard {
-  background: linear-gradient(135deg, #1B3025 0%, #0E1C14 100%);
-  border: 1px solid rgba(223, 190, 120, 0.42);
-  color: #FFFDF8;
+  background-color: var(--navy);
 }
 
 .offersCard {
-  background: linear-gradient(135deg, #271F17 0%, #15100C 100%);
-  border: 1px solid rgba(223, 190, 120, 0.48);
-  color: #FFFDF8;
+  background-color: var(--primary);
 }
 
 .occasionTextContent {
-  padding: 1.5rem;
-  flex: 1;
-  z-index: 2;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: flex-start;
+  gap: 10px;
+  z-index: 2;
+}
+
+.occasionEyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .occasionTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 24px;
   font-weight: 700;
-  color: #F4DFB0;
-  margin: 0 0 0.35rem 0;
-  line-height: 1.15;
+  line-height: 1.2;
+  color: #FAF6EF;
 }
 
 .occasionDesc {
-  font-size: 0.78rem;
-  color: rgba(244, 237, 224, 0.88);
-  margin: 0 0 1.15rem 0;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #D6CEC4;
+  margin-bottom: 6px;
 }
 
 .occasionBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  background: linear-gradient(135deg, #E8CA82 0%, #C49A4B 100%) !important;
-  color: #16120D !important;
-  text-decoration: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.48rem 1.05rem;
-  border-radius: 9999px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-}
-
-.weddingCard .occasionBtn,
-.everydayCard .occasionBtn,
-.offersCard .occasionBtn {
-  color: #16120D !important;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid rgba(250, 246, 239, 0.72);
+  color: #FAF6EF;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .occasionBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  background-color: #FAF6EF;
+  color: var(--primary);
 }
 
 .occasionImageWrapper {
-  width: 140px;
+  position: relative;
   height: 100%;
-  align-self: stretch;
-  flex-shrink: 0;
   overflow: hidden;
 }
 
@@ -1038,64 +888,52 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  filter: saturate(0.84);
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* ==========================================================================
-   6. WHAT OUR CUSTOMERS SAY (TESTIMONIALS)
-   ========================================================================== */
+.occasionCard:hover .occasionImg {
+  transform: scale(1.05);
+}
+
+/* ================================================================
+   6. CUSTOMER REVIEWS (ONLY RENDERED WHEN REAL DATA EXISTS)
+   ================================================================ */
 .testimonialsSection {
   max-width: 1400px;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .testimonialsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin-top: 1.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
 }
 
 .testimonialCard {
-  background: #FFFFFF;
-  border: 1px solid #E5E0D5;
-  border-top: 2px solid #C49A4B;
-  border-radius: 14px;
-  padding: 1.5rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 6px 20px rgba(24, 18, 12, 0.05);
-}
-
-.testimonialHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.85rem;
-}
-
-.customerAvatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #C49A4B;
+  gap: 14px;
 }
 
 .quoteMark {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 2.2rem;
-  color: #C49A4B;
+  font-family: var(--font-display);
+  font-size: 36px;
   line-height: 1;
+  color: var(--gold-text);
 }
 
 .testimonialText {
-  font-size: 0.84rem;
-  font-style: italic;
-  color: #544B42;
-  line-height: 1.55;
-  margin: 0 0 1.15rem 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
   flex: 1;
 }
 
@@ -1103,718 +941,366 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #ECE2CF;
-  padding-top: 0.75rem;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .customerName {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #1A1511;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
 }
 
 .starRating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 3px;
 }
 
-/* ==========================================================================
-   7. STAY IN THE BAGODI CIRCLE (ROYAL EMERALD & GOLD NEWSLETTER STRIP)
-   ========================================================================== */
+.reviewSourceLink {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  text-decoration: underline;
+}
+
+/* ================================================================
+   7. STAY IN THE BAGODI CIRCLE (NEWSLETTER)
+   ================================================================ */
 .newsletterSection {
   max-width: 1400px;
-  margin: 0 auto 3.5rem;
-  padding: 0 1.5rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
 }
 
 .newsletterInner {
-  background: linear-gradient(135deg, #182C22 0%, #0F1D16 55%, #1A1410 100%);
-  border: 1px solid rgba(223, 190, 120, 0.45);
-  border-radius: 16px;
-  padding: 1.65rem 2.25rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  padding: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  box-shadow: 0 14px 36px rgba(16, 26, 20, 0.24);
-  color: #F4EDE0;
-  flex-wrap: wrap;
+  gap: 32px;
 }
 
 .newsletterLeft {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
-  flex: 1;
-  min-width: 280px;
+  gap: 18px;
 }
 
 .envelopeIconCircle {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: rgba(196, 154, 75, 0.14);
-  border: 1.5px solid rgba(223, 190, 120, 0.55);
-  color: #DFBE78;
-  display: flex;
+  border: 1px solid var(--gold);
+  color: var(--primary);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
 .newsletterTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.35rem;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 24px;
   font-weight: 700;
-  color: #F6E5BE;
-  margin: 0 0 0.25rem 0;
+  color: var(--primary);
+  margin-bottom: 4px;
 }
 
 .newsletterSubtitle {
-  font-size: 0.82rem;
-  color: rgba(244, 237, 224, 0.84);
-  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
 }
 
 .newsletterRight {
-  flex-shrink: 0;
+  min-width: min(440px, 100%);
 }
 
 .newsletterForm {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  gap: 10px;
 }
 
 .newsletterInput {
-  background-color: rgba(255, 253, 248, 0.96);
-  border: 1px solid rgba(223, 190, 120, 0.55);
-  border-radius: 9999px;
-  padding: 0.65rem 1.25rem;
-  font-size: 0.84rem;
-  width: 260px;
-  color: #1A1511;
-  outline: none;
-}
-
-.newsletterInput::placeholder {
-  color: #7D7163;
+  flex: 1;
+  height: 46px;
+  padding: 0 16px;
+  background-color: var(--bg);
+  border: 1px solid var(--border-prominent);
+  border-radius: 2px;
+  font-size: 15px;
+  color: var(--text);
 }
 
 .newsletterInput:focus {
-  box-shadow: 0 0 0 3px rgba(223, 190, 120, 0.35);
+  outline: none;
+  border-color: var(--gold-text);
 }
 
 .subscribeBtn {
-  background: linear-gradient(135deg, #E8CA82 0%, #C49A4B 100%) !important;
-  color: #16120D !important;
-  border: 1px solid rgba(255, 246, 224, 0.45) !important;
-  border-radius: 9999px;
-  padding: 0.65rem 1.6rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  height: 46px;
+  padding: 0 24px;
+  background-color: var(--primary);
+  color: #FAF6EF;
+  border: 1px solid var(--primary);
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .subscribeBtn:hover {
-  background: linear-gradient(135deg, #F3D998 0%, #D4AA56 100%) !important;
-  transform: translateY(-1px);
+  background-color: #2E2621;
 }
 
 .newsletterSuccessBadge {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  background-color: rgba(196, 154, 75, 0.18);
-  border: 1px solid rgba(223, 190, 120, 0.48);
-  color: #F6E5BE;
-  padding: 0.55rem 1.15rem;
-  border-radius: 9999px;
-  font-size: 0.84rem;
-  font-weight: 600;
+  gap: 10px;
+  padding: 12px 18px;
+  background-color: var(--status-success-bg);
+  color: var(--emerald);
+  border: 1px solid var(--status-success-border);
+  font-size: 14px;
+  font-weight: 500;
 }
 
-/* ==========================================================================
-   8. STORE EXPERIENCE & HERITAGE (BIDAR STORE)
-   ========================================================================== */
+/* ================================================================
+   8. EXPERIENCE BAGODI SHOPPING MALL (EST. 1968 FLAGSHIP)
+   ================================================================ */
 .storeExperienceSection {
   max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 var(--space-6);
 }
 
 .storeExperienceInner {
-  background: #FFFFFF;
-  border: 1px solid #E2DDD2;
-  border-top: 3px solid #C49A4B;
-  border-radius: 16px;
-  padding: 2.25rem 2.5rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  padding: 48px;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 2.5rem;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 44px;
   align-items: center;
-  box-shadow: 0 10px 30px rgba(24, 18, 12, 0.06);
-}
-
-.storeExperienceText {
-  display: flex;
-  flex-direction: column;
 }
 
 .storeSuperTitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8C6825;
-  margin-bottom: 0.5rem;
+  color: var(--gold-text);
+  margin-bottom: 10px;
 }
 
 .storeTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(26px, 3vw, 34px);
   font-weight: 700;
-  color: #1A1511;
-  margin: 0 0 0.85rem 0;
-  line-height: 1.2;
+  color: var(--primary);
+  margin-bottom: 16px;
 }
 
 .storeParagraph {
-  font-size: 0.875rem;
-  color: #544B42;
-  line-height: 1.65;
-  margin: 0 0 1.25rem 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 24px;
 }
 
 .storeBadgeGroup {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 10px;
 }
 
 .storeBadge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  padding: 7px 14px;
+  border: 1px solid var(--border-prominent);
+  background-color: var(--bg);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  background-color: #FAFAFA;
-  border: 1px solid #DFD1B8;
-  color: #3E3326;
-  padding: 0.35rem 0.75rem;
-  border-radius: 6px;
 }
 
 .storeInfoCard {
-  background: linear-gradient(145deg, #1B1510 0%, #271E17 100%);
-  border: 1px solid rgba(196, 154, 75, 0.45);
-  border-radius: 14px;
-  padding: 1.5rem 1.6rem;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  box-shadow: 0 12px 28px rgba(18, 13, 8, 0.22);
+  gap: 18px;
 }
 
 .storeCardTitle {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1rem;
-  font-weight: 700;
-  color: #F4DFB0;
-  margin: 0 0 0.25rem 0;
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--primary);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .storeCardRow {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  font-size: 0.82rem;
-  color: rgba(244, 237, 224, 0.82);
-  line-height: 1.45;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
 }
 
 .storeCardRow strong {
-  color: #FFFDF8;
   display: block;
-}
-
-.storeCardRow p {
-  margin: 0.15rem 0 0 0;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .storeCardIcon {
-  color: #DFBE78;
+  color: var(--gold-text);
   flex-shrink: 0;
   margin-top: 2px;
 }
 
-/* ==========================================================================
-   RESPONSIVE BREAKPOINTS (Desktop, Tablet, Mobile)
-   ========================================================================== */
-@media (max-width: 1200px) {
-  .productsGrid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-@media (max-width: 992px) {
-  .valueStripInner {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-  .worldGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .productsGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+/* ================================================================
+   RESPONSIVE BREAKPOINTS (1024 / 768 / 360)
+   ================================================================ */
+@media (max-width: 1024px) {
   .occasionsGrid {
     grid-template-columns: 1fr;
   }
-  .testimonialsGrid {
-    grid-template-columns: 1fr;
-  }
+
+  .newsletterInner,
   .storeExperienceInner {
     grid-template-columns: 1fr;
-    gap: 1.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .newsletterRight {
+    width: 100%;
+    min-width: 0;
   }
 }
 
 @media (max-width: 768px) {
-  /* 1. Dedicated Mobile Hero Section */
-  .heroSection {
-    margin: 0.5rem auto 1.25rem;
-    padding: 0 0.85rem;
+  .homeContainer {
+    gap: 56px;
+    padding-bottom: 56px;
   }
+
   .heroBanner {
-    height: 390px;
-    border-radius: 14px;
+    height: 460px;
   }
-  .heroSlide {
-    align-items: flex-end;
-  }
-  .heroBgImg {
-    object-position: center 15%;
-  }
-  .heroGradientOverlay {
-    background: linear-gradient(
-      to top,
-      rgba(16, 13, 11, 0.84) 0%,
-      rgba(16, 13, 11, 0.45) 48%,
-      rgba(16, 13, 11, 0.08) 85%,
-      rgba(16, 13, 11, 0) 100%
-    );
-  }
+
   .heroContentWrapper {
-    padding: 1.25rem 1.1rem 3.65rem;
-    max-width: 100%;
+    padding: 0 var(--space-4) 56px;
   }
-  .heroSuperTitle {
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-    margin-bottom: 0.35rem;
-  }
-  .heroTitle {
-    font-size: clamp(1.6rem, 5.2vw, 2.1rem);
-    line-height: 1.08;
-    margin-bottom: 0.35rem;
-  }
-  .heroSubtitle {
-    font-size: 0.85rem;
-    line-height: 1.25;
-    margin-bottom: 1rem;
-  }
-  .heroCtaBtn {
-    padding: 0.55rem 1.25rem;
-    font-size: 0.8rem;
-  }
+
   .heroDots {
-    bottom: 2.2rem;
-    left: 1.1rem;
-    gap: 0.4rem;
-  }
-  .dot {
-    min-width: 7px;
-    width: 7px;
-    height: 7px;
-  }
-  .dotActive {
-    width: 20px !important;
-  }
-  .heroNavBtn {
-    width: 32px;
-    height: 32px;
-  }
-  .heroPrevBtn {
-    left: 0.35rem;
-  }
-  .heroNextBtn {
-    right: 0.35rem;
-  }
-  .heroMarqueeStrip {
-    height: 26px;
-  }
-  .heroMarqueeContent {
-    font-size: 0.58rem;
-    gap: 0.85rem;
-    padding-right: 0.85rem;
+    right: var(--space-4);
+    bottom: 64px;
   }
 
-  /* 2. Grand Welcome Arch ("Bagodi Welcomes You") */
-  .welcomeArchSection {
-    margin: 0 auto 1.5rem;
-    padding: 0 0.85rem;
-  }
-  .welcomeArchCard {
-    padding: 1.15rem 0.5rem 1rem;
-    border-radius: 10px;
-  }
-  .heroWelcomeArch {
-    gap: 3px;
-    flex-wrap: nowrap;
-    justify-content: center;
-    width: 100%;
-  }
-  .archGroup {
-    gap: 1.5px;
-    flex-shrink: 0;
-  }
-  .watermarkLetter {
-    font-size: clamp(0.72rem, 3.5vw, 1.05rem);
-    letter-spacing: clamp(0.02em, 0.4vw, 0.05em);
-  }
-  .primaryBrandLetter {
-    font-size: clamp(0.82rem, 4vw, 1.18rem);
-  }
-  .archDot {
-    margin: 0 2px;
-    width: 3.5px;
-    height: 3.5px;
-    flex-shrink: 0;
-  }
-  .bookArchivalRule {
-    margin-top: 8px;
-    width: min(100%, 260px);
-  }
-  .welcomeSubtitle {
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-  }
-
-  /* 3. Category Discovery (Horizontal Scrollable Thumb-Friendly Cards) */
-  .worldSection {
-    margin: 0 auto 2rem;
-    padding: 0;
-  }
-  .worldSection .sectionHeadingWrapper,
-  .worldSection .sectionSubtext {
-    padding: 0 1rem;
-  }
-  .worldSection .sectionHeading {
-    font-size: 1.35rem;
-  }
-  .worldSection .sectionSubtext {
-    font-size: 0.78rem;
-    margin-bottom: 1rem;
-  }
-  .worldGrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 0.25rem 1rem 0.5rem 1rem;
-    gap: 0.75rem;
-  }
-  .worldGrid::-webkit-scrollbar {
-    display: none;
-  }
-  .worldCard {
-    flex: 0 0 115px;
-    scroll-snap-align: start;
-    border-radius: 14px;
-  }
-  .worldCardImageWrapper {
-    width: 100%;
-    height: 145px;
-    aspect-ratio: auto;
-    border-radius: 14px;
-  }
-  .worldCardPill {
-    position: absolute;
-    bottom: 0.5rem;
-    left: 0.4rem;
-    right: 0.4rem;
-    transform: none;
-    text-align: center;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    padding: 0.35rem 0.5rem;
-    white-space: nowrap;
-  }
-
-  /* 4. Curated Products (2-Column Mobile Grid) */
-  .editSection {
-    margin: 0 auto 2.25rem;
-    padding: 0 0.85rem;
-  }
-  .editHeaderRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-    margin-bottom: 0.85rem;
-  }
-  .editHeaderRight {
-    align-self: flex-end;
-    margin-top: -1.75rem;
-  }
-  .editTitle {
-    font-size: 1.35rem;
-  }
-  .editSubtitle {
-    font-size: 0.75rem;
-  }
-  .editTabsRow {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 0.25rem 0 0.85rem 0;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-  .editTabsRow::-webkit-scrollbar {
-    display: none;
-  }
-  .editTabBtn {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    padding: 0.42rem 1rem;
-    font-size: 0.75rem;
-    border-radius: 9999px;
-  }
-  .productsGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-  }
-  .productCard {
-    border-radius: 12px;
-    overflow: hidden;
-    background-color: #FFFFFF;
-    border: 1px solid #E5E0D5;
-    display: flex;
-    flex-direction: column;
-  }
-  .productImgWrapper {
-    position: relative;
-    width: 100%;
-    height: 195px;
-    aspect-ratio: auto;
-    overflow: hidden;
-    background-color: #F8F8F6;
-  }
-  .productImg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .wishlistBtn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
-  }
-  .productInfo {
-    padding: 0.75rem 0.65rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .productTitle {
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    height: 2.5em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin: 0 0 0.35rem 0;
-    color: #1F2937;
-  }
-  .ratingRow {
-    margin-bottom: 0.35rem;
-    font-size: 0.7rem;
-  }
-  .priceRow {
-    margin-bottom: 0.65rem;
-    gap: 0.35rem;
-    align-items: baseline;
-  }
-  .sellingPrice {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: #111827;
-  }
-  .mrpPrice {
-    font-size: 0.75rem;
-    color: #9CA3AF;
-  }
-  .addToBagBtn {
-    width: 100%;
-    padding: 0.55rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 8px;
-    margin-top: auto;
-  }
-
-  /* 5. Occasion-Led Shopping Collections (Horizontal Swipe Carousel) */
-  .occasionsSection {
-    margin: 0 auto 2.25rem;
-    padding: 0;
-  }
-  .occasionsSection .sectionHeadingWrapper,
-  .occasionsSection .sectionSubtext {
-    padding: 0 1rem;
-  }
-  .occasionsGrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 0.25rem 1rem 0.85rem 1rem;
-    gap: 0.85rem;
-  }
-  .occasionsGrid::-webkit-scrollbar {
-    display: none;
-  }
-  .occasionCard {
-    flex: 0 0 82vw;
-    max-width: 320px;
-    min-height: 200px;
-    scroll-snap-align: center;
-    border-radius: 14px;
-  }
-  .occasionTextContent {
-    padding: 1.25rem;
-  }
-  .occasionTitle {
-    font-size: 1.3rem;
-  }
-  .occasionDesc {
-    font-size: 0.75rem;
-    margin-bottom: 0.85rem;
-  }
-  .occasionBtn {
-    padding: 0.45rem 1rem;
-    font-size: 0.75rem;
-  }
-  .occasionImageWrapper {
-    width: 110px;
-  }
-
-  /* 6. Customer Testimonials (Horizontal Swipe Carousel) */
-  .testimonialsSection {
-    margin: 0 auto 2.25rem;
-    padding: 0;
-  }
-  .testimonialsSection .sectionHeadingWrapper,
-  .testimonialsSection .sectionSubtext {
-    padding: 0 1rem;
-  }
-  .testimonialsGrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 0.25rem 1rem 0.85rem 1rem;
-    gap: 0.85rem;
-    margin-top: 1rem;
-  }
-  .testimonialsGrid::-webkit-scrollbar {
-    display: none;
-  }
-  .testimonialCard {
-    flex: 0 0 82vw;
-    max-width: 320px;
-    scroll-snap-align: center;
-    padding: 1.25rem;
-    border-radius: 12px;
-  }
-
-  /* 7. Newsletter Section */
-  .newsletterSection {
-    margin: 0 auto 2.25rem;
-    padding: 0 0.85rem;
-  }
-  .newsletterInner {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1.5rem 1.25rem;
-    gap: 1.25rem;
-    border-radius: 12px;
-  }
-  .newsletterLeft {
-    min-width: unset;
-  }
-  .newsletterForm {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-  .newsletterInput {
-    width: 100%;
-    padding: 0.75rem 1rem;
-  }
-  .subscribeBtn {
-    width: 100%;
-    padding: 0.75rem 1rem;
-  }
-
-  /* 8. Store Experience Section */
+  .welcomeArchSection,
+  .worldSection,
+  .editSection,
+  .occasionsSection,
+  .testimonialsSection,
+  .newsletterSection,
   .storeExperienceSection {
-    margin: 0 auto;
-    padding: 0 0.85rem;
+    padding: 0 var(--space-4);
   }
+
+  .welcomeArchCard,
+  .newsletterInner,
   .storeExperienceInner {
+    padding: 28px 20px;
+  }
+
+  .worldGrid,
+  .productsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+
+  .editTabsRow {
+    gap: 16px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .quickAddDesktopBtn {
+    display: none;
+  }
+
+  .quickAddMobileBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba(250, 246, 239, 0.94);
+    border: 1px solid rgba(28, 23, 20, 0.14);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .testimonialsGrid {
     grid-template-columns: 1fr;
-    padding: 1.5rem 1.25rem;
-    gap: 1.5rem;
-    border-radius: 12px;
+  }
+
+  .newsletterForm {
+    flex-direction: column;
   }
 }
 
-@media (max-width: 480px) {
-  .heroBanner {
-    height: 370px;
+@media (max-width: 540px) {
+  .editHeaderRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
-  .heroTitle {
-    font-size: 1.65rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
-  .heroSubtitle {
-    font-size: 0.82rem;
-    margin-bottom: 0.85rem;
-  }
-  .heroContentWrapper {
-    max-width: 100%;
-    padding: 1.1rem 1rem 3.25rem;
-  }
-  .productImgWrapper {
-    height: 180px;
-  }
-  .productInfo {
-    padding: 0.65rem 0.55rem;
-  }
-  .productTitle {
-    font-size: 0.78rem;
+
+  .heroSlide,
+  .heroSlideActive .heroBgImg,
+  .imgLoading::before,
+  .productImg,
+  .productImgSecondary,
+  .worldCardImg,
+  .occasionImg,
+  .wishlistHeartBump,
+  .quickAddDesktopBtn {
+    animation: none;
+    transition: none;
   }
 }

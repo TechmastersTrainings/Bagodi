@@ -14,7 +14,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #B8860B;
+  color: var(--gold-text);
   margin-bottom: var(--space-2);
 }
 
@@ -22,7 +22,7 @@
   font-family: var(--font-serif);
   font-size: clamp(26px, 3.5vw, 32px);
   font-weight: 700;
-  color: #1A1A1A;
+  color: #1C1714;
   margin-bottom: var(--space-2);
 }
 
@@ -37,7 +37,7 @@
 .cardShell {
   background: #FFFFFF;
   border: 1px solid #E5E0D5;
-  border-top: 2px solid #C49A4B;
+  border-top: 2px solid #B8925A;
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   margin-bottom: var(--space-8);
@@ -67,7 +67,7 @@
   font-family: var(--font-serif);
   font-size: 18px;
   font-weight: 700;
-  color: #1A1A1A;
+  color: #1C1714;
 }
 
 .cardSubtitle {
@@ -131,7 +131,7 @@
 }
 
 .inputControl:focus {
-  border-color: #A51F27;
+  border-color: #6B1E2B;
   box-shadow: 0 0 0 3px rgba(106, 26, 36, 0.1);
 }
 
@@ -193,7 +193,7 @@
 }
 
 .addressCardDefault {
-  border-color: #C49A4B;
+  border-color: #B8925A;
   background: #FFFFFF;
 }
 
@@ -263,7 +263,7 @@
   border: none;
   font-size: 12px;
   font-weight: 600;
-  color: #A51F27;
+  color: #6B1E2B;
   cursor: pointer;
   padding: 4px 6px;
   border-radius: 4px;
@@ -278,7 +278,7 @@
 }
 
 .actionBtnDelete {
-  color: #DC2626;
+  color: #6B1E2B;
   margin-left: auto;
 }
 

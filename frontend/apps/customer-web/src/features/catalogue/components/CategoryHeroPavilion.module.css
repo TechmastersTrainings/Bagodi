@@ -5,7 +5,7 @@
 .heroRoot {
   position: relative;
   width: 100%;
-  background: linear-gradient(135deg, #18130F 0%, #261D17 60%, #14100C 100%);
+  background: var(--primary);
   border-bottom: 1px solid rgba(196, 154, 75, 0.45);
   overflow: hidden;
   padding: var(--space-8) var(--space-6) var(--space-6);
@@ -93,10 +93,8 @@
 }
 
 .crimsonAccent {
-  background: linear-gradient(135deg, #FFF0C4 0%, #DFBE78 55%, #B48634 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-weight: 900;
+  color: var(--gold);
+  font-weight: 700;
 }
 
 .categorySubtitle {
@@ -146,16 +144,16 @@
 }
 
 .categoryPillActive {
-  background: linear-gradient(135deg, #E8CA82 0%, #C49A4B 100%);
-  color: #16120D;
-  border-color: #F5E1B6;
-  box-shadow: 0 6px 18px rgba(196, 154, 75, 0.35);
+  background: #FAF6EF;
+  color: var(--primary);
+  border-color: #FAF6EF;
+  box-shadow: var(--shadow-sm);
 }
 
 .categoryPillActive:hover {
-  background: linear-gradient(135deg, #F3D998 0%, #D4AA56 100%);
-  color: #16120D;
-  border-color: #FFF5DC;
+  background: var(--gold);
+  color: var(--primary);
+  border-color: var(--gold);
 }
 
 .pillBadgeCount {

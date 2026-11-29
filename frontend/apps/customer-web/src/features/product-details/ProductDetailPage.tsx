@@ -24,7 +24,7 @@ import {
   Check,
   AlertTriangle,
 } from "lucide-react";
-import { formatINR } from "@bagodi/utilities";
+import { formatPriceINR } from "@bagodi/utilities";
 
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -205,8 +205,8 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Pricing Block */}
           <div className={styles.priceBlock}>
-            <span className={styles.sellingPrice}>{formatINR(sellingPrice)}</span>
-            {mrp && mrp > sellingPrice && <span className={styles.mrp}>{formatINR(mrp)}</span>}
+            <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
+            {mrp && mrp > sellingPrice && <span className={styles.mrp}>{formatPriceINR(mrp)}</span>}
             {discountPercent > 0 && <span className={styles.discountPill}>{discountPercent}% OFF</span>}
           </div>
           <span className={styles.taxNotice}>Inclusive of all applicable GST taxes.</span>
@@ -339,8 +339,8 @@ export const ProductDetailPage: React.FC = () => {
             >
               <Heart
                 size={20}
-                fill={isWishlisted ? "#A51F27" : "none"}
-                color={isWishlisted ? "#A51F27" : "#111111"}
+                fill={isWishlisted ? "#6B1E2B" : "none"}
+                color={isWishlisted ? "#6B1E2B" : "#1C1714"}
               />
             </button>
           </div>

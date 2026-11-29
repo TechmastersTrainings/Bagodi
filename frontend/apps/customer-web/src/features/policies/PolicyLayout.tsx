@@ -156,7 +156,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
                     <strong>Dedicated Grievance Email</strong>
                     <a
                       href="mailto:grievance@bagodi.in"
-                      style={{ color: "#A51F27", textDecoration: "underline" }}
+                      style={{ color: "#6B1E2B", textDecoration: "underline" }}
                     >
                       grievance@bagodi.in
                     </a>

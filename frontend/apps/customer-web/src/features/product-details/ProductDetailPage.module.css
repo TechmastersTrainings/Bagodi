@@ -184,13 +184,13 @@
 }
 
 .sizeButton:hover:not(:disabled) {
-  border-color: #C49A4B;
+  border-color: #B8925A;
 }
 
 .sizeButtonActive {
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%) !important;
-  color: #F4DFB0 !important;
-  border-color: #C49A4B !important;
+  background: var(--primary) !important;
+  color: #FAF6EF !important;
+  border-color: #B8925A !important;
   box-shadow: 0 4px 14px rgba(24, 18, 12, 0.2);
 }
 
@@ -248,10 +248,10 @@
 .buyNowActionBtn {
   flex: 1;
   height: 50px;
-  background: linear-gradient(135deg, #E8CA82 0%, #C49A4B 60%, #A57C2E 100%) !important;
-  color: #16120D !important;
-  border: 1px solid rgba(255, 245, 222, 0.55) !important;
-  border-radius: 12px !important;
+  background: var(--primary) !important;
+  color: #FAF6EF !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 2px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -265,7 +265,8 @@
 }
 
 .buyNowActionBtn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #F3D998 0%, #D4AA56 60%, #B38836 100%) !important;
+  background: #2E2621 !important;
+  color: #FAF6EF !important;
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(196, 154, 75, 0.44) !important;
 }
@@ -281,7 +282,7 @@
 .addToBagActionBtn {
   flex: 1;
   height: 50px;
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%) !important;
+  background: var(--primary) !important;
   color: #F6E8CA !important;
   border: 1px solid rgba(196, 154, 75, 0.5) !important;
   border-radius: 12px !important;
@@ -298,7 +299,7 @@
 }
 
 .addToBagActionBtn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #59121C 0%, #3E0B12 100%) !important;
+  background: #2E2621 !important;
   color: #FFFDF8 !important;
   border-color: #DFBE78 !important;
   transform: translateY(-2px);
@@ -329,7 +330,7 @@
 }
 
 .wishlistBtn:hover {
-  border-color: #C49A4B;
+  border-color: #B8925A;
   color: #8C6825;
 }
 

@@ -36,14 +36,14 @@
 
 .tabLink:hover {
   color: #1A1511;
-  border-color: #C49A4B;
+  border-color: #B8925A;
   background: #FFFFFF;
 }
 
 .tabLinkActive {
-  color: #F4DFB0;
-  background: linear-gradient(135deg, #1E1813 0%, #2D231B 100%);
-  border-color: #C49A4B;
+  color: #FAF6EF;
+  background: var(--primary);
+  border-color: #B8925A;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(24, 18, 12, 0.18);
 }

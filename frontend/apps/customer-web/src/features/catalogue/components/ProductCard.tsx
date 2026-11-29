@@ -1,150 +1,167 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { defaultApiClient } from "@bagodi/api-client";
 import styles from "./ProductCard.module.css";
 import { Product } from "@bagodi/shared-types";
-import { Heart, Award, Sparkles } from "lucide-react";
-import { formatINR } from "@bagodi/utilities";
+import { Heart, ShoppingBag, Star } from "lucide-react";
+import { formatPriceINR } from "@bagodi/utilities";
 
 export interface ProductCardProps {
   product: Product;
   onWishlistToggle?: (productId: string) => void;
   isWishlisted?: boolean;
+  onAddToBag?: (product: Product) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onWishlistToggle,
   isWishlisted = false,
+  onAddToBag,
 }) => {
+  const queryClient = useQueryClient();
+  const [isImgLoaded, setIsImgLoaded] = useState(false);
+  const [isHeartBumping, setIsHeartBumping] = useState(false);
+
   const images = product.images || [];
   const primaryImage = images.find((img) => img.isPrimary) || images[0];
-  const secondaryImage = images.find((img) => !img.isPrimary) || images[1] || primaryImage;
+  const alternateImage = images.find((img) => img.url && img.url !== primaryImage?.url) || null;
 
   const firstVariant = product.variants?.[0];
-  const sellingPrice = firstVariant ? firstVariant.sellingPrice : product.basePrice;
-  const mrp = firstVariant?.mrp;
-  const discountPercent =
-    mrp && mrp > sellingPrice ? Math.round(((mrp - sellingPrice) / mrp) * 100) : 0;
+  const sellingPrice = Number(firstVariant ? firstVariant.sellingPrice : product.basePrice || 0);
+  const mrp = firstVariant?.mrp != null ? Number(firstVariant.mrp) : 0;
+  const hasDiscount = mrp > sellingPrice;
 
-  const availableSizes = Array.from(new Set(product.variants?.map((v) => v.size) || []));
-  const availableColors = Array.from(
-    new Set(product.variants?.map((v) => v.colorHex).filter(Boolean) || [])
-  ) as string[];
+  const reviewCount = Number(product.reviewCount || 0);
+  const averageRating = Number(product.averageRating || 0);
+  const hasRealRating = reviewCount > 0 && averageRating > 0;
 
-  // Determine hallmark tag
-  const isSilkSaree = product.category?.slug === "sarees" || product.name.toLowerCase().includes("saree");
-  const isRaymond = product.brand?.name?.toLowerCase().includes("raymond");
-  const isBridal = product.category?.slug === "wedding" || product.name.toLowerCase().includes("bridal");
+  const productHref = `/product/${product.slug || product.id}`;
+
+  const internalAddToBagMutation = useMutation({
+    mutationFn: async (target: Product) => {
+      const variant = target.variants?.[0];
+      const variantId = variant?.id || "default_variant";
+      return await defaultApiClient.post("/cart/items", {
+        productId: target.id,
+        product_id: target.id,
+        variantId,
+        variant_id: variantId,
+        quantity: 1,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["customer-cart"] });
+    },
+  });
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (onAddToBag) {
+      onAddToBag(product);
+      return;
+    }
+    internalAddToBagMutation.mutate(product);
+  };
+
+  const handleWishlistClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsHeartBumping(true);
+    window.setTimeout(() => setIsHeartBumping(false), 380);
+    onWishlistToggle?.(product.id);
+  };
 
   return (
-    <div className={styles.cardRoot}>
-      {/* Top Floating Badges */}
-      <div className={styles.cardTopBadges}>
-        {isSilkSaree && (
-          <span className={styles.hallmarkBadge}>
-            <Award size={11} />
-            Silk Mark Certified
-          </span>
-        )}
-        {isRaymond && (
-          <span className={`${styles.hallmarkBadge} ${styles.hallmarkBadgeRed}`}>
-            <Sparkles size={11} />
-            Raymond Tailored
-          </span>
-        )}
-        {isBridal && (
-          <span className={styles.hallmarkBadge}>
-            <Sparkles size={11} />
-            Royal Atelier Edit
-          </span>
-        )}
-        {discountPercent > 0 && (
-          <span className={styles.discountBadge}>{discountPercent}% OFF</span>
-        )}
-      </div>
-
-      {/* Floating Wishlist Button */}
-      <button
-        type="button"
-        className={`${styles.wishlistButton} ${isWishlisted ? styles.wishlistActive : ""}`}
-        aria-label="Save to Wishlist"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onWishlistToggle?.(product.id);
-        }}
+    <article className={styles.cardRoot}>
+      <div
+        className={`${styles.imageStage} ${
+          alternateImage ? styles.hasSecondImage : styles.zoomOnlyHover
+        } ${!isImgLoaded ? styles.imgLoading : ""}`}
       >
-        <Heart size={16} fill={isWishlisted ? "#A51F27" : "none"} />
-      </button>
-
-      {/* Product Image Canvas */}
-      <Link to={`/product/${product.slug || product.id}`} className={styles.cardLink}>
-        <div className={styles.imageCanvas}>
-          {primaryImage?.url && (
+        <Link to={productHref} className={styles.imageLink} aria-label={product.name}>
+          {primaryImage?.url ? (
             <img
               src={primaryImage.url}
-              alt={primaryImage.altText || product.name}
-              className={`${styles.productImage} ${styles.primaryImg}`}
+              alt={product.name}
+              className={`${styles.primaryImg} ${isImgLoaded ? styles.imgReady : ""}`}
               loading="lazy"
+              onLoad={() => setIsImgLoaded(true)}
+              onError={() => setIsImgLoaded(true)}
             />
+          ) : (
+            <div className={styles.fallbackImgPlaceholder} />
           )}
 
-          {secondaryImage?.url && secondaryImage.url !== primaryImage?.url && (
+          {alternateImage?.url && (
             <img
-              src={secondaryImage.url}
-              alt={secondaryImage.altText || product.name}
-              className={`${styles.productImage} ${styles.secondaryImg}`}
+              src={alternateImage.url}
+              alt=""
+              aria-hidden="true"
+              className={styles.secondaryImg}
               loading="lazy"
             />
           )}
+        </Link>
 
-          {/* Size Chips Preview on Canvas */}
-          {availableSizes.length > 0 && (
-            <div className={styles.sizePreviewBar}>
-              {availableSizes.slice(0, 4).map((sz) => (
-                <span key={sz} className={styles.sizeChip}>
-                  {sz}
-                </span>
-              ))}
-              {availableSizes.length > 4 && (
-                <span className={styles.sizeChip}>+{availableSizes.length - 4}</span>
-              )}
-            </div>
-          )}
-        </div>
+        {hasDiscount && <span className={styles.saleTag}>Sale</span>}
 
-        {/* Content Details */}
-        <div className={styles.contentArea}>
-          <div className={styles.brandRow}>
-            <span className={styles.brandLabel}>
-              {product.brand?.name || "BAGODI ROYAL ATELIER"}
-            </span>
-            {availableColors.length > 0 && (
-              <div className={styles.colorDotsRow}>
-                {availableColors.slice(0, 3).map((hex, idx) => (
-                  <span
-                    key={idx}
-                    className={styles.colorDot}
-                    style={{ backgroundColor: hex }}
-                  />
-                ))}
-              </div>
-            )}
+        {onWishlistToggle && (
+          <button
+            type="button"
+            className={`${styles.wishlistBtn} ${isHeartBumping ? styles.heartBump : ""}`}
+            onClick={handleWishlistClick}
+            aria-label={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
+          >
+            <Heart
+              size={15}
+              fill={isWishlisted ? "#6B1E2B" : "none"}
+              color={isWishlisted ? "#6B1E2B" : "#1C1714"}
+            />
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={styles.quickAddDesktopBtn}
+          onClick={handleQuickAdd}
+          disabled={internalAddToBagMutation.isPending}
+        >
+          <ShoppingBag size={13} />
+          <span>Quick Add</span>
+        </button>
+
+        <button
+          type="button"
+          className={styles.quickAddMobileBtn}
+          onClick={handleQuickAdd}
+          disabled={internalAddToBagMutation.isPending}
+          aria-label={`Add ${product.name} to bag`}
+        >
+          <ShoppingBag size={15} />
+        </button>
+      </div>
+
+      <div className={styles.cardBody}>
+        <Link to={productHref} className={styles.titleLink}>
+          <h3 className={styles.productName}>{product.name}</h3>
+        </Link>
+
+        {hasRealRating && (
+          <div className={styles.ratingRow}>
+            <Star size={12} fill="#8A6A2F" color="#8A6A2F" />
+            <span className={styles.ratingScore}>{averageRating.toFixed(1)}</span>
+            <span className={styles.ratingCount}>({reviewCount})</span>
           </div>
+        )}
 
-          <h3 className={styles.productTitle} title={product.name}>
-            {product.name}
-          </h3>
-
-          <div className={styles.priceRow}>
-            <span className={styles.sellingPrice}>{formatINR(sellingPrice)}</span>
-            {mrp && mrp > sellingPrice && <span className={styles.mrp}>{formatINR(mrp)}</span>}
-            {discountPercent > 0 && (
-              <span className={styles.savingsTag}>Save {discountPercent}%</span>
-            )}
-          </div>
+        <div className={styles.priceRow}>
+          <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
+          {hasDiscount && <span className={styles.mrp}>{formatPriceINR(mrp)}</span>}
         </div>
-      </Link>
-    </div>
+      </div>
+    </article>
   );
 };
