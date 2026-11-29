@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bagodi Customer E-Commerce Fashion Web Application",
   "type": "module",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bagodi Last-Mile Delivery Partner Mobile Application",
   "type": "module",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "vite --port 3003",
     "build": "vite build",

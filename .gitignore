@@ -20,5 +20,6 @@ build/
 .vscode/
 *.log
 *.tsbuildinfo
+.pnpm-store
 test-results/
 playwright-report/

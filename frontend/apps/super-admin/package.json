@@ -4,6 +4,7 @@
   "private": true,
   "description": "TechMasters Innovations Super Admin Platform Governance Portal",
   "type": "module",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "vite --port 3002",
     "build": "vite build",

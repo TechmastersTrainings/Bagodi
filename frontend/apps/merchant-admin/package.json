@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bagodi Merchant Operations & Retail Admin Portal",
   "type": "module",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "vite --port 3001",
     "build": "vite build",
