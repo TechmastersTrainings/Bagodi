@@ -10,26 +10,17 @@ import {
   Search,
   Menu,
   X,
-  LogOut,
-  RotateCcw,
-  Package,
+  ChevronRight,
   Instagram,
   Facebook,
   Youtube,
-  Home,
-  Grid,
+  Phone,
+  Mail,
+  MapPin,
 } from "lucide-react";
 import { useAuth } from "@bagodi/authentication";
-import { NetworkStatusBar } from "@bagodi/shared-components";
-import {
-  configureNativeStatusBar,
-  setupHardwareBackButton,
-  setupDeepLinkListener,
-  triggerHaptic,
-} from "@bagodi/utilities";
-import { LiquidGlassNavbar } from "../components/navigation/LiquidGlassNavbar";
-import bagodiLogoLight from "../assets/bagodi-logo-light.svg";
 import bagodiLogoDark from "../assets/bagodi-logo-dark.svg";
+import bagodiLogoLight from "../assets/bagodi-logo-light.svg";
 
 export interface CustomerLayoutProps {
   children: ReactNode;
@@ -44,7 +35,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const { data: liveCart } = useQuery<{ total_items?: number; itemCount?: number }>({
     queryKey: ["customer-cart"],
@@ -63,400 +54,232 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 
   const cartCount = cartCountProp ?? (liveCart?.itemCount ?? liveCart?.total_items ?? 0);
   const wishlistCount = wishlistCountProp ?? (Array.isArray(liveWishlist) ? liveWishlist.length : 0);
-  const [searchQuery, setSearchQuery] = useState("");
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
-  const [isMobileAccountDrawerOpen, setIsMobileAccountDrawerOpen] = useState(false);
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isBagBumping, setIsBagBumping] = useState(false);
   const prevCartCountRef = useRef<number>(cartCount);
-  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
-  );
-  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
-  const ANNOUNCEMENTS = [
-    "Since 1968 · Tailoring & alterations in-store",
-    "Curated pure silks, fine suiting & festive apparel · Bidar",
-    "Complimentary bridal & suiting consultations in-store",
-  ];
-
-  // Rotate single editorial announcement every 4s
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setAnnouncementIndex((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  // Condense sticky header after 40px scroll
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Micro-bump bag icon when count increases
+  // Cart badge pop animation
   useEffect(() => {
     if (cartCount > prevCartCountRef.current) {
       setIsBagBumping(true);
-      const timer = window.setTimeout(() => setIsBagBumping(false), 480);
-      prevCartCountRef.current = cartCount;
-      return () => window.clearTimeout(timer);
+      const timer = setTimeout(() => setIsBagBumping(false), 350);
+      return () => clearTimeout(timer);
     }
     prevCartCountRef.current = cartCount;
   }, [cartCount]);
 
-  // Sync mobile viewport detection so top-right header actions are completely disabled on mobile
+  // Scroll listener for sticky header
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mediaQuery = window.matchMedia("(max-width: 768px)");
-    const handleViewportChange = (e: MediaQueryListEvent) => {
-      setIsMobileViewport(e.matches);
-      if (e.matches) {
-        setIsAccountMenuOpen(false);
-      }
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
     };
-    setIsMobileViewport(mediaQuery.matches);
-    mediaQuery.addEventListener("change", handleViewportChange);
-    return () => mediaQuery.removeEventListener("change", handleViewportChange);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close dropdown on click outside
+  // Close menus on route change
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
-        setIsAccountMenuOpen(false);
-      }
-    };
-    if (isAccountMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isAccountMenuOpen]);
-
-  // Close menu on route change
-  useEffect(() => {
-    setIsAccountMenuOpen(false);
-    setIsMobileAccountDrawerOpen(false);
     setIsMenuOpen(false);
-    setIsMobileSearchOpen(false);
-  }, [location.pathname]);
-
-  const handleLogout = async () => {
-    setIsAccountMenuOpen(false);
-    setIsMobileAccountDrawerOpen(false);
-    await logout();
-    navigate("/", { replace: true });
-  };
-
-  // Native Android Shell & Hardware Lifecycle
-  useEffect(() => {
-    configureNativeStatusBar("dark");
-
-    const cleanupBackBtn = setupHardwareBackButton(
-      (delta) => navigate(delta as any),
-      () => location.pathname !== "/"
-    );
-
-    const cleanupDeepLinks = setupDeepLinkListener((path) => {
-      navigate(path);
-    });
-
-    return () => {
-      cleanupBackBtn();
-      cleanupDeepLinks();
-    };
-  }, [navigate, location.pathname]);
+    setIsSearchOpen(false);
+  }, [location.pathname, location.search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/catalogue?search=${encodeURIComponent(searchQuery.trim())}`);
+    if (!searchQuery.trim()) return;
+    navigate(`/catalogue?search=${encodeURIComponent(searchQuery.trim())}`);
+    setIsSearchOpen(false);
+  };
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newsletterEmail.trim()) {
+      setNewsletterSubscribed(true);
+      setNewsletterEmail("");
     }
   };
+
+  const NAV_LINKS = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/catalogue" },
+    { label: "Men's Wear", href: "/catalogue?category=mens-wear" },
+    { label: "Women's Wear", href: "/catalogue?category=womens-wear" },
+    { label: "Silk Sarees", href: "/catalogue?category=sarees" },
+    { label: "Kidswear", href: "/catalogue?category=kids-wear" },
+    { label: "Blazers & Suits", href: "/catalogue?category=blazers" },
+    { label: "Festive Offers", href: "/catalogue?offers=true" },
+  ];
 
   return (
     <div className={styles.layoutRoot}>
       {/* ================================================================
-          1. TOP HERITAGE ANNOUNCEMENT STRIP
+          1. TOP ANNOUNCEMENT STRIP
           ================================================================ */}
-      <div className={styles.announcementStrip} aria-live="polite">
+      <div className={styles.announcementStrip}>
         <div className={styles.announcementInner}>
-          <p key={announcementIndex} className={styles.announcementItem}>
-            {ANNOUNCEMENTS[announcementIndex]}
+          <p className={styles.announcementItem}>
+            EST. 1968 · BIDAR FLAGSHIP STORE · AUTHENTIC SILK MARK PURE SILKS · BESPOKE MASTER TAILORING
           </p>
         </div>
       </div>
 
       {/* ================================================================
-          2. SIGNATURE BAGODI MAIN HEADER
+          2. MODAVE HEADER (header-default, 82px, #FFFFFF)
           ================================================================ */}
       <header className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""}`}>
-        <div className={styles.headerMainRow}>
-          {/* Left: Hamburger Menu */}
+        <div className={styles.headerContainer}>
+          {/* Header Left: Mobile menu toggle + Logo */}
           <div className={styles.headerLeft}>
             <button
               type="button"
-              className={styles.menuIconBtn}
+              className={styles.mobileMenuBtn}
               onClick={() => setIsMenuOpen(true)}
-              aria-label="Open Navigation Menu"
-              title="Menu"
+              aria-label="Open Mobile Menu"
             >
-              <Menu size={20} strokeWidth={1.9} />
+              <Menu size={24} />
             </button>
-          </div>
-
-          {/* Center: Bagodi Full Brand Logo */}
-          <div className={styles.headerCenter}>
-            <Link to="/" className={styles.logoContainer} aria-label="Bagodi Shopping Mall Home">
-              <img
-                src={bagodiLogoLight}
-                alt="Bagodi Shopping Mall — ಬಾಗೋಡಿ"
-                className={styles.brandLogoImg}
-              />
+            <Link to="/" className={styles.logoLink} aria-label="Bagodi Home">
+              <img src={bagodiLogoLight} alt="Bagodi" className={styles.logoImg} />
             </Link>
           </div>
 
-          {/* Right: Desktop Search & Actions | Mobile Search Toggle (no duplicate account/bag icons on mobile) */}
-          {!isMobileViewport ? (
-            <div className={styles.headerRight}>
-              <form onSubmit={handleSearchSubmit} className={styles.searchForm}>
-                <Search size={15} className={styles.searchIcon} />
-                <input
-                  type="text"
-                  placeholder="Search for products, brands and more..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={styles.searchInput}
-                />
-              </form>
+          {/* Header Center: Navigation links */}
+          <nav className={styles.navCenter} aria-label="Main Navigation">
+            <ul className={styles.navList}>
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? location.pathname === "/"
+                    : location.pathname + location.search === item.href;
+                return (
+                  <li key={item.label} className={styles.navItem}>
+                    <Link
+                      to={item.href}
+                      className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-              {user ? (
-                <div className={styles.accountMenuWrapper} ref={accountMenuRef}>
-                  <button
-                    type="button"
-                    className={`${styles.headerActionBtn} ${isAccountMenuOpen ? styles.headerActionBtnActive : ""}`}
-                    onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-                    aria-label="Customer Account Menu"
-                    title="My Account"
-                    aria-expanded={isAccountMenuOpen}
-                  >
-                    <User size={20} strokeWidth={1.8} />
-                  </button>
+          {/* Header Right: Search, Account, Wishlist, Cart */}
+          <div className={styles.headerRight}>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => setIsSearchOpen((prev) => !prev)}
+              aria-label="Search catalogue"
+              title="Search"
+            >
+              <Search size={21} />
+            </button>
 
-                  {isAccountMenuOpen && (
-                    <div className={styles.accountDropdown} role="menu">
-                      <div className={styles.accountDropdownHeader}>
-                        <div className={styles.accountHeaderGreet}>Signed In As</div>
-                        <div className={styles.accountHeaderName}>
-                          {user.fullName || (user as any)?.display_name || "Valued Customer"}
-                        </div>
-                        <div className={styles.accountHeaderContact}>
-                          {user.phone || (user as any)?.phone_e164 || user.email || ""}
-                        </div>
-                      </div>
+            <Link
+              to={user ? "/account" : "/auth"}
+              className={styles.iconBtn}
+              aria-label={user ? "Customer Account" : "Sign In"}
+              title="Account"
+            >
+              <User size={21} />
+            </Link>
 
-                      <div className={styles.accountMenuList}>
-                        <Link
-                          to="/account/profile"
-                          className={`${styles.accountMenuItem} ${location.pathname === "/account/profile" ? styles.accountMenuItemActive : ""}`}
-                          role="menuitem"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                        >
-                          <User size={15} />
-                          <span>My Account</span>
-                        </Link>
+            <Link
+              to={user ? "/account/wishlist" : "/auth"}
+              className={styles.iconBtn}
+              aria-label="Wishlist"
+              title="Wishlist"
+            >
+              <Heart size={21} />
+              {wishlistCount > 0 && <span className={styles.badgeCount}>{wishlistCount}</span>}
+            </Link>
 
-                        <Link
-                          to="/account/orders"
-                          className={`${styles.accountMenuItem} ${location.pathname === "/account/orders" ? styles.accountMenuItemActive : ""}`}
-                          role="menuitem"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                        >
-                          <Package size={15} />
-                          <span>My Orders</span>
-                        </Link>
-
-                        <Link
-                          to="/account/returns"
-                          className={`${styles.accountMenuItem} ${location.pathname === "/account/returns" ? styles.accountMenuItemActive : ""}`}
-                          role="menuitem"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                        >
-                          <RotateCcw size={15} />
-                          <span>Return & Replace</span>
-                        </Link>
-
-                        <button
-                          type="button"
-                          className={`${styles.accountMenuItem} ${styles.accountMenuItemLogout}`}
-                          role="menuitem"
-                          onClick={handleLogout}
-                        >
-                          <LogOut size={15} />
-                          <span>Logout</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  to="/login"
-                  className={styles.headerActionBtn}
-                  aria-label="Customer Account"
-                  title="Sign In"
-                >
-                  <User size={20} strokeWidth={1.8} />
-                </Link>
+            <Link to="/cart" className={styles.iconBtn} aria-label="Shopping Cart" title="Cart">
+              <ShoppingBag size={21} />
+              {cartCount > 0 && (
+                <span className={`${styles.badgeCount} ${isBagBumping ? styles.bump : ""}`}>
+                  {cartCount}
+                </span>
               )}
-
-              <Link
-                to="/account/wishlist"
-                className={styles.headerActionBtn}
-                aria-label="Wishlist"
-                title="Wishlist"
-              >
-                <Heart size={20} strokeWidth={1.8} />
-                {wishlistCount > 0 && <span className={styles.badge}>{wishlistCount}</span>}
-              </Link>
-
-              <Link
-                to="/cart"
-                className={`${styles.headerActionBtn} ${isBagBumping ? styles.bagBump : ""}`}
-                aria-label="Shopping Bag"
-                title="Shopping Bag"
-              >
-                <ShoppingBag size={20} strokeWidth={1.8} />
-                {cartCount > 0 && <span className={styles.badge}>{cartCount}</span>}
-              </Link>
-            </div>
-          ) : (
-            <div className={styles.mobileHeaderActions}>
-              <button
-                type="button"
-                className={styles.mobileSearchToggleBtn}
-                onClick={() => setIsMobileSearchOpen((prev) => !prev)}
-                aria-label="Search"
-                title="Search"
-              >
-                <Search size={19} strokeWidth={1.9} />
-              </button>
-            </div>
-          )}
+            </Link>
+          </div>
         </div>
 
-        {/* Mobile Search Expandable Field */}
-        {isMobileSearchOpen && (
-          <div className={styles.mobileSearchRow}>
-            <form onSubmit={handleSearchSubmit} className={styles.mobileSearchForm}>
-              <Search size={16} className={styles.searchIcon} />
+        {/* Search Overlay */}
+        {isSearchOpen && (
+          <div className={styles.searchOverlay}>
+            <form onSubmit={handleSearchSubmit} className={styles.searchFormInner}>
+              <Search size={18} className={styles.searchIconInput} />
               <input
                 type="text"
                 placeholder="Search products, brands and collections..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.mobileSearchInput}
+                className={styles.searchInput}
                 autoFocus
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className={styles.mobileSearchClearBtn}
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear Search"
-                >
-                  <X size={15} />
-                </button>
-              )}
+              <button
+                type="button"
+                className={styles.searchCloseBtn}
+                onClick={() => setIsSearchOpen(false)}
+                aria-label="Close search"
+              >
+                <X size={18} />
+              </button>
             </form>
           </div>
         )}
-
-        {/* Category Navigation Pills */}
-        <div className={styles.navBarWrapper}>
-          <LiquidGlassNavbar onItemSelect={() => triggerHaptic("selection")} />
-        </div>
       </header>
 
-      {/* Slide-Out Navigation Drawer */}
+      {/* ================================================================
+          3. MOBILE OFFCANVAS DRAWER
+          ================================================================ */}
       {isMenuOpen && (
         <div className={styles.drawerBackdrop} onClick={() => setIsMenuOpen(false)}>
           <div className={styles.drawerContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.drawerHeader}>
-              <div className={styles.drawerLogoWrap}>
-                <img
-                  src={bagodiLogoLight}
-                  alt="Bagodi Shopping Mall — ಬಾಗೋಡಿ"
-                  className={styles.drawerLogoImg}
-                />
-              </div>
+              <Link to="/" onClick={() => setIsMenuOpen(false)}>
+                <img src={bagodiLogoLight} alt="Bagodi" className={styles.logoImg} />
+              </Link>
               <button
                 type="button"
                 className={styles.drawerCloseBtn}
                 onClick={() => setIsMenuOpen(false)}
-                aria-label="Close Menu"
+                aria-label="Close menu"
               >
-                <X size={20} />
+                <X size={22} />
               </button>
             </div>
 
             <div className={styles.drawerNav}>
               <div className={styles.drawerSectionTitle}>Store Departments</div>
               <ul className={styles.drawerLinksList}>
-                <li>
-                  <Link to="/catalogue?category=mens-wear" onClick={() => setIsMenuOpen(false)}>
-                    Men's Wear & Raymond Suiting
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/catalogue?category=womens-wear" onClick={() => setIsMenuOpen(false)}>
-                    Women's Wear & Designer Pret
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/catalogue?category=kids-wear" onClick={() => setIsMenuOpen(false)}>
-                    Kidswear & Festive Sets
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/catalogue?category=sarees" onClick={() => setIsMenuOpen(false)}>
-                    Pure Silk Sarees & Kanjivaram
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/catalogue?category=blazers" onClick={() => setIsMenuOpen(false)}>
-                    Blazers & Bandhgalas
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/catalogue?offers=true" onClick={() => setIsMenuOpen(false)} className={styles.drawerFeaturedLink}>
-                    Festive Offers & Exclusive Deals
-                  </Link>
-                </li>
+                {NAV_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <Link to={item.href} onClick={() => setIsMenuOpen(false)}>
+                      <span>{item.label}</span>
+                      <ChevronRight size={16} color="#999" />
+                    </Link>
+                  </li>
+                ))}
               </ul>
 
-              <div className={styles.drawerDivider} />
-
-              <div className={styles.drawerSectionTitle}>Flagship Shopping Mall</div>
               <div className={styles.drawerStoreCard}>
                 <div className={styles.drawerStoreTitle}>Bagodi Shopping Mall</div>
-                <div className={styles.drawerStoreText}>
+                <div>
                   Meenakshi Tower, Udgir Road,<br />
                   Opp. Reliance Petrol Pump, Near Raymond Shop,<br />
                   Bidar, Karnataka - 585401
                 </div>
-                <div className={styles.drawerStoreHours}>
-                  Open All 7 Days: 10:00 AM – 9:30 PM
+                <div style={{ marginTop: "8px", fontWeight: 500 }}>
+                  Open 7 Days: 10:00 AM – 9:30 PM
                 </div>
               </div>
             </div>
@@ -465,348 +288,150 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
       )}
 
       {/* ================================================================
-          3. MAIN CONTENT
+          4. MAIN CONTENT
           ================================================================ */}
       <main className={styles.mainContent}>{children}</main>
 
       {/* ================================================================
-          4. EDITORIAL LUXURY FOOTER
+          5. MODAVE FOOTER (footer)
           ================================================================ */}
       <footer className={styles.footer}>
-        <div className={styles.footerInner}>
+        <div className={styles.footerContainer}>
           <div className={styles.footerGrid}>
-            {/* Column 1: Brand & Socials */}
+            {/* Col 1: Brand & Contact Info */}
             <div className={styles.footerBrandCol}>
-              <div className={styles.footerLogoContainer}>
-                <img
-                  src={bagodiLogoDark}
-                  alt="Bagodi Shopping Mall — ಬಾಗೋಡಿ"
-                  className={styles.footerLogoImg}
-                />
+              <Link to="/" aria-label="Bagodi">
+                <img src={bagodiLogoLight} alt="Bagodi" className={styles.footerLogo} />
+              </Link>
+              <p className={styles.footerAddress}>
+                Bagodi Shopping Mall, Meenakshi Tower, Udgir Road,<br />
+                Opp. Reliance Petrol Pump, Near Raymond Shop,<br />
+                Bidar, Karnataka - 585401
+              </p>
+              <p className={styles.footerContact}>
+                <strong>Phone:</strong> +91 8482 250688<br />
+                <strong>Email:</strong> contact@bagodi.in
+              </p>
+              <div className={styles.footerSocialRow}>
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="Instagram"
+                >
+                  <Instagram size={16} />
+                </a>
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="Facebook"
+                >
+                  <Facebook size={16} />
+                </a>
+                <a
+                  href="https://youtube.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label="YouTube"
+                >
+                  <Youtube size={16} />
+                </a>
               </div>
+            </div>
+
+            {/* Col 2: Information */}
+            <div>
+              <h6 className={styles.footerColHeading}>Information</h6>
+              <ul className={styles.footerLinksList}>
+                <li>
+                  <Link to="/about">About Bagodi</Link>
+                </li>
+                <li>
+                  <Link to="/catalogue">Our Collections</Link>
+                </li>
+                <li>
+                  <Link to="/contact">Bidar Flagship Mall</Link>
+                </li>
+                <li>
+                  <Link to="/catalogue?category=blazers">Bespoke Suiting</Link>
+                </li>
+                <li>
+                  <Link to="/catalogue?category=sarees">Silk Mark Certified</Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Customer Services */}
+            <div>
+              <h6 className={styles.footerColHeading}>Customer Services</h6>
+              <ul className={styles.footerLinksList}>
+                <li>
+                  <Link to="/policies/shipping">Shipping &amp; Delivery</Link>
+                </li>
+                <li>
+                  <Link to="/policies/returns">Return &amp; Alterations</Link>
+                </li>
+                <li>
+                  <Link to="/policies/privacy">Privacy Policy</Link>
+                </li>
+                <li>
+                  <Link to="/policies/terms">Terms &amp; Conditions</Link>
+                </li>
+                <li>
+                  <Link to="/account/orders">Track Your Order</Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Newsletter */}
+            <div>
+              <h6 className={styles.footerColHeading}>Newsletter</h6>
               <p className={styles.footerDesc}>
-                A premium multi-brand shopping destination for fashion, lifestyle and more.
+                Sign up for our newsletter to receive the latest updates on festive weaves, bespoke arrivals and exclusive seasonal offers.
               </p>
-              {/* Social Channels (Unconfigured safe anchors ready for verified links) */}
-              <div className={styles.footerSocialIcons}>
-                <a
-                  href="#instagram"
-                  className={styles.socialCircle}
-                  aria-label="Instagram (Unconfigured pending verified handle)"
-                  title="Instagram"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Instagram size={14} />
-                </a>
-                <a
-                  href="#facebook"
-                  className={styles.socialCircle}
-                  aria-label="Facebook (Unconfigured pending verified handle)"
-                  title="Facebook"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Facebook size={14} />
-                </a>
-                <a
-                  href="#youtube"
-                  className={styles.socialCircle}
-                  aria-label="YouTube (Unconfigured pending verified handle)"
-                  title="YouTube"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Youtube size={14} />
-                </a>
-                <a
-                  href="#twitter"
-                  className={styles.socialCircle}
-                  aria-label="Follow Bagodi on X"
-                  title="X"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-                </a>
-              </div>
-            </div>
-
-            {/* Column 2: Shop */}
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>Shop</h4>
-              <ul className={styles.footerLinks}>
-                <li><Link to="/catalogue?category=mens-wear">Men's Wear</Link></li>
-                <li><Link to="/catalogue?category=womens-wear">Women's Wear</Link></li>
-                <li><Link to="/catalogue?category=kids-wear">Kidswear</Link></li>
-                <li><Link to="/catalogue?category=sarees">Sarees</Link></li>
-                <li><Link to="/catalogue?category=blazers">Blazers</Link></li>
-                <li><Link to="/catalogue?offers=true">Festive Collection</Link></li>
-              </ul>
-            </div>
-
-            {/* Column 3: Customer Service */}
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>Customer Service</h4>
-              <ul className={styles.footerLinks}>
-                <li><Link to="/account/orders">My Orders</Link></li>
-                <li><Link to="/account/returns">Returns & Replacements</Link></li>
-                <li><Link to="/account/orders">Track Order</Link></li>
-                <li><Link to="/contact">FAQs</Link></li>
-                <li><Link to="/contact">Contact Us</Link></li>
-              </ul>
-            </div>
-
-            {/* Column 4: About Bagodi */}
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>About Bagodi</h4>
-              <ul className={styles.footerLinks}>
-                <li><Link to="/#store-experience">Our Story</Link></li>
-                <li><Link to="/catalogue">Brands</Link></li>
-                <li><Link to="/#store-experience">Store Locator</Link></li>
-                <li><Link to="/contact">Careers</Link></li>
-                <li><Link to="/contact">Partner With Us</Link></li>
-              </ul>
-            </div>
-
-            {/* Column 5: Download Our App */}
-            <div className={styles.footerCol}>
-              <h4 className={styles.footerColTitle}>Download Our App</h4>
-              <div className={styles.appBadges}>
-                <div className={styles.appBadge}>
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                    <path d="M3.609 1.814L13.793 12 3.61 22.186a1.996 1.996 0 0 1-.22-.924V2.738c0-.342.08-.66.219-.924zM15.207 13.414l2.453-2.453-12.83-7.25 10.377 9.703zm0-2.828L4.83 20.289l12.83-7.25-2.453-2.453zm3.873 1.414l2.586-1.462a1.002 1.002 0 0 0 0-1.748L19.08 7.328l-2.166 2.166 2.166 2.166z"/>
-                  </svg>
-                  <div>
-                    <span className={styles.appBadgeSmall}>GET IT ON</span>
-                    <span className={styles.appBadgeLarge}>Google Play</span>
-                  </div>
-                </div>
-
-                <div className={styles.appBadge}>
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-2 .6-2.65 1.35-.58.67-.99 1.74-.88 2.76 1.01.08 2.05-.51 2.61-1.26z"/>
-                  </svg>
-                  <div>
-                    <span className={styles.appBadgeSmall}>Download on the</span>
-                    <span className={styles.appBadgeLarge}>App Store</span>
-                  </div>
-                </div>
-              </div>
+              {newsletterSubscribed ? (
+                <p style={{ color: "#2E7D32", fontWeight: 600, fontSize: "14px" }}>
+                  Thank you for subscribing to Bagodi updates!
+                </p>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className={styles.newsletterForm}>
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    required
+                    className={styles.newsletterInput}
+                  />
+                  <button type="submit" className={styles.newsletterBtn}>
+                    Subscribe
+                  </button>
+                </form>
+              )}
             </div>
           </div>
 
-          {/* Streamlined Mobile-Only Footer (Hidden on Desktop) */}
-          <div className={styles.mobileFooterGrid}>
-            <div className={styles.mobileFooterBrand}>
-              <img
-                src={bagodiLogoDark}
-                alt="Bagodi Shopping Mall — ಬಾಗೋಡಿ"
-                className={styles.mobileFooterLogoImg}
-              />
-              <p className={styles.mobileFooterTagline}>
-                Bidar Flagship Atelier • Est. 1968
+          {/* Footer Bottom */}
+          <div className={styles.footerBottom}>
+            <div className={styles.footerBottomInner}>
+              <p className={styles.copyrightText}>
+                © 2026 BAGODI. All Rights Reserved. Powered by TechMasters Innovations Private Limited.
               </p>
-            </div>
-
-            <div className={styles.footerSocialIcons}>
-              <a
-                href="#instagram"
-                className={styles.socialCircle}
-                aria-label="Instagram"
-                title="Instagram"
-                onClick={(e) => e.preventDefault()}
-              >
-                <Instagram size={14} />
-              </a>
-              <a
-                href="#facebook"
-                className={styles.socialCircle}
-                aria-label="Facebook"
-                title="Facebook"
-                onClick={(e) => e.preventDefault()}
-              >
-                <Facebook size={14} />
-              </a>
-              <a
-                href="#youtube"
-                className={styles.socialCircle}
-                aria-label="YouTube"
-                title="YouTube"
-                onClick={(e) => e.preventDefault()}
-              >
-                <Youtube size={14} />
-              </a>
-              <a
-                href="#twitter"
-                className={styles.socialCircle}
-                aria-label="X"
-                title="X"
-                onClick={(e) => e.preventDefault()}
-              >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-              </a>
-            </div>
-
-            {/* Essential Quick Links */}
-            <div className={styles.mobileQuickLinks}>
-              <Link to="/account/orders">My Orders</Link>
-              <span className={styles.mobileLinkDot}>•</span>
-              <Link to="/account/returns">Returns</Link>
-              <span className={styles.mobileLinkDot}>•</span>
-              <Link to="/contact">Contact</Link>
-              <span className={styles.mobileLinkDot}>•</span>
-              <Link to="/#store-experience">Store Info</Link>
-            </div>
-
-            <div className={styles.mobileContactNote}>
-              Meenakshi Tower, Udgir Road, Bidar • Helpline: +91 99720 00805
-            </div>
-          </div>
-
-          {/* Sub-Footer */}
-          <div className={styles.subFooter}>
-            <div className={styles.subFooterLeft}>
-              <span>© 2026 Bagodi. All rights reserved.</span>
-              <span className={styles.subFooterLeftDot} aria-hidden="true">•</span>
-              <span className={styles.subFooterCredit}>
-                Developed by{" "}
-                <strong className={styles.subFooterCompany}>
-                  TechMasters Innovations Private Limited
-                </strong>
-              </span>
-            </div>
-            <div className={styles.subFooterRight}>
-              <Link to="/policies/privacy">Privacy Policy</Link>
-              <span className={styles.subFooterDivider}>|</span>
-              <Link to="/policies/terms">Terms of Service</Link>
-              <span className={styles.subFooterDivider}>|</span>
-              <Link to="/policies/refund">Refund Policy</Link>
+              <div className={styles.paymentBadges}>
+                <span className={styles.paymentBadgeItem}>UPI</span>
+                <span className={styles.paymentBadgeItem}>RuPay</span>
+                <span className={styles.paymentBadgeItem}>Visa</span>
+                <span className={styles.paymentBadgeItem}>Mastercard</span>
+                <span className={styles.paymentBadgeItem}>Net Banking</span>
+              </div>
             </div>
           </div>
         </div>
       </footer>
-
-      {/* ================================================================
-          5. MOBILE BOTTOM NAVIGATION BAR
-          ================================================================ */}
-      <nav className={styles.mobileBottomNav}>
-        <Link
-          to="/"
-          onClick={() => triggerHaptic("selection")}
-          className={`${styles.mobileNavItem} ${location.pathname === "/" ? styles.mobileNavItemActive : ""}`}
-        >
-          <Home size={18} />
-          <span>Home</span>
-        </Link>
-        <Link
-          to="/catalogue"
-          onClick={() => triggerHaptic("selection")}
-          className={`${styles.mobileNavItem} ${location.pathname.startsWith("/catalogue") ? styles.mobileNavItemActive : ""}`}
-        >
-          <Grid size={20} strokeWidth={1.8} />
-          <span>Categories</span>
-        </Link>
-        <Link
-          to="/account/wishlist"
-          onClick={() => triggerHaptic("selection")}
-          className={`${styles.mobileNavItem} ${location.pathname.includes("wishlist") ? styles.mobileNavItemActive : ""}`}
-        >
-          <div className={styles.mobileNavIconWrap}>
-            <Heart size={20} strokeWidth={1.8} />
-            {wishlistCount > 0 && <span className={styles.mobileNavBadge}>{wishlistCount}</span>}
-          </div>
-          <span>Wishlist</span>
-        </Link>
-        <Link
-          to="/cart"
-          onClick={() => triggerHaptic("selection")}
-          className={`${styles.mobileNavItem} ${location.pathname === "/cart" ? styles.mobileNavItemActive : ""}`}
-        >
-          <div className={`${styles.mobileNavIconWrap} ${isBagBumping ? styles.bagBump : ""}`}>
-            <ShoppingBag size={20} strokeWidth={1.8} />
-            {cartCount > 0 && <span className={styles.mobileNavBadge}>{cartCount}</span>}
-          </div>
-          <span>Bag</span>
-        </Link>
-        {user ? (
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic("selection");
-              setIsMobileAccountDrawerOpen(true);
-            }}
-            className={`${styles.mobileNavItem} ${location.pathname.includes("account") ? styles.mobileNavItemActive : ""}`}
-          >
-            <User size={18} />
-            <span>Account</span>
-          </button>
-        ) : (
-          <Link
-            to="/login"
-            onClick={() => triggerHaptic("selection")}
-            className={`${styles.mobileNavItem} ${location.pathname === "/login" ? styles.mobileNavItemActive : ""}`}
-          >
-            <User size={18} />
-            <span>Account</span>
-          </Link>
-        )}
-      </nav>
-
-      {/* Mobile Account Bottom Sheet Drawer */}
-      {isMobileAccountDrawerOpen && user && (
-        <>
-          <div
-            className={styles.mobileAccountDrawerBackdrop}
-            onClick={() => setIsMobileAccountDrawerOpen(false)}
-          />
-          <div className={styles.mobileAccountDrawer}>
-            <div className={styles.mobileDrawerDragPill} />
-            <div style={{ marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #E5DED3" }}>
-              <div className={styles.accountHeaderGreet}>Signed in as</div>
-              <div className={styles.accountHeaderName} style={{ fontSize: 15, marginTop: 2 }}>
-                {user.fullName || (user as any)?.display_name || "Valued Customer"}
-              </div>
-              <div className={styles.accountHeaderContact}>
-                {user.phone || (user as any)?.phone_e164 || user.email || ""}
-              </div>
-            </div>
-            <div className={styles.accountMenuList}>
-              <Link
-                to="/account/profile"
-                className={`${styles.accountMenuItem} ${location.pathname === "/account/profile" ? styles.accountMenuItemActive : ""}`}
-                onClick={() => setIsMobileAccountDrawerOpen(false)}
-              >
-                <User size={16} />
-                <span>My Account</span>
-              </Link>
-              <Link
-                to="/account/orders"
-                className={`${styles.accountMenuItem} ${location.pathname === "/account/orders" ? styles.accountMenuItemActive : ""}`}
-                onClick={() => setIsMobileAccountDrawerOpen(false)}
-              >
-                <Package size={16} />
-                <span>My Orders</span>
-              </Link>
-              <Link
-                to="/account/returns"
-                className={`${styles.accountMenuItem} ${location.pathname === "/account/returns" ? styles.accountMenuItemActive : ""}`}
-                onClick={() => setIsMobileAccountDrawerOpen(false)}
-              >
-                <RotateCcw size={16} />
-                <span>Return & Replace</span>
-              </Link>
-              <button
-                type="button"
-                className={`${styles.accountMenuItem} ${styles.accountMenuItemLogout}`}
-                onClick={handleLogout}
-              >
-                <LogOut size={16} />
-                <span>Logout</span>
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Offline & Network Resilience Sentinel */}
-      <NetworkStatusBar />
     </div>
   );
 };
