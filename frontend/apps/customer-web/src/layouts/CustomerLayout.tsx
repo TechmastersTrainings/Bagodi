@@ -309,7 +309,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
             {/* Col 1: Brand & Contact Info */}
             <div className={styles.footerBrandCol}>
               <Link to="/" aria-label="Bagodi">
-                <img src={bagodiLogoLight} alt="Bagodi" className={styles.footerLogo} />
+                <img src={bagodiLogoDark} alt="Bagodi" className={styles.footerLogo} />
               </Link>
               <p className={styles.footerAddress}>
                 Bagodi Shopping Mall, Meenakshi Tower, Udgir Road,<br />
