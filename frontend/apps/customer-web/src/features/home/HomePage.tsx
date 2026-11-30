@@ -184,7 +184,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Pure Handwoven Kanjeevarams",
     subtitle: "Ceremonial bridal weaves with authentic zari borders & heirloom motifs.",
     category: "Silk Sarees",
-    img: heroFestiveSilksImg,
+    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=sarees",
   },
   {
@@ -193,7 +193,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Italian Wool Suiting & Bandhgalas",
     subtitle: "Hand-tailored coats, tuxedos & royal bandhgalas for weddings and galas.",
     category: "Bespoke Suiting",
-    img: heroBandhgalaSuitImg,
+    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=blazers",
   },
   {
@@ -202,7 +202,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Ceremonial Sherwanis & Kurtas",
     subtitle: "Richly embellished royal ensembles for groom & celebratory festivities.",
     category: "Men's Festive Wear",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=85",
+    img: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=mens-wear",
   },
   {
@@ -211,7 +211,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Designer Bridal Lehengas",
     subtitle: "Intricate resham embroidery & heritage handcrafted dupattas.",
     category: "Women's Ethnic Wear",
-    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85",
+    img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=womens-wear",
   },
   {
@@ -220,7 +220,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Handloom Banarasi Silks",
     subtitle: "Exquisite floral jaal & gold zari palla hand-loomed by master artisans.",
     category: "Traditional Sarees",
-    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=900&q=85",
+    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=sarees",
   },
   {
@@ -229,7 +229,7 @@ const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
     title: "Executive Business Suits",
     subtitle: "Precision two-piece and three-piece slim fits crafted for discerning professionals.",
     category: "Men's Suiting",
-    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1000&q=85",
     href: "/catalogue?category=blazers",
   },
 ];
@@ -707,9 +707,6 @@ export const HomePage: React.FC = () => {
               <span>HANDCRAFTED ATTIRE &amp; APPAREL</span>
             </div>
             <h2 className={styles.coverflowTitle}>Signature Clothing Collection</h2>
-            <p className={styles.coverflowSubtitle}>
-              Discover authentic handwoven silks, bespoke ceremonial bandhgalas, and royal designer ensembles from Bidar's premier fashion house.
-            </p>
           </div>
         </div>
 
@@ -764,7 +761,6 @@ export const HomePage: React.FC = () => {
                   <div className={styles.coverflowCardContent}>
                     <span className={styles.coverflowItemCategory}>{item.category}</span>
                     <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
-                    <p className={styles.coverflowItemSubtitle}>{item.subtitle}</p>
 
                     {isActive ? (
                       <Link to={item.href} className={styles.coverflowCtaBtn}>
