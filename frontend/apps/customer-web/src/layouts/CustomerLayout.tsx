@@ -317,7 +317,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
                 Bidar, Karnataka - 585401
               </p>
               <p className={styles.footerContact}>
-                <strong>Phone:</strong> +91 8482 250688<br />
+                <strong>Phone:</strong> <a href="tel:8088093140" style={{ color: "inherit", textDecoration: "none" }}>+91 8088093140</a><br />
                 <strong>Email:</strong> contact@bagodi.in
               </p>
               <div className={styles.footerSocialRow}>
@@ -429,13 +429,6 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
               <p className={styles.copyrightText}>
                 © 2026 BAGODI. All Rights Reserved. Powered by TechMasters Innovations Private Limited.
               </p>
-              <div className={styles.paymentBadges}>
-                <span className={styles.paymentBadgeItem}>UPI</span>
-                <span className={styles.paymentBadgeItem}>RuPay</span>
-                <span className={styles.paymentBadgeItem}>Visa</span>
-                <span className={styles.paymentBadgeItem}>Mastercard</span>
-                <span className={styles.paymentBadgeItem}>Net Banking</span>
-              </div>
             </div>
           </div>
         </div>

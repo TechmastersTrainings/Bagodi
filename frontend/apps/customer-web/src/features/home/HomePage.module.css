@@ -1128,61 +1128,6 @@
 }
 
 /* ================================================================
-   8. TRUST & FEATURE HIGHLIGHTS (tf-sw-iconbox)
-   ================================================================ */
-.trustSection {
-  padding: 60px 0;
-  border-top: 1px solid #ECECEC;
-  background-color: #FFFFFF;
-}
-
-.trustGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 30px;
-}
-
-.trustItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 14px;
-}
-
-.trustIconCircle {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background-color: #F7F7F7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #181818;
-  transition: all 250ms ease;
-}
-
-.trustItem:hover .trustIconCircle {
-  background-color: #181818;
-  color: #FFFFFF;
-}
-
-.trustTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: #181818;
-  margin: 0;
-}
-
-.trustDesc {
-  font-size: 13px;
-  color: #767676;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 240px;
-}
-
-/* ================================================================
    RESPONSIVE DESIGN (TABLET & MOBILE)
    ================================================================ */
 @media (max-width: 1024px) {
@@ -1516,29 +1461,6 @@
   .coverflowNavBtn {
     width: 38px;
     height: 38px;
-  }
-
-  .trustSection {
-    padding: 36px 0;
-  }
-
-  .trustGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: 20px 10px;
-  }
-
-  .trustIconCircle {
-    width: 44px;
-    height: 44px;
-  }
-
-  .trustTitle {
-    font-size: 13px;
-  }
-
-  .trustDesc {
-    font-size: 11px;
-    line-height: 1.4;
   }
 }
 

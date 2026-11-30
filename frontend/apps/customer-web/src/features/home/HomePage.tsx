@@ -11,10 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
-  RotateCcw,
-  Truck,
-  Award,
-  ShieldCheck,
   Sparkles,
   ArrowUpRight,
   CheckCircle2,
@@ -812,55 +808,6 @@ export const HomePage: React.FC = () => {
           >
             <ChevronRight size={20} />
           </button>
-        </div>
-      </section>
-
-      {/* ================================================================
-          8. TRUST & FEATURE HIGHLIGHTS (tf-sw-iconbox)
-          ================================================================ */}
-      <section className={styles.trustSection}>
-        <div className={styles.container}>
-          <div className={styles.trustGrid}>
-            <div className={styles.trustItem}>
-              <div className={styles.trustIconCircle}>
-                <RotateCcw size={24} />
-              </div>
-              <h4 className={styles.trustTitle}>14-Day Alterations</h4>
-              <p className={styles.trustDesc}>
-                Risk-free shopping with complimentary fitting &amp; easy alterations.
-              </p>
-            </div>
-
-            <div className={styles.trustItem}>
-              <div className={styles.trustIconCircle}>
-                <Truck size={24} />
-              </div>
-              <h4 className={styles.trustTitle}>Free Insured Shipping</h4>
-              <p className={styles.trustDesc}>
-                Fast, secure doorstep delivery across India on prepaid orders above ₹999.
-              </p>
-            </div>
-
-            <div className={styles.trustItem}>
-              <div className={styles.trustIconCircle}>
-                <ShieldCheck size={24} />
-              </div>
-              <h4 className={styles.trustTitle}>100% Silk Mark Certified</h4>
-              <p className={styles.trustDesc}>
-                Every silk saree carries the Government of India authentic Silk Mark.
-              </p>
-            </div>
-
-            <div className={styles.trustItem}>
-              <div className={styles.trustIconCircle}>
-                <Award size={24} />
-              </div>
-              <h4 className={styles.trustTitle}>Bidar Flagship Since 1968</h4>
-              <p className={styles.trustDesc}>
-                Serving three generations of families with uncompromising quality and trust.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
     </div>
