@@ -552,6 +552,17 @@
   border: 1px solid #EAEAEA;
 }
 
+.desktopOnlyIcon {
+  display: inline-flex;
+}
+
+/* ================================================================
+   6. MOBILE DOCKED BOTTOM NAVIGATION
+   ================================================================ */
+.mobileBottomNav {
+  display: none;
+}
+
 /* ================================================================
    RESPONSIVE DESIGN (TABLET & MOBILE)
    ================================================================ */
@@ -572,22 +583,138 @@
 }
 
 @media (max-width: 768px) {
+  .announcementStrip {
+    height: 30px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    padding: 0 10px;
+  }
+
+  .announcementItem {
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .headerContainer {
-    height: 64px;
-    padding: 0 16px;
+    height: 58px;
+    padding: 0 14px;
+    gap: 10px;
   }
-  .logoImg {
+
+  .headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
     height: 38px;
+    padding: 0;
+    color: #181818;
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
   }
+
+  .logoImg {
+    height: 34px;
+    max-width: 130px;
+  }
+
+  .headerRight {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .desktopOnlyIcon {
+    display: none !important;
+  }
+
+  .mainContent {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobileBottomNav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background-color: #FFFFFF;
+    border-top: 1px solid #ECECEC;
+    z-index: 999;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
+  }
+
+  .bottomNavItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #767676;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+    flex: 1;
+    height: 100%;
+    transition: color 150ms ease;
+  }
+
+  .bottomNavItemActive {
+    color: #181818;
+    font-weight: 600;
+  }
+
+  .bottomNavIconWrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bottomNavBadge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 99px;
+    background-color: #181818;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    line-height: 1;
+  }
+
   .footerGrid {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 28px;
+    padding-bottom: 30px;
   }
+
   .footerBottomInner {
     flex-direction: column;
     text-align: center;
     gap: 12px;
   }
+
   .paymentBadges {
     justify-content: center;
     flex-wrap: wrap;

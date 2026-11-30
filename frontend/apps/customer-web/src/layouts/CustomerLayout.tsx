@@ -14,9 +14,8 @@ import {
   Instagram,
   Facebook,
   Youtube,
-  Phone,
-  Mail,
-  MapPin,
+  Home,
+  LayoutGrid,
 } from "lucide-react";
 import { useAuth } from "@bagodi/authentication";
 import bagodiLogoDark from "../assets/bagodi-logo-dark.svg";
@@ -129,11 +128,13 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
       </div>
 
       {/* ================================================================
-          2. MODAVE HEADER (header-default, 82px, #FFFFFF)
+          2. MODAVE HEADER
+          Desktop: Left Logo, Center Nav, Right (Search, Account, Wishlist, Cart)
+          Mobile: Left (Menu + Logo), Right (ONLY Search)
           ================================================================ */}
       <header className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""}`}>
         <div className={styles.headerContainer}>
-          {/* Header Left: Mobile menu toggle + Logo */}
+          {/* Header Left: Menu hamburger on mobile + Logo */}
           <div className={styles.headerLeft}>
             <button
               type="button"
@@ -148,7 +149,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
             </Link>
           </div>
 
-          {/* Header Center: Navigation links */}
+          {/* Header Center: Navigation links (Desktop only) */}
           <nav className={styles.navCenter} aria-label="Main Navigation">
             <ul className={styles.navList}>
               {NAV_LINKS.map((item) => {
@@ -170,7 +171,9 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
             </ul>
           </nav>
 
-          {/* Header Right: Search, Account, Wishlist, Cart */}
+          {/* Header Right:
+              Mobile: ONLY Search
+              Desktop: Search + Account + Wishlist + Cart */}
           <div className={styles.headerRight}>
             <button
               type="button"
@@ -184,7 +187,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 
             <Link
               to={user ? "/account" : "/auth"}
-              className={styles.iconBtn}
+              className={`${styles.iconBtn} ${styles.desktopOnlyIcon}`}
               aria-label={user ? "Customer Account" : "Sign In"}
               title="Account"
             >
@@ -193,7 +196,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
 
             <Link
               to={user ? "/account/wishlist" : "/auth"}
-              className={styles.iconBtn}
+              className={`${styles.iconBtn} ${styles.desktopOnlyIcon}`}
               aria-label="Wishlist"
               title="Wishlist"
             >
@@ -201,7 +204,12 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
               {wishlistCount > 0 && <span className={styles.badgeCount}>{wishlistCount}</span>}
             </Link>
 
-            <Link to="/cart" className={styles.iconBtn} aria-label="Shopping Cart" title="Cart">
+            <Link
+              to="/cart"
+              className={`${styles.iconBtn} ${styles.desktopOnlyIcon}`}
+              aria-label="Shopping Cart"
+              title="Cart"
+            >
               <ShoppingBag size={21} />
               {cartCount > 0 && (
                 <span className={`${styles.badgeCount} ${isBagBumping ? styles.bump : ""}`}>
@@ -239,7 +247,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
       </header>
 
       {/* ================================================================
-          3. MOBILE OFFCANVAS DRAWER
+          3. MOBILE OFFCANVAS DRAWER (Left Menu)
           ================================================================ */}
       {isMenuOpen && (
         <div className={styles.drawerBackdrop} onClick={() => setIsMenuOpen(false)}>
@@ -293,7 +301,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
       <main className={styles.mainContent}>{children}</main>
 
       {/* ================================================================
-          5. MODAVE FOOTER (footer)
+          5. MODAVE FOOTER
           ================================================================ */}
       <footer className={styles.footer}>
         <div className={styles.footerContainer}>
@@ -432,6 +440,80 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
           </div>
         </div>
       </footer>
+
+      {/* ================================================================
+          6. MOBILE DOCKED BOTTOM NAVIGATION
+          4 Tabs: Home, Collections, Add to Bag (with cart count), Account
+          ================================================================ */}
+      <nav className={styles.mobileBottomNav} aria-label="Mobile Bottom Navigation">
+        <Link
+          to="/"
+          className={`${styles.bottomNavItem} ${location.pathname === "/" ? styles.bottomNavItemActive : ""}`}
+        >
+          <Home size={20} strokeWidth={location.pathname === "/" ? 2.3 : 1.8} />
+          <span>Home</span>
+        </Link>
+
+        <Link
+          to="/catalogue"
+          className={`${styles.bottomNavItem} ${
+            location.pathname.startsWith("/catalogue") || location.pathname.startsWith("/product")
+              ? styles.bottomNavItemActive
+              : ""
+          }`}
+        >
+          <LayoutGrid
+            size={20}
+            strokeWidth={
+              location.pathname.startsWith("/catalogue") || location.pathname.startsWith("/product")
+                ? 2.3
+                : 1.8
+            }
+          />
+          <span>Collections</span>
+        </Link>
+
+        <Link
+          to="/cart"
+          className={`${styles.bottomNavItem} ${
+            location.pathname.startsWith("/cart") || location.pathname.startsWith("/checkout")
+              ? styles.bottomNavItemActive
+              : ""
+          }`}
+        >
+          <div className={styles.bottomNavIconWrapper}>
+            <ShoppingBag
+              size={20}
+              strokeWidth={location.pathname.startsWith("/cart") ? 2.3 : 1.8}
+            />
+            {cartCount > 0 && (
+              <span className={`${styles.bottomNavBadge} ${isBagBumping ? styles.bump : ""}`}>
+                {cartCount}
+              </span>
+            )}
+          </div>
+          <span>Add to Bag</span>
+        </Link>
+
+        <Link
+          to={user ? "/account" : "/auth"}
+          className={`${styles.bottomNavItem} ${
+            location.pathname.startsWith("/account") || location.pathname.startsWith("/auth")
+              ? styles.bottomNavItemActive
+              : ""
+          }`}
+        >
+          <User
+            size={20}
+            strokeWidth={
+              location.pathname.startsWith("/account") || location.pathname.startsWith("/auth")
+                ? 2.3
+                : 1.8
+            }
+          />
+          <span>Account</span>
+        </Link>
+      </nav>
     </div>
   );
 };

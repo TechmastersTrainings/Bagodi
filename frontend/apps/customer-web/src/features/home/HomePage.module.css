@@ -851,98 +851,316 @@
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
   .slideshowSection {
-    height: 500px;
+    height: 440px;
   }
+
+  .slideContent {
+    padding-left: 0;
+  }
+
+  .slideSubheading {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
   .slideTitle {
-    font-size: 36px;
+    font-size: clamp(26px, 7vw, 34px);
     line-height: 1.15;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
+
   .slideDesc {
-    font-size: 14px;
-    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
+
   .slideCtaBtn {
-    height: 48px;
-    padding: 0 28px;
-    font-size: 14px;
+    height: 44px;
+    padding: 0 24px;
+    font-size: 13.5px;
   }
+
+  .sliderControls {
+    bottom: 16px;
+  }
+
+  .arrowBtn {
+    width: 36px;
+    height: 36px;
+  }
+
   .sectionHeading {
-    font-size: 24px;
+    font-size: 22px;
   }
+
   .categoriesSection {
-    padding: 40px 0 20px;
+    padding: 36px 0 16px;
   }
-  .circlesTrack {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+
+  .sectionHeaderRow {
+    margin-bottom: 20px;
   }
-  .circleImgWrap {
-    width: 96px;
-    height: 96px;
-  }
-  .circleTitle {
+
+  .viewAllLink {
     font-size: 13px;
   }
+
+  .circlesTrack {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+  }
+
+  .circleImgWrap {
+    width: clamp(74px, 22vw, 92px);
+    height: clamp(74px, 22vw, 92px);
+    margin-bottom: 8px;
+  }
+
+  .circleTitle {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
   .circleCount {
-    font-size: 11px;
+    font-size: 10px;
   }
+
   .tabbedSection {
-    padding: 40px 0;
+    padding: 36px 0;
   }
+
   .tabsNav {
-    gap: 20px;
+    gap: 16px;
     overflow-x: auto;
     justify-content: flex-start;
     padding-bottom: 8px;
+    margin-bottom: 24px;
   }
+
   .tabBtn {
-    font-size: 18px;
+    font-size: 17px;
     white-space: nowrap;
+    padding: 0 2px 8px;
   }
+
   .productsGrid,
   .skeletonGrid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px 12px;
+    gap: 14px 10px;
   }
+
+  .promoSection {
+    padding: 0 0 40px;
+  }
+
   .promoGrid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
   }
+
   .promoCard {
-    height: 280px;
+    height: 230px;
   }
-  .promoTitle {
-    font-size: 24px;
+
+  .promoOverlay {
+    padding: 20px 16px;
   }
-  .countdownSection {
-    padding: 50px 0;
-  }
-  .countdownTitle {
-    font-size: 28px;
-  }
-  .timeBox {
-    width: 62px;
-    height: 66px;
-  }
-  .timeNumber {
-    font-size: 20px;
-  }
-  .timeLabel {
+
+  .promoSubtitle {
     font-size: 10px;
+    letter-spacing: 1.2px;
+    margin-bottom: 4px;
   }
+
+  .promoTitle {
+    font-size: 20px;
+    margin: 0 0 6px 0;
+  }
+
+  .promoDesc {
+    font-size: 12px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .promoLink {
+    font-size: 13px;
+  }
+
+  .countdownSection {
+    padding: 36px 0;
+    margin-bottom: 40px;
+  }
+
+  .countdownGrid {
+    gap: 28px;
+  }
+
+  .countdownSubtitle {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    margin-bottom: 8px;
+  }
+
+  .countdownTitle {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .countdownDesc {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .countdownBoxes {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .timeBox {
+    width: 58px;
+    height: 60px;
+    border-radius: 6px;
+  }
+
+  .timeNumber {
+    font-size: 18px;
+  }
+
+  .timeLabel {
+    font-size: 9.5px;
+  }
+
+  .countdownBtn {
+    height: 46px;
+    padding: 0 26px;
+    font-size: 13.5px;
+  }
+
   .countdownImgCard {
-    height: 320px;
+    height: 250px;
   }
+
+  .hotspotBadge {
+    bottom: 14px;
+    left: 14px;
+    padding: 8px 14px;
+  }
+
+  .hotspotName {
+    font-size: 11.5px;
+  }
+
+  .hotspotPrice {
+    font-size: 12.5px;
+  }
+
+  .testimonialsSection {
+    padding: 0 0 40px;
+  }
+
+  .centerHeadingWrap {
+    margin-bottom: 24px;
+  }
+
+  .centerSubtitle {
+    font-size: 13px;
+  }
+
   .testimonialsGrid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
+
+  .testimonialCard {
+    padding: 20px 16px;
+  }
+
+  .testimonialQuote {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .reviewerName {
+    font-size: 13px;
+  }
+
+  .reviewerCity {
+    font-size: 11px;
+  }
+
+  .verifiedBadge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  .instagramSection {
+    padding: 0 0 40px;
+  }
+
+  .instaGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .trustSection {
+    padding: 36px 0;
+  }
+
   .trustGrid {
     grid-template-columns: 1fr 1fr;
-    gap: 28px 14px;
+    gap: 20px 10px;
   }
-  .instaGrid {
-    grid-template-columns: repeat(2, 1fr);
+
+  .trustIconCircle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .trustTitle {
+    font-size: 13px;
+  }
+
+  .trustDesc {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .circlesTrack {
+    gap: 10px 6px;
+  }
+
+  .circleImgWrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .productsGrid,
+  .skeletonGrid {
+    gap: 12px 8px;
   }
 }
