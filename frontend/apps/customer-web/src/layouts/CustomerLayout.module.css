@@ -94,7 +94,7 @@
 }
 
 .logoImg {
-  height: 64px;
+  height: 69px;
   width: auto;
   object-fit: contain;
 }
@@ -368,8 +368,8 @@
    5. MODAVE FOOTER (footer)
    ================================================================ */
 .footer {
-  background-color: #031329;
-  background: linear-gradient(145deg, #003c54 0%, #031329 35%, #010e1f 70%, #003348 100%);
+  background-color: #011420;
+  background: linear-gradient(140deg, #002c3d 0%, #011826 38%, #000f1a 72%, #002434 100%);
   border-top: 1px solid rgba(0, 180, 216, 0.16);
   color: #FFFFFF;
   padding-top: 42px;
@@ -396,7 +396,7 @@
 }
 
 .footerLogo {
-  height: 76px;
+  height: 82px;
   width: auto;
   object-fit: contain;
 }
@@ -622,8 +622,8 @@
   }
 
   .logoImg {
-    height: 44px;
-    max-width: 150px;
+    height: 49px;
+    max-width: 165px;
   }
 
   .headerRight {
@@ -712,7 +712,7 @@
   }
 
   .footerLogo {
-    height: 64px;
+    height: 70px;
   }
 
   .footerBottom {
