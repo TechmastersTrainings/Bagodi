@@ -167,62 +167,70 @@ const GOOGLE_REVIEWS: GoogleReview[] = [
   },
 ];
 
-const LOOKBOOK_ITEMS = [
+interface ClothingShowcaseItem {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  img: string;
+  href: string;
+}
+
+const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
   {
-    id: "look-1",
-    title: "Bespoke Suiting",
-    category: "Men's Couture",
-    img: heroBandhgalaSuitImg,
-    href: "/catalogue?category=blazers",
-  },
-  {
-    id: "look-2",
-    title: "Handwoven Silks",
-    category: "Silk Mark Pure Silk",
+    id: "attire-1",
+    badge: "SILK MARK CERTIFIED",
+    title: "Pure Handwoven Kanjeevarams",
+    subtitle: "Ceremonial bridal weaves with authentic zari borders & heirloom motifs.",
+    category: "Silk Sarees",
     img: heroFestiveSilksImg,
     href: "/catalogue?category=sarees",
   },
   {
-    id: "look-3",
-    title: "Italian Wool Blazers",
-    category: "Tailored Menswear",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=85",
+    id: "attire-2",
+    badge: "BESPOKE MASTER TAILORING",
+    title: "Italian Wool Suiting & Bandhgalas",
+    subtitle: "Hand-tailored coats, tuxedos & royal bandhgalas for weddings and galas.",
+    category: "Bespoke Suiting",
+    img: heroBandhgalaSuitImg,
     href: "/catalogue?category=blazers",
   },
   {
-    id: "look-4",
-    title: "Bridal Kanjeevaram",
-    category: "Heritage Weaves",
-    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=85",
-    href: "/catalogue?category=sarees",
-  },
-  {
-    id: "look-5",
-    title: "Executive Formal Edit",
-    category: "Premium Suits",
-    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=85",
+    id: "attire-3",
+    badge: "ROYAL WEDDING ATTIRE",
+    title: "Ceremonial Sherwanis & Kurtas",
+    subtitle: "Richly embellished royal ensembles for groom & celebratory festivities.",
+    category: "Men's Festive Wear",
+    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=85",
     href: "/catalogue?category=mens-wear",
   },
   {
-    id: "look-6",
-    title: "Festive Silk Drapes",
-    category: "Ceremonial Silk",
-    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=85",
+    id: "attire-4",
+    badge: "BRIDAL ATTIRE",
+    title: "Designer Bridal Lehengas",
+    subtitle: "Intricate resham embroidery & heritage handcrafted dupattas.",
+    category: "Women's Ethnic Wear",
+    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85",
+    href: "/catalogue?category=womens-wear",
+  },
+  {
+    id: "attire-5",
+    badge: "HEIRLOOM SILK WEAVES",
+    title: "Handloom Banarasi Silks",
+    subtitle: "Exquisite floral jaal & gold zari palla hand-loomed by master artisans.",
+    category: "Traditional Sarees",
+    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=900&q=85",
     href: "/catalogue?category=sarees",
   },
   {
-    id: "look-7",
-    title: "Kidswear Festive",
-    category: "Festive Kids",
-    img: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=800&q=85",
-    href: "/catalogue?category=kids-wear",
-  },
-  {
-    id: "look-8",
-    title: "Royal Zari Ensembles",
-    category: "Artisan Weaves",
-    img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=85",
-    href: "/catalogue",
+    id: "attire-6",
+    badge: "EVENING & FORMAL ATTIRE",
+    title: "Executive Business Suits",
+    subtitle: "Precision two-piece and three-piece slim fits crafted for discerning professionals.",
+    category: "Men's Suiting",
+    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85",
+    href: "/catalogue?category=blazers",
   },
 ];
 
@@ -231,6 +239,50 @@ export const HomePage: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<"NEW" | "BEST" | "SALE">("NEW");
+
+  // 3D Perspective Coverflow Showcase State
+  const [activeCoverflowIndex, setActiveCoverflowIndex] = useState(1);
+  const [isCoverflowHovered, setIsCoverflowHovered] = useState(false);
+  const touchStartXRef = React.useRef<number | null>(null);
+  const touchEndXRef = React.useRef<number | null>(null);
+
+  const nextCoverflow = useCallback(() => {
+    setActiveCoverflowIndex((prev) => (prev + 1) % CLOTHING_SHOWCASE_ITEMS.length);
+  }, []);
+
+  const prevCoverflow = useCallback(() => {
+    setActiveCoverflowIndex(
+      (prev) => (prev - 1 + CLOTHING_SHOWCASE_ITEMS.length) % CLOTHING_SHOWCASE_ITEMS.length
+    );
+  }, []);
+
+  useEffect(() => {
+    if (isCoverflowHovered) return;
+    const interval = setInterval(() => {
+      nextCoverflow();
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isCoverflowHovered, nextCoverflow]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndXRef.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartXRef.current === null || touchEndXRef.current === null) return;
+    const diff = touchStartXRef.current - touchEndXRef.current;
+    if (diff > 45) {
+      nextCoverflow();
+    } else if (diff < -45) {
+      prevCoverflow();
+    }
+    touchStartXRef.current = null;
+    touchEndXRef.current = null;
+  };
 
   // Auto advance hero slideshow every 6s
   useEffect(() => {
@@ -640,44 +692,130 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          7. ANIMATED MODERN MOTION LOOKBOOK
+          7. 3D PERSPECTIVE COVERFLOW CLOTHING SHOWCASE
           ================================================================ */}
-      <section className={styles.lookbookMotionSection} aria-label="Modern Animated Lookbook">
-        <div className={styles.lookbookMotionHeader}>
-          <div className={styles.container}>
-            <div className={styles.lookbookHeaderInner}>
-              <div className={styles.lookbookLiveBadge}>
-                <span className={styles.pulseDot} />
-                <Sparkles size={14} />
-                <span>CURATED RUNWAY &amp; COUTURE EDITS</span>
-              </div>
-              <span className={styles.lookbookInteractiveHint}>Swipe or hover to pause &amp; view look</span>
+      <section
+        className={styles.coverflowSection}
+        aria-label="Signature Clothing Collection"
+        onMouseEnter={() => setIsCoverflowHovered(true)}
+        onMouseLeave={() => setIsCoverflowHovered(false)}
+      >
+        <div className={styles.container}>
+          <div className={styles.coverflowHeader}>
+            <div className={styles.coverflowBadge}>
+              <Sparkles size={14} />
+              <span>HANDCRAFTED ATTIRE &amp; APPAREL</span>
             </div>
+            <h2 className={styles.coverflowTitle}>Signature Clothing Collection</h2>
+            <p className={styles.coverflowSubtitle}>
+              Discover authentic handwoven silks, bespoke ceremonial bandhgalas, and royal designer ensembles from Bidar's premier fashion house.
+            </p>
           </div>
         </div>
 
-        <div className={styles.lookbookMarqueeTrackWrapper}>
-          <div className={styles.lookbookMarqueeTrack}>
-            {[...LOOKBOOK_ITEMS, ...LOOKBOOK_ITEMS].map((item, idx) => (
-              <Link
-                key={`${item.id}-${idx}`}
-                to={item.href}
-                className={styles.lookbookCard}
-                aria-label={item.title}
-              >
-                <img src={item.img} alt={item.title} className={styles.lookbookImg} />
-                <div className={styles.lookbookOverlay}>
-                  <span className={styles.lookbookCategory}>{item.category}</span>
-                  <div className={styles.lookbookTitleRow}>
-                    <h4 className={styles.lookbookTitle}>{item.title}</h4>
-                    <span className={styles.lookbookArrowPill}>
-                      <ArrowUpRight size={16} />
-                    </span>
+        <div
+          className={styles.coverflowContainer}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className={styles.coverflowStage}>
+            {CLOTHING_SHOWCASE_ITEMS.map((item, idx) => {
+              const totalItems = CLOTHING_SHOWCASE_ITEMS.length;
+              let offset = (idx - activeCoverflowIndex + totalItems) % totalItems;
+              if (offset > totalItems / 2) {
+                offset -= totalItems;
+              }
+
+              let positionClass = styles.coverflowCardHidden;
+              if (offset === 0) positionClass = styles.coverflowCardActive;
+              else if (offset === 1) positionClass = styles.coverflowCardNext;
+              else if (offset === -1) positionClass = styles.coverflowCardPrev;
+              else if (offset === 2) positionClass = styles.coverflowCardNext2;
+              else if (offset === -2) positionClass = styles.coverflowCardPrev2;
+
+              const isActive = offset === 0;
+
+              return (
+                <div
+                  key={item.id}
+                  className={`${styles.coverflowCard} ${positionClass}`}
+                  onClick={() => {
+                    if (!isActive) {
+                      setActiveCoverflowIndex(idx);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={isActive ? 0 : -1}
+                  aria-label={`${item.title} - ${item.category}`}
+                >
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className={styles.coverflowImg}
+                    loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
+                  />
+                  <div className={styles.coverflowCardGradient} />
+
+                  <div className={styles.coverflowTopTag}>
+                    <span>{item.badge}</span>
+                  </div>
+
+                  <div className={styles.coverflowCardContent}>
+                    <span className={styles.coverflowItemCategory}>{item.category}</span>
+                    <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
+                    <p className={styles.coverflowItemSubtitle}>{item.subtitle}</p>
+
+                    {isActive ? (
+                      <Link to={item.href} className={styles.coverflowCtaBtn}>
+                        <span>Explore Attire</span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    ) : (
+                      <div className={styles.coverflowTapHint}>
+                        <span>View Look</span>
+                      </div>
+                    )}
                   </div>
                 </div>
-              </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Carousel Navigation Controls (Arrows & Pill Indicators) */}
+        <div className={styles.coverflowControls}>
+          <button
+            type="button"
+            className={styles.coverflowNavBtn}
+            onClick={prevCoverflow}
+            aria-label="Previous attire"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div className={styles.coverflowDots}>
+            {CLOTHING_SHOWCASE_ITEMS.map((item, dotIdx) => (
+              <button
+                key={`dot-${item.id}`}
+                type="button"
+                className={`${styles.coverflowDot} ${
+                  dotIdx === activeCoverflowIndex ? styles.coverflowDotActive : ""
+                }`}
+                onClick={() => setActiveCoverflowIndex(dotIdx)}
+                aria-label={`Go to ${item.title}`}
+              />
             ))}
           </div>
+
+          <button
+            type="button"
+            className={styles.coverflowNavBtn}
+            onClick={nextCoverflow}
+            aria-label="Next attire"
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </section>
 
