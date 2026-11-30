@@ -368,10 +368,10 @@
    5. MODAVE FOOTER (footer)
    ================================================================ */
 .footer {
-  background-color: #FFFFFF;
-  border-top: 1px solid #ECECEC;
+  background-color: #F7F7F7;
+  border-top: 1px solid #EAEAEA;
   color: #181818;
-  padding-top: 60px;
+  padding-top: 42px;
   font-family: inherit;
 }
 
@@ -384,33 +384,35 @@
 .footerGrid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.8fr;
-  gap: 40px;
-  padding-bottom: 50px;
+  gap: 32px;
+  padding-bottom: 32px;
 }
 
 .footerBrandCol {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .footerLogo {
-  height: 48px;
+  height: 44px;
   width: auto;
   object-fit: contain;
 }
 
 .footerAddress {
-  font-size: 14px;
+  font-size: 13.5px;
   color: #555555;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 0;
+  max-width: 380px;
 }
 
 .footerContact {
-  font-size: 14px;
+  font-size: 13.5px;
   color: #181818;
   margin: 0;
+  line-height: 1.4;
 }
 
 .footerContact strong {
@@ -420,21 +422,23 @@
 .footerSocialRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .socialIconBtn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid #E0E0E0;
+  background-color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #181818;
   text-decoration: none;
   transition: all 200ms ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .socialIconBtn:hover {
@@ -444,10 +448,10 @@
 }
 
 .footerColHeading {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #181818;
-  margin: 0 0 18px 0;
+  margin: 0 0 12px 0;
 }
 
 .footerLinksList {
@@ -456,11 +460,11 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .footerLinksList a {
-  font-size: 14px;
+  font-size: 13.5px;
   color: #555555;
   text-decoration: none;
   transition: color 200ms ease;
@@ -472,10 +476,10 @@
 }
 
 .footerDesc {
-  font-size: 14px;
+  font-size: 13.5px;
   color: #555555;
-  line-height: 1.6;
-  margin: 0 0 16px 0;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
 }
 
 .newsletterForm {
@@ -485,12 +489,13 @@
 
 .newsletterInput {
   flex: 1;
-  height: 46px;
-  border: 1px solid #E0E0E0;
+  height: 42px;
+  border: 1px solid #DEDEDE;
+  background-color: #FFFFFF;
   border-radius: 99px;
-  padding: 0 20px;
+  padding: 0 18px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   outline: none;
   transition: border-color 200ms;
 }
@@ -500,11 +505,11 @@
 }
 
 .newsletterBtn {
-  height: 46px;
-  padding: 0 24px;
+  height: 42px;
+  padding: 0 20px;
   background-color: #181818;
   color: #FFFFFF;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   border: none;
   border-radius: 99px;
@@ -519,8 +524,8 @@
 
 /* Footer Bottom */
 .footerBottom {
-  border-top: 1px solid #ECECEC;
-  padding: 24px 0;
+  border-top: 1px solid #EAEAEA;
+  padding: 16px 0;
 }
 
 .footerBottomInner {
@@ -531,7 +536,7 @@
 }
 
 .copyrightText {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #767676;
   margin: 0;
 }
@@ -539,17 +544,17 @@
 .paymentBadges {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .paymentBadgeItem {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #555555;
-  background-color: #F7F7F7;
-  padding: 4px 10px;
+  background-color: #FFFFFF;
+  padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid #EAEAEA;
+  border: 1px solid #E0E0E0;
 }
 
 .desktopOnlyIcon {
@@ -703,16 +708,20 @@
     line-height: 1;
   }
 
+  .footer {
+    padding-top: 32px;
+  }
+
   .footerGrid {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding-bottom: 30px;
+    gap: 20px;
+    padding-bottom: 22px;
   }
 
   .footerBottomInner {
     flex-direction: column;
     text-align: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .paymentBadges {
