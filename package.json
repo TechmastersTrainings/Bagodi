@@ -1,0 +1,10 @@
+{
+  "name": "bagodi-platform",
+  "private": true,
+  "packageManager": "npm@10.8.2",
+  "scripts": {
+    "install:all": "cd frontend && npm install --include=dev",
+    "build:customer": "cd frontend && npm run build:customer",
+    "build": "cd frontend && npm run build:customer"
+  }
+}

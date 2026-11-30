@@ -100,7 +100,7 @@
   font-weight: 500;
   line-height: 1.12;
   color: #FFFFFF;
-  margin: 0 0 24px 0;
+  margin: 0 0 32px 0;
   letter-spacing: -0.02em;
 }
 
@@ -872,7 +872,7 @@
   .slideTitle {
     font-size: clamp(26px, 7vw, 34px);
     line-height: 1.15;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
   }
 
   .slideDesc {

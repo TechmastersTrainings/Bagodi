@@ -25,7 +25,6 @@ interface SlideData {
   id: string;
   subheading: string;
   title: string;
-  desc: string;
   ctaText: string;
   ctaHref: string;
   img: string;
@@ -36,7 +35,6 @@ const HERO_SLIDES: SlideData[] = [
     id: "blazers",
     subheading: "BESPOKE CEREMONIAL SUITING",
     title: "Find Your Signature Style",
-    desc: "Discover tailored bandhgalas, fine wool suiting, and royal ceremonial couture from Bidar's premier fashion house.",
     ctaText: "Explore Collection",
     ctaHref: "/catalogue?category=blazers",
     img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=2400&q=92",
@@ -45,7 +43,6 @@ const HERO_SLIDES: SlideData[] = [
     id: "silks",
     subheading: "AUTHENTIC SILK MARK HERITAGE",
     title: "Pure Handwoven Silks",
-    desc: "Exquisite Kanjeevarams, traditional Banarasi weaves, and ceremonial bridal sarees hand-loomed by master artisans.",
     ctaText: "Shop Pure Silks",
     ctaHref: "/catalogue?category=sarees",
     img: heroFestiveSilksImg,
@@ -54,7 +51,6 @@ const HERO_SLIDES: SlideData[] = [
     id: "menswear",
     subheading: "CONTEMPORARY & FESTIVE PRET",
     title: "Royal Menswear Edit",
-    desc: "Impeccably tailored suits, kurtas, and luxury ensembles for weddings, galas, and festive family celebrations.",
     ctaText: "Shop Menswear",
     ctaHref: "/catalogue?category=mens-wear",
     img: heroBandhgalaSuitImg,
@@ -259,7 +255,6 @@ export const HomePage: React.FC = () => {
                   <div className={styles.slideContent}>
                     <span className={styles.slideSubheading}>{slide.subheading}</span>
                     <h1 className={styles.slideTitle}>{slide.title}</h1>
-                    <p className={styles.slideDesc}>{slide.desc}</p>
                     <Link to={slide.ctaHref} className={styles.slideCtaBtn}>
                       <span>{slide.ctaText}</span>
                       <ArrowRight size={18} />
@@ -406,17 +401,13 @@ export const HomePage: React.FC = () => {
             <div className={styles.promoCard}>
               <img
                 src={heroBandhgalaSuitImg}
-                alt="Bespoke Suiting & Tailoring"
+                alt="Bespoke Suiting"
                 className={styles.promoImage}
               />
               <div className={styles.promoOverlay}>
-                <span className={styles.promoSubtitle}>MASTER TAILORING SINCE 1968</span>
-                <h3 className={styles.promoTitle}>Bespoke Suiting &amp; Blazers</h3>
-                <p className={styles.promoDesc}>
-                  From boardroom to wedding celebrations: impeccable fits crafted for the modern gentleman.
-                </p>
+                <h3 className={styles.promoTitle}>Bespoke Suiting</h3>
                 <Link to="/catalogue?category=blazers" className={styles.promoLink}>
-                  <span>Shop Suiting</span>
+                  <span>Shop Now</span>
                   <ArrowRight size={16} />
                 </Link>
               </div>
@@ -425,17 +416,13 @@ export const HomePage: React.FC = () => {
             <div className={styles.promoCard}>
               <img
                 src={heroFestiveSilksImg}
-                alt="Pure Silk Mark Sarees"
+                alt="Handwoven Silks"
                 className={styles.promoImage}
               />
               <div className={styles.promoOverlay}>
-                <span className={styles.promoSubtitle}>AUTHENTIC SILK MARK CERTIFIED</span>
-                <h3 className={styles.promoTitle}>Pure Handwoven Sarees</h3>
-                <p className={styles.promoDesc}>
-                  Handcrafted Kanjeevarams, traditional Banarasi weaves, and bridal silks direct from weavers.
-                </p>
+                <h3 className={styles.promoTitle}>Handwoven Silks</h3>
                 <Link to="/catalogue?category=sarees" className={styles.promoLink}>
-                  <span>Shop Sarees</span>
+                  <span>Shop Now</span>
                   <ArrowRight size={16} />
                 </Link>
               </div>
@@ -488,15 +475,6 @@ export const HomePage: React.FC = () => {
                   alt="Special Festive Offer"
                   className={styles.countdownImg}
                 />
-                <div className={styles.hotspotBadge}>
-                  <div>
-                    <div className={styles.hotspotName}>Pure Silk Bridal Weave</div>
-                    <div className={styles.hotspotPrice}>₹18,999 · 35% OFF</div>
-                  </div>
-                  <Link to="/catalogue?offers=true" className={styles.promoLink} style={{ color: "#181818" }}>
-                    <ArrowRight size={16} />
-                  </Link>
-                </div>
               </div>
             </div>
           </div>

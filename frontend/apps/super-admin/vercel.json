@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd ../.. && npm install",
+  "installCommand": "node -e \"const fs = require('fs'), { execSync } = require('child_process'); const paths = ['../../', '../../frontend/']; for (const p of paths) { if (fs.existsSync(p + 'package.json')) { console.log('Installing from ' + p); execSync('npm install --include=dev', { cwd: p, stdio: 'inherit' }); process.exit(0); } } execSync('npm install --include=dev', { stdio: 'inherit' });\"",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
