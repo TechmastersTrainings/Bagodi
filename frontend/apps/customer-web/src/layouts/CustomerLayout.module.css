@@ -63,7 +63,7 @@
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 20px;
-  height: 82px;
+  height: 88px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -94,7 +94,7 @@
 }
 
 .logoImg {
-  height: 48px;
+  height: 64px;
   width: auto;
   object-fit: contain;
 }
@@ -391,11 +391,11 @@
 .footerBrandCol {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .footerLogo {
-  height: 44px;
+  height: 76px;
   width: auto;
   object-fit: contain;
 }
@@ -611,7 +611,7 @@
   }
 
   .headerContainer {
-    height: 58px;
+    height: 64px;
     padding: 0 14px;
     gap: 10px;
   }
@@ -637,8 +637,8 @@
   }
 
   .logoImg {
-    height: 34px;
-    max-width: 130px;
+    height: 44px;
+    max-width: 150px;
   }
 
   .headerRight {
@@ -724,6 +724,10 @@
     grid-template-columns: 1fr;
     gap: 20px;
     padding-bottom: 22px;
+  }
+
+  .footerLogo {
+    height: 64px;
   }
 
   .footerBottom {
