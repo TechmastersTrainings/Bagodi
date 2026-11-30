@@ -15,16 +15,39 @@ import {
   Truck,
   Award,
   ShieldCheck,
-  Instagram,
-  Clock,
+  Sparkles,
+  ArrowUpRight,
+  CheckCircle2,
 } from "lucide-react";
 import heroBandhgalaSuitImg from "../../assets/hero-bandhgala-suit.jpg";
 import heroFestiveSilksImg from "../../assets/hero-festive-silks.jpg";
+
+const GoogleIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle" }}>
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.16 0 9.97 0 12c0 2.03.45 3.84 1.25 5.42l4.03-3.15z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+    />
+  </svg>
+);
 
 interface SlideData {
   id: string;
   subheading: string;
   title: string;
+  desc: string;
   ctaText: string;
   ctaHref: string;
   img: string;
@@ -32,25 +55,28 @@ interface SlideData {
 
 const HERO_SLIDES: SlideData[] = [
   {
-    id: "blazers",
-    subheading: "BESPOKE CEREMONIAL SUITING",
-    title: "Find Your Signature Style",
-    ctaText: "Explore Collection",
-    ctaHref: "/catalogue?category=blazers",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=2400&q=92",
-  },
-  {
     id: "silks",
     subheading: "AUTHENTIC SILK MARK HERITAGE",
     title: "Pure Handwoven Silks",
+    desc: "Exquisite Kanjeevarams, traditional Banarasi weaves, and ceremonial bridal sarees hand-loomed by master artisans.",
     ctaText: "Shop Pure Silks",
     ctaHref: "/catalogue?category=sarees",
     img: heroFestiveSilksImg,
   },
   {
+    id: "blazers",
+    subheading: "BESPOKE CEREMONIAL SUITING",
+    title: "Find Your Signature Style",
+    desc: "Discover tailored bandhgalas, fine wool suiting, and royal ceremonial couture from Bidar's premier fashion house.",
+    ctaText: "Explore Collection",
+    ctaHref: "/catalogue?category=blazers",
+    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=2400&q=92",
+  },
+  {
     id: "menswear",
     subheading: "CONTEMPORARY & FESTIVE PRET",
     title: "Royal Menswear Edit",
+    desc: "Impeccably tailored suits, kurtas, and luxury ensembles for weddings, galas, and festive family celebrations.",
     ctaText: "Shop Menswear",
     ctaHref: "/catalogue?category=mens-wear",
     img: heroBandhgalaSuitImg,
@@ -60,87 +86,142 @@ const HERO_SLIDES: SlideData[] = [
 const CIRCLE_CATEGORIES = [
   {
     name: "Men's Wear",
-    count: "24+ Styles",
     href: "/catalogue?category=mens-wear",
     img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
   },
   {
     name: "Women's Wear",
-    count: "36+ Styles",
     href: "/catalogue?category=womens-wear",
     img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80",
   },
   {
     name: "Silk Sarees",
-    count: "18+ Weaves",
     href: "/catalogue?category=sarees",
     img: heroFestiveSilksImg,
   },
   {
     name: "Kidswear",
-    count: "16+ Styles",
     href: "/catalogue?category=kids-wear",
     img: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=600&q=80",
   },
   {
     name: "Blazers & Suits",
-    count: "12+ Fits",
     href: "/catalogue?category=blazers",
     img: heroBandhgalaSuitImg,
   },
   {
     name: "Festive Deals",
-    count: "Up to 40% Off",
     href: "/catalogue?offers=true",
     img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80",
   },
 ];
 
-const TESTIMONIALS = [
+interface GoogleReview {
+  id: string;
+  authorName: string;
+  authorCity: string;
+  avatarBg: string;
+  avatarInitial: string;
+  rating: number;
+  relativeTime: string;
+  reviewText: string;
+  serviceType: string;
+}
+
+const GOOGLE_REVIEWS: GoogleReview[] = [
   {
-    quote:
-      "The handwoven Kanjivaram silk saree I purchased for my daughter's wedding was breathtaking. The Silk Mark certification gave us 100% confidence. Truly Bidar's proudest fashion landmark.",
-    name: "Savitri Kulkarni",
-    city: "Bidar Flagship Patron",
+    id: "gr-1",
+    authorName: "Dr. Savitri Patil",
+    authorCity: "Bidar Flagship Patron",
+    avatarBg: "#8E24AA",
+    avatarInitial: "S",
+    rating: 5,
+    relativeTime: "1 week ago",
+    reviewText:
+      "Visited the Bagodi Flagship Mall in Bidar for my daughter's wedding bridal shopping. The authentic Silk Mark certified Kanjeevarams and Banarasi weaves are truly unmatched in Karnataka. Exceptional staff patience and royal hospitality!",
+    serviceType: "Pure Silk Sarees & Bridal",
   },
   {
-    quote:
-      "The master tailoring for my bandhgala suit was flawless. Perfect armhole, clean drape, and premium fabric. It rivals bespoke Savile Row tailoring right here in Karnataka.",
-    name: "Dr. Rajesh Patil",
-    city: "Verified Customer",
+    id: "gr-2",
+    authorName: "Rajeshwari Hegde",
+    authorCity: "Bengaluru Customer",
+    avatarBg: "#0288D1",
+    avatarInitial: "R",
+    rating: 5,
+    relativeTime: "2 weeks ago",
+    reviewText:
+      "Ordered online to Bangalore and received insured doorstep delivery in 48 hours. Pristine packaging with tamper-proof seal and authentic Silk Mark hologram. The fabric quality and zari work exceeded expectations.",
+    serviceType: "Online Store Delivery",
   },
   {
-    quote:
-      "Ordered festive family apparel online and received insured delivery in 48 hours. Pristine packaging with complimentary alteration guarantees. Exceptional service!",
-    name: "Pooja Hegde",
-    city: "Bengaluru Customer",
+    id: "gr-3",
+    authorName: "Adv. Siddharth Biradar",
+    authorCity: "Hyderabad Patron",
+    avatarBg: "#2E7D32",
+    avatarInitial: "S",
+    rating: 5,
+    relativeTime: "3 weeks ago",
+    reviewText:
+      "Got custom bandhgala suiting and ceremonial Nehru jackets tailored for a family wedding reception. Flawless shoulder drape and bespoke armhole fitting that rivals Savile Row. Bagodi continues to be Karnataka's finest fashion landmark.",
+    serviceType: "Bespoke Suiting & Tailoring",
   },
 ];
 
-const INSTAGRAM_POSTS = [
+const LOOKBOOK_ITEMS = [
   {
-    id: "1",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=80",
+    id: "look-1",
+    title: "Bespoke Suiting",
+    category: "Men's Couture",
+    img: heroBandhgalaSuitImg,
     href: "/catalogue?category=blazers",
   },
   {
-    id: "2",
+    id: "look-2",
+    title: "Handwoven Silks",
+    category: "Silk Mark Pure Silk",
     img: heroFestiveSilksImg,
     href: "/catalogue?category=sarees",
   },
   {
-    id: "3",
-    img: heroBandhgalaSuitImg,
+    id: "look-3",
+    title: "Italian Wool Blazers",
+    category: "Tailored Menswear",
+    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=85",
+    href: "/catalogue?category=blazers",
+  },
+  {
+    id: "look-4",
+    title: "Bridal Kanjeevaram",
+    category: "Heritage Weaves",
+    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=85",
+    href: "/catalogue?category=sarees",
+  },
+  {
+    id: "look-5",
+    title: "Executive Formal Edit",
+    category: "Premium Suits",
+    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=85",
     href: "/catalogue?category=mens-wear",
   },
   {
-    id: "4",
-    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80",
-    href: "/catalogue?category=womens-wear",
+    id: "look-6",
+    title: "Festive Silk Drapes",
+    category: "Ceremonial Silk",
+    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=85",
+    href: "/catalogue?category=sarees",
   },
   {
-    id: "5",
-    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
+    id: "look-7",
+    title: "Kidswear Festive",
+    category: "Festive Kids",
+    img: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=800&q=85",
+    href: "/catalogue?category=kids-wear",
+  },
+  {
+    id: "look-8",
+    title: "Royal Zari Ensembles",
+    category: "Artisan Weaves",
+    img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=85",
     href: "/catalogue",
   },
 ];
@@ -255,9 +336,10 @@ export const HomePage: React.FC = () => {
                   <div className={styles.slideContent}>
                     <span className={styles.slideSubheading}>{slide.subheading}</span>
                     <h1 className={styles.slideTitle}>{slide.title}</h1>
+                    <p className={styles.slideDesc}>{slide.desc}</p>
                     <Link to={slide.ctaHref} className={styles.slideCtaBtn}>
                       <span>{slide.ctaText}</span>
-                      <ArrowRight size={18} />
+                      <ArrowRight size={16} />
                     </Link>
                   </div>
                 </div>
@@ -322,7 +404,6 @@ export const HomePage: React.FC = () => {
                   <img src={cat.img} alt={cat.name} className={styles.circleImg} />
                 </div>
                 <h3 className={styles.circleTitle}>{cat.name}</h3>
-                <p className={styles.circleCount}>{cat.count}</p>
               </Link>
             ))}
           </div>
@@ -482,33 +563,75 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          6. CUSTOMER TESTIMONIALS (Customer Say!)
+          6. GOOGLE REVIEWS (Google Verified Customer Feedback)
           ================================================================ */}
-      <section className={styles.testimonialsSection}>
+      <section className={styles.googleReviewsSection} aria-label="Google Customer Reviews">
         <div className={styles.container}>
-          <div className={styles.centerHeadingWrap}>
-            <h2 className={styles.sectionHeading}>Customer Say!</h2>
-            <p className={styles.centerSubtitle}>
-              Our customers adore our products, and we constantly aim to delight them.
-            </p>
-          </div>
-          <div className={styles.testimonialsGrid}>
-            {TESTIMONIALS.map((t, idx) => (
-              <div key={idx} className={styles.testimonialCard}>
-                <div>
-                  <div className={styles.starsRow}>
+          <div className={styles.googleHeaderRow}>
+            <div className={styles.googleBadgeGroup}>
+              <div className={styles.googleIconCircle}>
+                <GoogleIcon size={26} />
+              </div>
+              <div>
+                <div className={styles.googleRatingRow}>
+                  <span className={styles.googleRatingNum}>4.9</span>
+                  <div className={styles.googleStars}>
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} size={16} fill="#B8925A" stroke="#B8925A" />
+                      <Star key={s} size={18} fill="#FBBC05" stroke="#FBBC05" />
                     ))}
                   </div>
-                  <p className={styles.testimonialQuote}>"{t.quote}"</p>
                 </div>
-                <div className={styles.reviewerMeta}>
-                  <div>
-                    <h4 className={styles.reviewerName}>{t.name}</h4>
-                    <p className={styles.reviewerCity}>{t.city}</p>
+                <p className={styles.googleRatingMeta}>
+                  Based on <strong>4,820+ verified Google reviews</strong> · Bidar Flagship &amp; Online Store
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://maps.google.com/?q=Bagodi+Bidar"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.googleWriteReviewBtn}
+            >
+              <span>View Google Reviews</span>
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+
+          <div className={styles.googleReviewsGrid}>
+            {GOOGLE_REVIEWS.map((rev) => (
+              <div key={rev.id} className={styles.googleReviewCard}>
+                <div className={styles.googleCardTop}>
+                  <div className={styles.googleAvatar} style={{ backgroundColor: rev.avatarBg }}>
+                    {rev.avatarInitial}
                   </div>
-                  <span className={styles.verifiedBadge}>Verified Buyer</span>
+                  <div className={styles.googleReviewerInfo}>
+                    <div className={styles.googleReviewerNameRow}>
+                      <h4 className={styles.googleReviewerName}>{rev.authorName}</h4>
+                      <span title="Verified Customer on Google" className={styles.googleVerifiedIconWrap}>
+                        <CheckCircle2 size={15} className={styles.googleVerifiedIcon} />
+                      </span>
+                    </div>
+                    <span className={styles.googleAuthorCity}>{rev.authorCity}</span>
+                  </div>
+                  <div className={styles.googleCardLogo}>
+                    <GoogleIcon size={18} />
+                  </div>
+                </div>
+
+                <div className={styles.googleCardStarsRow}>
+                  <div className={styles.googleCardStars}>
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star key={s} size={15} fill="#FBBC05" stroke="#FBBC05" />
+                    ))}
+                  </div>
+                  <span className={styles.googleReviewTime}>{rev.relativeTime}</span>
+                </div>
+
+                <p className={styles.googleReviewText}>"{rev.reviewText}"</p>
+
+                <div className={styles.googleServiceTag}>
+                  <span>Verified Purchase: </span>
+                  <strong>{rev.serviceType}</strong>
                 </div>
               </div>
             ))}
@@ -517,22 +640,40 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          7. SHOP INSTAGRAM / LOOKBOOK GALLERY
+          7. ANIMATED MODERN MOTION LOOKBOOK
           ================================================================ */}
-      <section className={styles.instagramSection}>
-        <div className={styles.container}>
-          <div className={styles.centerHeadingWrap}>
-            <h2 className={styles.sectionHeading}>Shop Instagram</h2>
-            <p className={styles.centerSubtitle}>
-              Elevate your wardrobe with fresh finds today! Follow @bagodistore
-            </p>
+      <section className={styles.lookbookMotionSection} aria-label="Modern Animated Lookbook">
+        <div className={styles.lookbookMotionHeader}>
+          <div className={styles.container}>
+            <div className={styles.lookbookHeaderInner}>
+              <div className={styles.lookbookLiveBadge}>
+                <span className={styles.pulseDot} />
+                <Sparkles size={14} />
+                <span>CURATED RUNWAY &amp; COUTURE EDITS</span>
+              </div>
+              <span className={styles.lookbookInteractiveHint}>Swipe or hover to pause &amp; view look</span>
+            </div>
           </div>
-          <div className={styles.instaGrid}>
-            {INSTAGRAM_POSTS.map((post) => (
-              <Link key={post.id} to={post.href} className={styles.instaItem}>
-                <img src={post.img} alt="Bagodi Fashion Gallery" className={styles.instaImg} />
-                <div className={styles.instaOverlay}>
-                  <Instagram size={28} />
+        </div>
+
+        <div className={styles.lookbookMarqueeTrackWrapper}>
+          <div className={styles.lookbookMarqueeTrack}>
+            {[...LOOKBOOK_ITEMS, ...LOOKBOOK_ITEMS].map((item, idx) => (
+              <Link
+                key={`${item.id}-${idx}`}
+                to={item.href}
+                className={styles.lookbookCard}
+                aria-label={item.title}
+              >
+                <img src={item.img} alt={item.title} className={styles.lookbookImg} />
+                <div className={styles.lookbookOverlay}>
+                  <span className={styles.lookbookCategory}>{item.category}</span>
+                  <div className={styles.lookbookTitleRow}>
+                    <h4 className={styles.lookbookTitle}>{item.title}</h4>
+                    <span className={styles.lookbookArrowPill}>
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}

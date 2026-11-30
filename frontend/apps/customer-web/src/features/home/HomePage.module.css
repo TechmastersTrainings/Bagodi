@@ -43,12 +43,20 @@
   visibility: hidden;
   transition: opacity 800ms cubic-bezier(0.4, 0, 0.2, 1), visibility 800ms;
   z-index: 1;
+  display: flex;
+  align-items: flex-end;
 }
 
 .slideItemActive {
   opacity: 1;
   visibility: visible;
   z-index: 2;
+}
+
+.slideItem .container {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
 }
 
 .slideImage {
@@ -64,73 +72,81 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.5) 45%,
+    rgba(0, 0, 0, 0.1) 75%,
+    rgba(0, 0, 0, 0.2) 100%
+  ),
+  linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.35) 45%,
-    rgba(0, 0, 0, 0.1) 100%
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.3) 50%,
+    transparent 100%
   );
 }
 
 .slideContentContainer {
   position: relative;
   z-index: 3;
-  height: 100%;
+  width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  padding-bottom: 74px;
 }
 
 .slideContent {
-  max-width: 680px;
+  max-width: 520px;
   color: #FFFFFF;
-  padding-left: 10px;
+  padding-left: 0;
 }
 
 .slideSubheading {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #FFFFFF;
-  margin-bottom: 16px;
+  color: #E6D0AC;
+  margin-bottom: 8px;
   display: inline-block;
 }
 
 .slideTitle {
-  font-size: 68px;
-  font-weight: 500;
-  line-height: 1.12;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.15;
   color: #FFFFFF;
-  margin: 0 0 32px 0;
-  letter-spacing: -0.02em;
+  margin: 0 0 10px 0;
+  letter-spacing: -0.01em;
 }
 
 .slideDesc {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: rgba(255, 255, 255, 0.88);
-  margin-bottom: 36px;
-  max-width: 520px;
+  margin-bottom: 18px;
+  max-width: 440px;
 }
 
 .slideCtaBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 54px;
-  padding: 0 36px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
   background-color: #FFFFFF;
   color: #181818;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
   border-radius: 99px;
   text-decoration: none;
   transition: all 250ms ease;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
 }
 
 .slideCtaBtn:hover {
-  background-color: #181818;
+  background-color: #B8925A;
   color: #FFFFFF;
   transform: translateY(-2px);
 }
@@ -251,20 +267,21 @@
 }
 
 .circleImgWrap {
-  width: 170px;
-  height: 170px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
   overflow: hidden;
   background-color: #F7F7F7;
-  border: 1px solid #ECECEC;
-  margin-bottom: 16px;
+  border: 2px solid #F0ECE4;
+  margin-bottom: 14px;
   position: relative;
-  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 350ms;
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 350ms, border-color 300ms;
 }
 
 .circleCard:hover .circleImgWrap {
-  transform: scale(1.04);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  transform: scale(1.05);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+  border-color: #B8925A;
 }
 
 .circleImg {
@@ -279,10 +296,10 @@
 }
 
 .circleTitle {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #181818;
-  margin: 0 0 4px 0;
+  margin: 0;
   transition: color 200ms;
 }
 
@@ -627,93 +644,396 @@
 }
 
 /* ================================================================
-   6. CUSTOMER TESTIMONIALS (Customer Say!)
+   6. GOOGLE REVIEWS SECTION (Verified Google Customer Reviews)
    ================================================================ */
-.testimonialsSection {
-  padding: 0 0 70px;
+.googleReviewsSection {
+  padding: 64px 0 72px;
+  background-color: #FAFAFA;
+  border-top: 1px solid #ECECEC;
+  border-bottom: 1px solid #ECECEC;
 }
 
-.centerHeadingWrap {
-  text-align: center;
-  margin-bottom: 40px;
+.googleHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 
-.centerSubtitle {
-  font-size: 14px;
-  color: #767676;
-  margin-top: 8px;
+.googleBadgeGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.testimonialsGrid {
+.googleIconCircle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  border: 1px solid #EAEAEA;
+  flex-shrink: 0;
+}
+
+.googleRatingRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.googleRatingNum {
+  font-size: 26px;
+  font-weight: 700;
+  color: #181818;
+  line-height: 1;
+}
+
+.googleStars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.googleRatingMeta {
+  font-size: 13.5px;
+  color: #666666;
+  margin: 4px 0 0;
+}
+
+.googleRatingMeta strong {
+  color: #181818;
+}
+
+.googleWriteReviewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  background-color: #FFFFFF;
+  border: 1px solid #D2D2D2;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #181818;
+  text-decoration: none;
+  transition: all 200ms ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.googleWriteReviewBtn:hover {
+  background-color: #181818;
+  color: #FFFFFF;
+  border-color: #181818;
+  transform: translateY(-1px);
+}
+
+.googleReviewsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
-.testimonialCard {
+.googleReviewCard {
   background-color: #FFFFFF;
-  border: 1px solid #ECECEC;
-  border-radius: 6px;
-  padding: 30px;
+  border: 1px solid #EBEBEB;
+  border-radius: 10px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: box-shadow 250ms ease, transform 250ms ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  transition: transform 250ms ease, box-shadow 250ms ease;
 }
 
-.testimonialCard:hover {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+.googleReviewCard:hover {
   transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
 }
 
-.starsRow {
+.googleCardTop {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 16px;
-  color: #B8925A;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.testimonialQuote {
+.googleAvatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.googleReviewerInfo {
+  flex: 1;
+}
+
+.googleReviewerNameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.googleReviewerName {
   font-size: 15px;
-  line-height: 1.6;
-  color: #333333;
-  margin: 0 0 20px 0;
-  font-style: normal;
-}
-
-.reviewerMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid #F0F0F0;
-  padding-top: 16px;
-}
-
-.reviewerName {
-  font-size: 14px;
   font-weight: 600;
   color: #181818;
-  margin: 0 0 2px 0;
-}
-
-.reviewerCity {
-  font-size: 12px;
-  color: #767676;
   margin: 0;
 }
 
-.verifiedBadge {
-  font-size: 11px;
-  color: #2E7D32;
-  font-weight: 600;
-  background-color: #E8F5E9;
-  padding: 4px 10px;
-  border-radius: 99px;
+.googleVerifiedIcon {
+  color: #1A73E8;
+  flex-shrink: 0;
+}
+
+.googleAuthorCity {
+  font-size: 12px;
+  color: #767676;
+}
+
+.googleCardLogo {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.googleCardStarsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.googleCardStars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.googleReviewTime {
+  font-size: 12px;
+  color: #8C8C8C;
+}
+
+.googleReviewText {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333333;
+  margin: 0 0 16px;
+  flex: 1;
+}
+
+.googleServiceTag {
+  font-size: 11.5px;
+  color: #555555;
+  background-color: #F5F5F5;
+  padding: 6px 12px;
+  border-radius: 6px;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.googleServiceTag strong {
+  color: #181818;
 }
 
 /* ================================================================
-   7. TRUST & FEATURE HIGHLIGHTS (tf-sw-iconbox)
+   7. ANIMATED MODERN MOTION LOOKBOOK
+   ================================================================ */
+.lookbookMotionSection {
+  padding: 60px 0 70px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+
+.lookbookMotionHeader {
+  margin-bottom: 24px;
+}
+
+.lookbookHeaderInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.lookbookLiveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background-color: #FAF6EF;
+  border: 1px solid #EADBCC;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #8C6A32;
+  text-transform: uppercase;
+}
+
+.pulseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #B8925A;
+  display: inline-block;
+  animation: pulseDotAnim 2s infinite ease-in-out;
+}
+
+@keyframes pulseDotAnim {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(184, 146, 90, 0.7);
+  }
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(184, 146, 90, 0);
+  }
+  100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(184, 146, 90, 0);
+  }
+}
+
+.lookbookInteractiveHint {
+  font-size: 12.5px;
+  color: #8C8C8C;
+  font-weight: 500;
+}
+
+.lookbookMarqueeTrackWrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding: 10px 0;
+}
+
+.lookbookMarqueeTrack {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  animation: marqueeLookbook 38s linear infinite;
+  will-change: transform;
+}
+
+.lookbookMarqueeTrackWrapper:hover .lookbookMarqueeTrack {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeLookbook {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.lookbookCard {
+  width: 250px;
+  aspect-ratio: 3 / 4;
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  background-color: #181818;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 400ms;
+}
+
+.lookbookCard:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 16px 36px rgba(184, 146, 90, 0.24);
+}
+
+.lookbookImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.lookbookCard:hover .lookbookImg {
+  transform: scale(1.08);
+}
+
+.lookbookOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0.4) 65%,
+    rgba(0, 0, 0, 0.88) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  color: #FFFFFF;
+  transition: opacity 300ms ease;
+}
+
+.lookbookCategory {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #E8D5B5;
+  margin-bottom: 4px;
+}
+
+.lookbookTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lookbookTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.lookbookArrowPill {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.lookbookCard:hover .lookbookArrowPill {
+  background-color: #FFFFFF;
+  color: #181818;
+  transform: scale(1.1);
+}
+
+/* ================================================================
+   8. TRUST & FEATURE HIGHLIGHTS (tf-sw-iconbox)
    ================================================================ */
 .trustSection {
   padding: 60px 0;
@@ -768,63 +1088,18 @@
 }
 
 /* ================================================================
-   8. SHOP INSTAGRAM / LOOKBOOK GALLERY
-   ================================================================ */
-.instagramSection {
-  padding: 0 0 70px;
-}
-
-.instaGrid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-}
-
-.instaItem {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 4px;
-  text-decoration: none;
-}
-
-.instaImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 500ms ease;
-}
-
-.instaOverlay {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(24, 24, 24, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 300ms ease;
-  color: #FFFFFF;
-}
-
-.instaItem:hover .instaOverlay {
-  opacity: 1;
-}
-
-.instaItem:hover .instaImg {
-  transform: scale(1.08);
-}
-
-/* ================================================================
    RESPONSIVE DESIGN (TABLET & MOBILE)
    ================================================================ */
 @media (max-width: 1024px) {
+  .slideshowSection {
+    height: 540px;
+  }
   .slideTitle {
-    font-size: 50px;
+    font-size: 32px;
   }
   .circlesTrack {
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    gap: 20px 14px;
   }
   .circleImgWrap {
     width: 140px;
@@ -838,15 +1113,12 @@
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .testimonialsGrid {
+  .googleReviewsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
   .trustGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 36px 20px;
-  }
-  .instaGrid {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -856,7 +1128,12 @@
   }
 
   .slideshowSection {
-    height: 440px;
+    height: 480px;
+  }
+
+  .slideContentContainer {
+    align-items: flex-end;
+    padding-bottom: 58px;
   }
 
   .slideContent {
@@ -864,21 +1141,22 @@
   }
 
   .slideSubheading {
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 1.5px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   .slideTitle {
-    font-size: clamp(26px, 7vw, 34px);
-    line-height: 1.15;
-    margin-bottom: 20px;
+    font-size: clamp(22px, 6vw, 26px);
+    line-height: 1.2;
+    margin-bottom: 6px;
   }
 
   .slideDesc {
-    font-size: 13px;
+    font-size: 11.5px;
     line-height: 1.45;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
+    max-width: 300px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -886,9 +1164,9 @@
   }
 
   .slideCtaBtn {
-    height: 44px;
-    padding: 0 24px;
-    font-size: 13.5px;
+    height: 38px;
+    padding: 0 20px;
+    font-size: 12.5px;
   }
 
   .sliderControls {
@@ -918,23 +1196,19 @@
 
   .circlesTrack {
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px 8px;
+    gap: 16px 10px;
   }
 
   .circleImgWrap {
-    width: clamp(74px, 22vw, 92px);
-    height: clamp(74px, 22vw, 92px);
+    width: clamp(92px, 27vw, 112px);
+    height: clamp(92px, 27vw, 112px);
     margin-bottom: 8px;
   }
 
   .circleTitle {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.2;
-  }
-
-  .circleCount {
-    font-size: 10px;
   }
 
   .tabbedSection {
@@ -1058,67 +1332,70 @@
     height: 250px;
   }
 
-  .hotspotBadge {
-    bottom: 14px;
-    left: 14px;
-    padding: 8px 14px;
+  .googleReviewsSection {
+    padding: 40px 0;
   }
 
-  .hotspotName {
-    font-size: 11.5px;
-  }
-
-  .hotspotPrice {
-    font-size: 12.5px;
-  }
-
-  .testimonialsSection {
-    padding: 0 0 40px;
-  }
-
-  .centerHeadingWrap {
+  .googleHeaderRow {
     margin-bottom: 24px;
   }
 
-  .centerSubtitle {
-    font-size: 13px;
+  .googleRatingNum {
+    font-size: 22px;
   }
 
-  .testimonialsGrid {
+  .googleRatingMeta {
+    font-size: 12px;
+  }
+
+  .googleWriteReviewBtn {
+    padding: 8px 18px;
+    font-size: 12.5px;
+  }
+
+  .googleReviewsGrid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .testimonialCard {
+  .googleReviewCard {
     padding: 20px 16px;
   }
 
-  .testimonialQuote {
-    font-size: 13.5px;
+  .googleReviewText {
+    font-size: 13px;
     line-height: 1.55;
     margin-bottom: 14px;
   }
 
-  .reviewerName {
-    font-size: 13px;
+  .lookbookMotionSection {
+    padding: 40px 0;
   }
 
-  .reviewerCity {
+  .lookbookMotionHeader {
+    margin-bottom: 18px;
+  }
+
+  .lookbookLiveBadge {
+    font-size: 10px;
+    padding: 5px 12px;
+    letter-spacing: 1px;
+  }
+
+  .lookbookInteractiveHint {
     font-size: 11px;
   }
 
-  .verifiedBadge {
-    font-size: 10px;
-    padding: 3px 8px;
+  .lookbookCard {
+    width: 175px;
   }
 
-  .instagramSection {
-    padding: 0 0 40px;
+  .lookbookMarqueeTrack {
+    gap: 12px;
   }
 
-  .instaGrid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  .lookbookTitle {
+    font-size: 14px;
   }
 
   .trustSection {
@@ -1151,12 +1428,16 @@
   }
 
   .circlesTrack {
-    gap: 10px 6px;
+    gap: 12px 6px;
   }
 
   .circleImgWrap {
-    width: 72px;
-    height: 72px;
+    width: 86px;
+    height: 86px;
+  }
+
+  .circleTitle {
+    font-size: 12px;
   }
 
   .productsGrid,
