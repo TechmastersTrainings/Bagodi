@@ -227,13 +227,15 @@
 }
 
 .sizePillBtn:hover:not(:disabled) {
-  border-color: #181818;
+  border-color: #6B1E2B;
+  color: #6B1E2B;
 }
 
 .sizePillActive {
-  background-color: #181818;
-  border-color: #181818;
+  background: linear-gradient(135deg, #6B1E2B 0%, #4A0E19 100%);
+  border-color: #6B1E2B;
   color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(107, 30, 43, 0.24);
 }
 
 .sizePillDisabled {
@@ -299,22 +301,30 @@
 
 .addToCartBtn {
   flex: 1;
-  height: 48px;
+  height: 50px;
+  padding: 0 22px;
   border-radius: 99px;
-  border: none;
-  background-color: #181818;
+  border: 1px solid #4A0E19;
+  background: linear-gradient(135deg, #751D2C 0%, #4B0E1A 100%);
   color: #FFFFFF;
   font-family: "Kumbh Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 22px rgba(107, 30, 43, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
 }
 
 .addToCartBtn:hover:not(:disabled) {
-  background-color: #333333;
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(107, 30, 43, 0.36);
 }
 
 .addToCartBtn:disabled {
@@ -323,43 +333,51 @@
 }
 
 .wishlistCircleBtn {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  border: 1px solid #E9E9E9;
+  border: 1px solid #E5DFD3;
   background-color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .wishlistCircleBtn:hover,
 .wishlistActive {
-  border-color: #181818;
+  border-color: #6B1E2B;
+  transform: translateY(-1px);
 }
 
 .buyNowBtn {
   width: 100%;
-  height: 48px;
+  height: 50px;
   border-radius: 99px;
-  border: 1px solid #181818;
-  background-color: #FFFFFF;
-  color: #181818;
+  border: 1px solid rgba(201, 165, 103, 0.55);
+  background: linear-gradient(135deg, #54111E 0%, #360811 100%);
+  color: #FFFFFF;
   font-family: "Kumbh Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(74, 14, 25, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease, border-color 0.25s ease;
 }
 
 .buyNowBtn:hover:not(:disabled) {
-  background-color: #181818;
-  color: #FFFFFF;
+  filter: brightness(1.12);
+  border-color: #D4B483;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(74, 14, 25, 0.32);
 }
 
 .buyNowBtn:disabled {
@@ -576,11 +594,33 @@
   }
 
   .ctaRow {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 8px;
   }
 
   .qtyStepper {
-    width: 112px;
+    width: 98px;
+    height: 46px;
+    padding: 0 10px;
+  }
+
+  .addToCartBtn {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .wishlistCircleBtn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .buyNowBtn {
+    height: 46px;
+    font-size: 12.5px;
   }
 
   .tabHeaders {

@@ -20,8 +20,7 @@ export interface FilterSidebarProps {
   onClearAll: () => void;
 }
 
-const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
-const TAILORED_SIZES = ["36", "38", "40", "42", "44", "46"];
+const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   categories,
@@ -166,26 +165,8 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
       <div className={styles.filterSection}>
         <h3 className={styles.sectionHeading}>Garment Size</h3>
 
-        <div className={styles.sizeGroupLabel}>Apparel & Dresses</div>
         <div className={styles.sizesGrid}>
           {APPAREL_SIZES.map((size) => {
-            const isActive = selectedSizes.includes(size);
-            return (
-              <button
-                key={size}
-                type="button"
-                className={`${styles.sizeChipBtn} ${isActive ? styles.sizeChipBtnActive : ""}`}
-                onClick={() => onSizeToggle(size)}
-              >
-                {size}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className={styles.sizeGroupLabel}>Tailored Suiting & Men's</div>
-        <div className={styles.sizesGrid}>
-          {TAILORED_SIZES.map((size) => {
             const isActive = selectedSizes.includes(size);
             return (
               <button

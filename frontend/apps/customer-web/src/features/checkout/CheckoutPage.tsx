@@ -614,10 +614,10 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <div className={styles.optionContent}>
                   <div className={styles.optionTopRow}>
-                    <span className={styles.optionName}>Instant UPI & Cards</span>
-                    <span className={styles.fastBadge}>Fast & Verified</span>
+                    <span className={styles.optionName}>Instant UPI Payment</span>
+                    <span className={styles.fastBadge}>Fast &amp; Verified</span>
                   </div>
-                  <span className={styles.optionNote}>GPay, PhonePe, Paytm, BHIM, Cards</span>
+                  <span className={styles.optionNote}>GPay, PhonePe, Paytm, BHIM UPI</span>
                 </div>
               </div>
 

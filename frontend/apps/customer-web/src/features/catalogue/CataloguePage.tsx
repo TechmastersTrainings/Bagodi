@@ -46,7 +46,7 @@ export const CataloguePage: React.FC = () => {
   // UI States
   const [searchInput, setSearchInput] = useState(initialSearch);
   const debouncedSearch = useDebounce(searchInput, 400);
-  const [gridDensity, setGridDensity] = useState<GridDensity>("four");
+  const [gridDensity, setGridDensity] = useState<GridDensity>("five");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [saleOnly, setSaleOnly] = useState(searchParams.get("offers") === "true");
 
@@ -156,7 +156,7 @@ export const CataloguePage: React.FC = () => {
           sortBy,
           search: debouncedSearch || undefined,
           page,
-          pageSize: 16,
+          pageSize: 20,
         },
       }),
     retry: false,
@@ -187,7 +187,7 @@ export const CataloguePage: React.FC = () => {
   }, [allProducts, saleOnly]);
 
   const totalCount = saleOnly ? products.length : (serverProductData?.total ?? products.length);
-  const totalPages = serverProductData?.totalPages ?? Math.max(1, Math.ceil(totalCount / 16));
+  const totalPages = serverProductData?.totalPages ?? Math.max(1, Math.ceil(totalCount / 20));
 
   const updateParam = (key: string, value: string | undefined) => {
     const next = new URLSearchParams(searchParams);
@@ -491,7 +491,7 @@ export const CataloguePage: React.FC = () => {
           {/* Product Grid */}
           {isProductsLoading ? (
             <div className={gridClassMap[gridDensity]}>
-              {[...Array(8)].map((_, i) => (
+              {[...Array(10)].map((_, i) => (
                 <div key={i} className={styles.skeletonCard} />
               ))}
             </div>

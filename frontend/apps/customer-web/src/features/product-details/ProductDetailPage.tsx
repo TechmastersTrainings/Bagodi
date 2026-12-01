@@ -6,7 +6,6 @@ import { defaultApiClient } from "@bagodi/api-client";
 import { Product, ProductVariant, PaginatedResponse } from "@bagodi/shared-types";
 import { useAuth } from "@bagodi/authentication";
 import { ProductGallery } from "./components/ProductGallery";
-import { SizeChartModal } from "./components/SizeChartModal";
 import { ProductCard } from "../catalogue/components/ProductCard";
 import {
   Button,
@@ -17,7 +16,7 @@ import {
 import {
   Heart,
   ShieldCheck,
-  RotateCcw,
+  RefreshCw,
   Truck,
   ChevronRight,
   ChevronLeft,
@@ -25,6 +24,8 @@ import {
   Minus,
   Plus,
   Star,
+  ShoppingBag,
+  Zap,
 } from "lucide-react";
 import { formatPriceINR } from "@bagodi/utilities";
 
@@ -40,7 +41,6 @@ export const ProductDetailPage: React.FC = () => {
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<DetailTab>("description");
-  const [isSizeChartOpen, setIsSizeChartOpen] = useState<boolean>(false);
   const [cartSuccessNotice, setCartSuccessNotice] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
 
@@ -97,21 +97,74 @@ export const ProductDetailPage: React.FC = () => {
     .filter((p) => p.id !== product?.id)
     .slice(0, 4);
 
-  // Extract unique sizes and colors from product variants
+  // Extract clean apparel sizes (S, M, L, XL, XXL) without numeric clutter or XS/3XL
   const variants = product?.variants || [];
-  const uniqueSizes = Array.from(new Set(variants.map((v) => v.size)));
+  const displaySizeEntries = React.useMemo(() => {
+    const standardOrder = ["S", "M", "L", "XL", "XXL"];
+    const numericMap: Record<string, string> = {
+      "36": "S",
+      "38": "S",
+      "39": "M",
+      "40": "M",
+      "42": "L",
+      "44": "XL",
+      "46": "XXL",
+    };
+
+    const standardEntries: Array<{ label: string; rawSize: string }> = [];
+    for (const std of standardOrder) {
+      const match = variants.find((v) => v.size?.trim().toUpperCase() === std);
+      if (match) {
+        standardEntries.push({ label: std, rawSize: match.size });
+      }
+    }
+    if (standardEntries.length > 0) {
+      return standardEntries;
+    }
+
+    const seen = new Set<string>();
+    const fallback: Array<{ label: string; rawSize: string }> = [];
+    for (const v of variants) {
+      const raw = (v.size || "").trim();
+      const upper = raw.toUpperCase();
+      if (upper === "XS" || upper === "3XL") continue;
+      const label =
+        upper === "FREE" || upper === "FREE SIZE"
+          ? "Free Size"
+          : numericMap[upper] || (/^\d+$/.test(upper) ? "Standard" : raw);
+      if (label && !seen.has(label)) {
+        seen.add(label);
+        fallback.push({ label, rawSize: raw });
+      }
+    }
+    return fallback;
+  }, [variants]);
+
   const uniqueColors = Array.from(
     new Set(variants.map((v) => JSON.stringify({ name: v.colorName, hex: v.colorHex })))
   ).map((str) => JSON.parse(str) as { name: string; hex?: string });
 
   useEffect(() => {
     if (variants.length > 0) {
-      const initialVariant = variants.find((v) => v.availableStock > 0) || variants[0];
+      const preferredEntry =
+        displaySizeEntries.find((entry) => {
+          const v = variants.find((item) => item.size === entry.rawSize && item.availableStock > 0);
+          return Boolean(v);
+        }) || displaySizeEntries[0];
+
+      const initialVariant =
+        (preferredEntry && variants.find((v) => v.size === preferredEntry.rawSize)) ||
+        variants.find((v) => v.availableStock > 0) ||
+        variants[0];
+
       setSelectedSize(initialVariant.size);
       setSelectedColor(initialVariant.colorName);
       setQuantity(1);
     }
-  }, [product]);
+  }, [product, displaySizeEntries]);
+
+  const selectedSizeLabel =
+    displaySizeEntries.find((e) => e.rawSize === selectedSize)?.label || selectedSize;
 
   const activeVariant: ProductVariant | undefined = variants.find(
     (v) => v.size === selectedSize && (v.colorName === selectedColor || uniqueColors.length <= 1)
@@ -327,33 +380,26 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Size Selector */}
-            {uniqueSizes.length > 0 && (
+            {/* Size Selector — clean S / M / L / XL / XXL */}
+            {displaySizeEntries.length > 0 && (
               <div className={styles.variantBlock}>
                 <div className={styles.variantHeader}>
                   <span className={styles.variantLabel}>
-                    Size: <strong>{selectedSize}</strong>
+                    Size: <strong>{selectedSizeLabel}</strong>
                   </span>
-                  <button
-                    type="button"
-                    className={styles.sizeGuideBtn}
-                    onClick={() => setIsSizeChartOpen(true)}
-                  >
-                    Size Guide
-                  </button>
                 </div>
 
                 <div className={styles.sizeGrid}>
-                  {uniqueSizes.map((sz) => {
+                  {displaySizeEntries.map((entry) => {
                     const variantForSize = variants.find(
-                      (v) => v.size === sz && (v.colorName === selectedColor || uniqueColors.length <= 1)
+                      (v) => v.size === entry.rawSize && (v.colorName === selectedColor || uniqueColors.length <= 1)
                     );
                     const hasStock = variantForSize && variantForSize.availableStock > 0;
-                    const isSelected = selectedSize === sz;
+                    const isSelected = selectedSize === entry.rawSize;
 
                     return (
                       <button
-                        key={sz}
+                        key={entry.rawSize}
                         type="button"
                         disabled={!hasStock}
                         className={[
@@ -363,9 +409,9 @@ export const ProductDetailPage: React.FC = () => {
                         ]
                           .filter(Boolean)
                           .join(" ")}
-                        onClick={() => setSelectedSize(sz)}
+                        onClick={() => setSelectedSize(entry.rawSize)}
                       >
-                        {sz}
+                        {entry.label}
                       </button>
                     );
                   })}
@@ -417,11 +463,14 @@ export const ProductDetailPage: React.FC = () => {
                 disabled={isOutOfStock || !activeVariant || addToCartMutation.isPending}
                 onClick={handleAddToBag}
               >
-                {addToCartMutation.isPending
-                  ? "ADDING..."
-                  : isOutOfStock
-                  ? "SOLD OUT"
-                  : `ADD TO CART — ${formatPriceINR(sellingPrice * quantity)}`}
+                <ShoppingBag size={16} />
+                <span>
+                  {addToCartMutation.isPending
+                    ? "ADDING TO BAG..."
+                    : isOutOfStock
+                    ? "SOLD OUT"
+                    : `ADD TO CART — ${formatPriceINR(sellingPrice * quantity)}`}
+                </span>
               </button>
 
               <button
@@ -432,20 +481,21 @@ export const ProductDetailPage: React.FC = () => {
               >
                 <Heart
                   size={18}
-                  fill={isWishlisted ? "#E43131" : "none"}
-                  color={isWishlisted ? "#E43131" : "#181818"}
+                  fill={isWishlisted ? "#6B1E2B" : "none"}
+                  color={isWishlisted ? "#6B1E2B" : "#181818"}
                 />
               </button>
             </div>
 
-            {/* Buy It Now Outlined Pill */}
+            {/* Buy It Now Dark Maroon Pill */}
             <button
               type="button"
               className={styles.buyNowBtn}
               disabled={isOutOfStock || !activeVariant || isBuyingNow}
               onClick={handleBuyNow}
             >
-              {isBuyingNow ? "PROCESSING..." : "BUY IT NOW"}
+              <Zap size={16} />
+              <span>{isBuyingNow ? "PROCESSING..." : "BUY IT NOW"}</span>
             </button>
 
             {cartSuccessNotice && (
@@ -457,7 +507,7 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Delivery & Return Assurances */}
+            {/* Delivery & Exchange Assurances */}
             <div className={styles.assuranceList}>
               <div className={styles.assuranceItem}>
                 <Truck size={18} strokeWidth={1.6} />
@@ -466,11 +516,9 @@ export const ProductDetailPage: React.FC = () => {
                 </span>
               </div>
               <div className={styles.assuranceItem}>
-                <RotateCcw size={18} strokeWidth={1.6} />
+                <RefreshCw size={18} strokeWidth={1.6} />
                 <span>
-                  {product.returnEligible
-                    ? `Return within ${product.returnWindowDays || 7} days of purchase.`
-                    : "Final Sale: Not eligible for return."}
+                  <strong>7 Days Exchange Available</strong> — No return or refund; size &amp; style exchange only.
                 </span>
               </div>
               <div className={styles.assuranceItem}>
@@ -479,14 +527,8 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Product Meta List */}
+            {/* Product Meta List (No SKU or Barcode shown to customer) */}
             <div className={styles.metaList}>
-              {activeVariant?.sku && (
-                <div className={styles.metaRow}>
-                  <span className={styles.metaKey}>SKU:</span>
-                  <span className={styles.metaVal}>{activeVariant.sku}</span>
-                </div>
-              )}
               <div className={styles.metaRow}>
                 <span className={styles.metaKey}>Brand:</span>
                 <span className={styles.metaVal}>{product.brand?.name || "Bagodi"}</span>
@@ -503,15 +545,12 @@ export const ProductDetailPage: React.FC = () => {
               )}
             </div>
 
-            {/* Safe Checkout Strip */}
+            {/* Safe Checkout Strip (UPI & COD Only) */}
             <div className={styles.safeCheckoutRow}>
-              <span className={styles.safeCheckoutLabel}>Guaranteed safe checkout:</span>
+              <span className={styles.safeCheckoutLabel}>Accepted Payment Options:</span>
               <div className={styles.paymentBadges}>
-                <span className={styles.payBadge}>UPI</span>
-                <span className={styles.payBadge}>VISA</span>
-                <span className={styles.payBadge}>MASTERCARD</span>
-                <span className={styles.payBadge}>RUPAY</span>
-                <span className={styles.payBadge}>COD</span>
+                <span className={styles.payBadge}>UPI (GPay / PhonePe / Paytm)</span>
+                <span className={styles.payBadge}>Cash on Delivery (COD)</span>
               </div>
             </div>
           </div>
@@ -536,7 +575,7 @@ export const ProductDetailPage: React.FC = () => {
               className={`${styles.tabBtn} ${activeTab === "shipping" ? styles.tabBtnActive : ""}`}
               onClick={() => setActiveTab("shipping")}
             >
-              Shipping &amp; Returns
+              Shipping &amp; Exchange
             </button>
             <button
               type="button"
@@ -580,11 +619,9 @@ export const ProductDetailPage: React.FC = () => {
                   </p>
                 </div>
                 <div>
-                  <h3 className={styles.tabSubHeading}>RETURNS &amp; EXCHANGES</h3>
+                  <h3 className={styles.tabSubHeading}>EXCHANGE POLICY</h3>
                   <p className={styles.tabParagraph}>
-                    {product.returnEligible
-                      ? `Eligible for hassle-free returns and size exchanges within ${product.returnWindowDays || 7} days of delivery in unused condition with original tags.`
-                      : "This item is marked Final Sale and is not eligible for return."}
+                    Bagodi offers hassle-free size or style exchanges within 7 days of delivery in unused condition with original tags. Please note there are no cash refunds or returns—exchange only.
                   </p>
                 </div>
               </div>
@@ -614,13 +651,6 @@ export const ProductDetailPage: React.FC = () => {
           </section>
         )}
       </div>
-
-      {/* Size Chart Modal */}
-      <SizeChartModal
-        isOpen={isSizeChartOpen}
-        onClose={() => setIsSizeChartOpen(false)}
-        sizeChart={product.sizeChart}
-      />
     </div>
   );
 };
