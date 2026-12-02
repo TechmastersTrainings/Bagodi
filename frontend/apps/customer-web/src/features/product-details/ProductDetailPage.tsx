@@ -313,56 +313,64 @@ export const ProductDetailPage: React.FC = () => {
           {/* Left: Vertical Thumbnails + 3:4 Portrait Gallery */}
           <ProductGallery images={product.images || []} productName={product.name} />
 
-          {/* Right: Modave Product Info Stack */}
+          {/* Right: Compact Atelier Product Info Stack */}
           <div className={styles.detailsArea}>
-            <span className={styles.categoryKicker}>
-              {product.brand?.name || product.category?.name || "BAGODI COLLECTION"}
-            </span>
-
-            <h1 className={styles.productTitle}>{product.name}</h1>
-
-            {hasRealRating && (
-              <div className={styles.ratingRow}>
-                <div className={styles.starsRow}>
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      fill={i < Math.round(Number(product.averageRating)) ? "#181818" : "none"}
-                      color="#181818"
-                    />
-                  ))}
-                </div>
-                <span className={styles.reviewCountText}>({product.reviewCount} reviews)</span>
+            <div className={styles.headerMetaGroup}>
+              <div className={styles.kickerStatusRow}>
+                <span className={styles.categoryKicker}>
+                  {product.brand?.name || product.category?.name || "BAGODI COLLECTION"}
+                </span>
+                <span
+                  className={`${styles.stockStatusPill} ${
+                    isOutOfStock ? styles.stockStatusOut : styles.stockStatusIn
+                  }`}
+                >
+                  {isOutOfStock ? "Out of stock" : "In stock"}
+                </span>
               </div>
-            )}
 
-            {/* Price Row */}
-            <div className={styles.priceBlock}>
-              <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
-              {mrp && mrp > sellingPrice && (
-                <span className={styles.mrp}>{formatPriceINR(mrp)}</span>
+              <h1 className={styles.productTitle}>{product.name}</h1>
+
+              {hasRealRating && (
+                <div className={styles.ratingRow}>
+                  <div className={styles.starsRow}>
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={13}
+                        fill={i < Math.round(Number(product.averageRating)) ? "#181818" : "none"}
+                        color="#181818"
+                      />
+                    ))}
+                  </div>
+                  <span className={styles.reviewCountText}>({product.reviewCount} reviews)</span>
+                </div>
               )}
-              {discountPercent > 0 && (
-                <span className={styles.discountPill}>-{discountPercent}%</span>
-              )}
+
+              <div className={styles.priceDescRow}>
+                <div className={styles.priceBlock}>
+                  <span className={styles.sellingPrice}>{formatPriceINR(sellingPrice)}</span>
+                  {mrp && mrp > sellingPrice && (
+                    <span className={styles.mrp}>{formatPriceINR(mrp)}</span>
+                  )}
+                  {discountPercent > 0 && (
+                    <span className={styles.discountPill}>-{discountPercent}%</span>
+                  )}
+                </div>
+                <p className={styles.shortDesc}>
+                  {product.description && !product.description.startsWith("http")
+                    ? product.description
+                    : "Authentic garment tailored with premium handpicked fabric at Bagodi Flagship Boutique, Bidar."}
+                </p>
+              </div>
             </div>
-
-            {/* Short Description */}
-            <p className={styles.shortDesc}>
-              {product.description && !product.description.startsWith("http")
-                ? product.description
-                : "Authentic garment tailored with premium handpicked fabric and artisanal finish at Bagodi Flagship Boutique, Bidar."}
-            </p>
 
             {/* Color Swatches */}
             {uniqueColors.length > 1 && (
               <div className={styles.variantBlock}>
-                <div className={styles.variantHeader}>
-                  <span className={styles.variantLabel}>
-                    Colors: <strong>{selectedColor}</strong>
-                  </span>
-                </div>
+                <span className={styles.variantLabel}>
+                  Color: <strong>{selectedColor}</strong>
+                </span>
                 <div className={styles.colorSwatches}>
                   {uniqueColors.map((c) => (
                     <button
@@ -383,11 +391,9 @@ export const ProductDetailPage: React.FC = () => {
             {/* Size Selector — clean S / M / L / XL / XXL */}
             {displaySizeEntries.length > 0 && (
               <div className={styles.variantBlock}>
-                <div className={styles.variantHeader}>
-                  <span className={styles.variantLabel}>
-                    Size: <strong>{selectedSizeLabel}</strong>
-                  </span>
-                </div>
+                <span className={styles.variantLabel}>
+                  Size: <strong>{selectedSizeLabel}</strong>
+                </span>
 
                 <div className={styles.sizeGrid}>
                   {displaySizeEntries.map((entry) => {
@@ -428,75 +434,78 @@ export const ProductDetailPage: React.FC = () => {
               </p>
             ) : null}
 
-            {/* Quantity + Add to Cart + Wishlist */}
-            <div className={styles.quantityRow}>
-              <span className={styles.variantLabel}>Quantity:</span>
-            </div>
-            <div className={styles.ctaRow}>
-              <div className={styles.qtyStepper} aria-label="Quantity selector">
-                <button
-                  type="button"
-                  className={styles.qtyBtn}
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                >
-                  <Minus size={14} />
-                </button>
-                <span className={styles.qtyValue}>{quantity}</span>
-                <button
-                  type="button"
-                  className={styles.qtyBtn}
-                  onClick={() =>
-                    setQuantity((q) =>
-                      Math.min(activeVariant?.availableStock || 10, q + 1)
-                    )
-                  }
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={14} />
-                </button>
+            {/* Quantity & Wishlist Compact Row */}
+            <div className={styles.qtyWishlistRow}>
+              <div className={styles.qtyInlineWrap}>
+                <span className={styles.variantLabel}>Quantity:</span>
+                <div className={styles.qtyStepper} aria-label="Quantity selector">
+                  <button
+                    type="button"
+                    className={styles.qtyBtn}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={13} />
+                  </button>
+                  <span className={styles.qtyValue}>{quantity}</span>
+                  <button
+                    type="button"
+                    className={styles.qtyBtn}
+                    onClick={() =>
+                      setQuantity((q) =>
+                        Math.min(activeVariant?.availableStock || 10, q + 1)
+                      )
+                    }
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={13} />
+                  </button>
+                </div>
               </div>
 
+              <button
+                type="button"
+                className={`${styles.wishlistPillBtn} ${isWishlisted ? styles.wishlistActive : ""}`}
+                aria-label="Save to Wishlist"
+                onClick={handleWishlist}
+              >
+                <Heart
+                  size={15}
+                  fill={isWishlisted ? "#6B1E2B" : "none"}
+                  color={isWishlisted ? "#6B1E2B" : "#4A443C"}
+                />
+                <span>{isWishlisted ? "Saved" : "Save"}</span>
+              </button>
+            </div>
+
+            {/* Aligned Equal-Sized Action Buttons (One After Another) */}
+            <div className={styles.ctaButtonsGrid}>
               <button
                 type="button"
                 className={styles.addToCartBtn}
                 disabled={isOutOfStock || !activeVariant || addToCartMutation.isPending}
                 onClick={handleAddToBag}
               >
-                <ShoppingBag size={16} />
+                <ShoppingBag size={15} />
                 <span>
                   {addToCartMutation.isPending
-                    ? "ADDING TO BAG..."
+                    ? "ADDING..."
                     : isOutOfStock
                     ? "SOLD OUT"
-                    : `ADD TO CART — ${formatPriceINR(sellingPrice * quantity)}`}
+                    : `ADD TO BAG — ${formatPriceINR(sellingPrice * quantity)}`}
                 </span>
               </button>
 
               <button
                 type="button"
-                className={`${styles.wishlistCircleBtn} ${isWishlisted ? styles.wishlistActive : ""}`}
-                aria-label="Save to Wishlist"
-                onClick={handleWishlist}
+                className={styles.buyNowBtn}
+                disabled={isOutOfStock || !activeVariant || isBuyingNow}
+                onClick={handleBuyNow}
               >
-                <Heart
-                  size={18}
-                  fill={isWishlisted ? "#6B1E2B" : "none"}
-                  color={isWishlisted ? "#6B1E2B" : "#181818"}
-                />
+                <Zap size={15} />
+                <span>{isBuyingNow ? "PROCESSING..." : "BUY IT NOW"}</span>
               </button>
             </div>
-
-            {/* Buy It Now Dark Maroon Pill */}
-            <button
-              type="button"
-              className={styles.buyNowBtn}
-              disabled={isOutOfStock || !activeVariant || isBuyingNow}
-              onClick={handleBuyNow}
-            >
-              <Zap size={16} />
-              <span>{isBuyingNow ? "PROCESSING..." : "BUY IT NOW"}</span>
-            </button>
 
             {cartSuccessNotice && (
               <div className={styles.cartNotice}>
@@ -507,50 +516,45 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Delivery & Exchange Assurances */}
-            <div className={styles.assuranceList}>
+            {/* Compact Delivery, Exchange & Heritage Assurance Card */}
+            <div className={styles.assuranceCard}>
               <div className={styles.assuranceItem}>
-                <Truck size={18} strokeWidth={1.6} />
+                <Truck size={15} strokeWidth={1.7} />
                 <span>
                   Estimated Delivery: <strong>2–5 days</strong> across Karnataka &amp; pan-India.
                 </span>
               </div>
               <div className={styles.assuranceItem}>
-                <RefreshCw size={18} strokeWidth={1.6} />
+                <RefreshCw size={15} strokeWidth={1.7} />
                 <span>
                   <strong>7 Days Exchange Available</strong> — No return or refund; size &amp; style exchange only.
                 </span>
               </div>
               <div className={styles.assuranceItem}>
-                <ShieldCheck size={18} strokeWidth={1.6} />
+                <ShieldCheck size={15} strokeWidth={1.7} />
                 <span>100% Authentic BAGODI Heritage • In-store alteration available in Bidar.</span>
               </div>
             </div>
 
-            {/* Product Meta List (No SKU or Barcode shown to customer) */}
-            <div className={styles.metaList}>
-              <div className={styles.metaRow}>
-                <span className={styles.metaKey}>Brand:</span>
-                <span className={styles.metaVal}>{product.brand?.name || "Bagodi"}</span>
+            {/* Compact Meta & Accepted Payment Strip (UPI & COD Only, Zero SKU) */}
+            <div className={styles.compactMetaFooter}>
+              <div className={styles.metaChipRow}>
+                <span className={styles.metaCompactItem}>
+                  Brand: <strong>{product.brand?.name || "Bagodi Atelier"}</strong>
+                </span>
+                {product.category?.name && (
+                  <span className={styles.metaCompactItem}>
+                    Category: <strong>{product.category.name}</strong>
+                  </span>
+                )}
               </div>
-              <div className={styles.metaRow}>
-                <span className={styles.metaKey}>Available:</span>
-                <span className={styles.metaVal}>{isOutOfStock ? "Out of stock" : "In stock"}</span>
-              </div>
-              {product.category?.name && (
-                <div className={styles.metaRow}>
-                  <span className={styles.metaKey}>Category:</span>
-                  <span className={styles.metaVal}>{product.category.name}</span>
-                </div>
-              )}
-            </div>
 
-            {/* Safe Checkout Strip (UPI & COD Only) */}
-            <div className={styles.safeCheckoutRow}>
-              <span className={styles.safeCheckoutLabel}>Accepted Payment Options:</span>
-              <div className={styles.paymentBadges}>
-                <span className={styles.payBadge}>UPI (GPay / PhonePe / Paytm)</span>
-                <span className={styles.payBadge}>Cash on Delivery (COD)</span>
+              <div className={styles.safeCheckoutRow}>
+                <span className={styles.safeCheckoutLabel}>Accepted Payment Options:</span>
+                <div className={styles.paymentBadges}>
+                  <span className={styles.payBadge}>UPI (GPay / PhonePe / Paytm)</span>
+                  <span className={styles.payBadge}>Cash on Delivery (COD)</span>
+                </div>
               </div>
             </div>
           </div>
