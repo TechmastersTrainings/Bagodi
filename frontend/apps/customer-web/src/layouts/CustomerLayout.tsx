@@ -95,10 +95,14 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menus on route change
+  // Close menus and scroll cleanly to top on route change
   useEffect(() => {
     setIsMenuOpen(false);
     setIsSearchOpen(false);
+    setIsScrollingDown(false);
+    setIsScrolled(false);
+    lastScrollYRef.current = 0;
+    window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

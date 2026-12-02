@@ -44,6 +44,11 @@ export const ProductDetailPage: React.FC = () => {
   const [cartSuccessNotice, setCartSuccessNotice] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
 
+  // Always land at top of product page when product id/slug changes
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
   const { data: wishlistItems = [] } = useQuery<{ productId: string }[]>({
     queryKey: ["customer-wishlist"],
     queryFn: () => defaultApiClient.get<{ productId: string }[]>("/wishlist"),
