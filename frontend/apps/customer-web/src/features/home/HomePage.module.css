@@ -891,99 +891,194 @@
   line-height: 1.25;
 }
 
-.coverflowContainer {
+/* ================================================================
+   BOUTIQUE HANGER RACK COLLECTION (LIVE PRODUCTS)
+   ================================================================ */
+.hangerShowcaseWrap {
   position: relative;
   width: 100%;
   max-width: 100%;
-  perspective: 1400px;
-  perspective-origin: 50% 50%;
+  padding: 28px 0 24px;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 15px 0 25px;
+  align-items: flex-start;
   user-select: none;
   touch-action: pan-y;
   overflow: hidden;
 }
 
-.coverflowStage {
+.hangerRailBar {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(180deg, #E2CFA8 0%, #B8925A 42%, #6E5225 85%, #C8AB78 100%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  z-index: 2;
+}
+
+.railMountLeft,
+.railMountRight {
+  position: absolute;
+  top: -7px;
+  width: 14px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3A2E24, #1C1611);
+  border: 1px solid #C5A15B;
+}
+
+.railMountLeft { left: 16px; }
+.railMountRight { right: 16px; }
+
+.hangerStage {
   position: relative;
-  width: 400px;
-  height: 540px;
-  transform-style: preserve-3d;
+  width: 340px;
+  height: 515px;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  z-index: 4;
 }
 
-.coverflowCard {
+@keyframes hangerGentleSway {
+  0% { transform: translateX(0%) scale(1) rotateZ(0deg); }
+  25% { transform: translateX(0%) scale(1) rotateZ(-1.35deg); }
+  55% { transform: translateX(0%) scale(1) rotateZ(0.95deg); }
+  80% { transform: translateX(0%) scale(1) rotateZ(-0.45deg); }
+  100% { transform: translateX(0%) scale(1) rotateZ(0deg); }
+}
+
+.hangerUnit {
   position: absolute;
+  top: -2px;
   width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  overflow: hidden;
-  background-color: #161616;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
-  transition: transform 650ms cubic-bezier(0.25, 1, 0.5, 1),
-              opacity 650ms cubic-bezier(0.25, 1, 0.5, 1),
-              filter 650ms cubic-bezier(0.25, 1, 0.5, 1),
-              box-shadow 650ms cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 4px;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 520ms ease,
+              filter 520ms ease;
   will-change: transform, opacity;
   cursor: pointer;
-  backface-visibility: hidden;
 }
 
-/* 3D transforms for Coverflow */
-.coverflowCardActive {
-  transform: translateX(0%) scale(1) translateZ(60px);
-  z-index: 10;
+.hangerUnitActive {
+  transform: translateX(0%) scale(1) rotateZ(0deg);
+  z-index: 12;
   opacity: 1;
   filter: none;
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32), 0 0 0 1.5px rgba(184, 146, 90, 0.45);
+  animation: hangerGentleSway 1100ms ease-out 1;
   cursor: default;
 }
 
-.coverflowCardPrev {
-  transform: translateX(-94%) scale(0.85) rotateY(24deg) translateZ(-30px);
-  z-index: 6;
-  opacity: 0.88;
-  filter: brightness(0.9);
+.hangerUnitActive:hover {
+  transform: translateX(0%) scale(1.015) rotateZ(0.8deg);
 }
 
-.coverflowCardNext {
-  transform: translateX(94%) scale(0.85) rotateY(-24deg) translateZ(-30px);
-  z-index: 6;
-  opacity: 0.88;
-  filter: brightness(0.9);
+.hangerUnitPrev {
+  transform: translateX(-106%) scale(0.86) rotateZ(-2.2deg);
+  z-index: 8;
+  opacity: 0.92;
+  filter: brightness(0.95);
 }
 
-.coverflowCardPrev2 {
-  transform: translateX(-180%) scale(0.72) rotateY(34deg) translateZ(-90px);
-  z-index: 3;
-  opacity: 0.55;
-  filter: brightness(0.75);
+.hangerUnitNext {
+  transform: translateX(106%) scale(0.86) rotateZ(2.2deg);
+  z-index: 8;
+  opacity: 0.92;
+  filter: brightness(0.95);
 }
 
-.coverflowCardNext2 {
-  transform: translateX(180%) scale(0.72) rotateY(-34deg) translateZ(-90px);
-  z-index: 3;
-  opacity: 0.55;
-  filter: brightness(0.75);
+.hangerUnitPrev2 {
+  transform: translateX(-204%) scale(0.74) rotateZ(-3.5deg);
+  z-index: 4;
+  opacity: 0.65;
+  filter: brightness(0.82);
 }
 
-.coverflowCardHidden {
+.hangerUnitNext2 {
+  transform: translateX(204%) scale(0.74) rotateZ(3.5deg);
+  z-index: 4;
+  opacity: 0.65;
+  filter: brightness(0.82);
+}
+
+.hangerUnitHidden {
   transform: scale(0.5);
   opacity: 0;
   pointer-events: none;
   z-index: 1;
 }
 
-.coverflowImg {
+.hangerFixture {
+  width: 240px;
+  height: 60px;
+  margin-bottom: -3px;
+  position: relative;
+  z-index: 3;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+}
+
+.hangerSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hangerHookSkeleton {
+  width: 200px;
+  height: 54px;
+}
+
+.hangerGarmentCard {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #F3EFE8;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(184, 146, 90, 0.35);
+}
+
+.hangerGarmentImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 12%;
+  object-position: center 14%;
   display: block;
+  transition: transform 500ms ease;
+}
+
+.hangerUnitActive:hover .hangerGarmentImg {
+  transform: scale(1.03);
+}
+
+.hangerPriceTag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 12px;
+  background: rgba(20, 20, 20, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 161, 91, 0.5);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hangerMrpStrike {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: line-through;
 }
 
 .coverflowCardGradient {
@@ -991,29 +1086,12 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.15) 0%,
-    rgba(0, 0, 0, 0) 40%,
-    rgba(0, 0, 0, 0.35) 65%,
-    rgba(14, 14, 14, 0.95) 100%
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0.38) 68%,
+    rgba(14, 14, 14, 0.94) 100%
   );
   pointer-events: none;
-}
-
-.coverflowTopTag {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  padding: 5px 12px;
-  background: rgba(24, 24, 24, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  color: #F0E6D2;
-  text-transform: uppercase;
 }
 
 .coverflowCardContent {
@@ -1021,26 +1099,26 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 22px 24px 24px;
+  padding: 20px 22px 22px;
   color: #FFFFFF;
 }
 
 .coverflowItemCategory {
   display: block;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: #DFC08A;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .coverflowItemTitle {
   font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
   color: #FFFFFF;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   line-height: 1.25;
 }
 
@@ -1049,29 +1127,20 @@
   align-items: center;
   gap: 8px;
   padding: 9px 20px;
-  background: #FFFFFF;
-  color: #181818;
+  background: #6B1E2B;
+  color: #FFFFFF;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   transition: transform 200ms ease, background 200ms ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 .coverflowCtaBtn:hover {
-  background: #DFC08A;
-  color: #141414;
+  background: #8C2536;
+  color: #FFFFFF;
   transform: translateY(-2px);
-}
-
-.coverflowTapHint {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
-  letter-spacing: 0.5px;
 }
 
 .coverflowControls {
@@ -1419,38 +1488,47 @@
   }
 
   .coverflowHeader {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .coverflowTitle {
     font-size: 24px;
   }
 
-  .coverflowStage {
-    width: 80vw;
-    max-width: 320px;
-    height: 450px;
+  .hangerStage {
+    width: 74vw;
+    max-width: 280px;
+    height: 420px;
   }
 
-  .coverflowCardActive {
-    transform: translateX(0%) scale(1) translateZ(30px);
+  .hangerFixture {
+    width: 196px;
+    height: 50px;
   }
 
-  .coverflowCardPrev {
-    transform: translateX(-80%) scale(0.85) rotateY(18deg) translateZ(-20px);
+  .hangerGarmentCard {
+    height: 360px;
   }
 
-  .coverflowCardNext {
-    transform: translateX(80%) scale(0.85) rotateY(-18deg) translateZ(-20px);
+  .hangerUnitActive {
+    transform: translateX(0%) scale(1) rotateZ(0deg);
   }
 
-  .coverflowCardPrev2 {
-    transform: translateX(-150%) scale(0.7) rotateY(26deg);
+  .hangerUnitPrev {
+    transform: translateX(-96%) scale(0.84) rotateZ(-2deg);
+  }
+
+  .hangerUnitNext {
+    transform: translateX(96%) scale(0.84) rotateZ(2deg);
+  }
+
+  .hangerUnitPrev2 {
+    transform: translateX(-185%) scale(0.7) rotateZ(-3deg);
     opacity: 0.35;
   }
 
-  .coverflowCardNext2 {
-    transform: translateX(150%) scale(0.7) rotateY(-26deg);
+  .hangerUnitNext2 {
+    transform: translateX(185%) scale(0.7) rotateZ(3deg);
     opacity: 0.35;
   }
 

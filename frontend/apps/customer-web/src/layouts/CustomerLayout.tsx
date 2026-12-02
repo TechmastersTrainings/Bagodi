@@ -58,6 +58,8 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrollingDown, setIsScrollingDown] = useState(false);
+  const lastScrollYRef = useRef<number>(0);
   const [isBagBumping, setIsBagBumping] = useState(false);
   const prevCartCountRef = useRef<number>(cartCount);
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -73,10 +75,21 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
     prevCartCountRef.current = cartCount;
   }, [cartCount]);
 
-  // Scroll listener for sticky header
+  // Scroll listener: center-only logo when scrolling down, full navbar when scrolling up
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      const currentY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      setIsScrolled(currentY > 40);
+
+      if (currentY <= 50) {
+        setIsScrollingDown(false);
+      } else if (currentY > lastScrollYRef.current + 6) {
+        setIsScrollingDown(true);
+      } else if (currentY < lastScrollYRef.current - 6) {
+        setIsScrollingDown(false);
+      }
+      lastScrollYRef.current = currentY;
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -132,8 +145,13 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
           Desktop: Left Logo, Center Nav, Right (Search, Account, Wishlist, Cart)
           Mobile: Left (Menu + Logo), Right (ONLY Search)
           ================================================================ */}
-      <header className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""}`}>
+      <header
+        className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""} ${
+          isScrollingDown && !isMenuOpen && !isSearchOpen ? styles.headerCompactMode : ""
+        }`}
+      >
         <div className={styles.headerContainer}>
+          <div className={styles.scrollCenterSpacer} aria-hidden="true" />
           {/* Header Left: Menu hamburger on mobile + Logo */}
           <div className={styles.headerLeft}>
             <button

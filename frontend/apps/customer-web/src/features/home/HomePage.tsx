@@ -162,72 +162,15 @@ const GOOGLE_REVIEWS: GoogleReview[] = [
   },
 ];
 
-interface ClothingShowcaseItem {
+interface HangerRackItem {
   id: string;
-  badge: string;
   title: string;
-  subtitle: string;
   category: string;
+  price: number;
+  mrp?: number;
   img: string;
   href: string;
 }
-
-const CLOTHING_SHOWCASE_ITEMS: ClothingShowcaseItem[] = [
-  {
-    id: "attire-1",
-    badge: "SILK MARK CERTIFIED",
-    title: "Pure Handwoven Kanjeevarams",
-    subtitle: "Ceremonial bridal weaves with authentic zari borders & heirloom motifs.",
-    category: "Silk Sarees",
-    img: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=sarees",
-  },
-  {
-    id: "attire-2",
-    badge: "BESPOKE MASTER TAILORING",
-    title: "Italian Wool Suiting & Bandhgalas",
-    subtitle: "Hand-tailored coats, tuxedos & royal bandhgalas for weddings and galas.",
-    category: "Bespoke Suiting",
-    img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=blazers",
-  },
-  {
-    id: "attire-3",
-    badge: "ROYAL WEDDING ATTIRE",
-    title: "Ceremonial Sherwanis & Kurtas",
-    subtitle: "Richly embellished royal ensembles for groom & celebratory festivities.",
-    category: "Men's Festive Wear",
-    img: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=mens-wear",
-  },
-  {
-    id: "attire-4",
-    badge: "BRIDAL ATTIRE",
-    title: "Designer Bridal Lehengas",
-    subtitle: "Intricate resham embroidery & heritage handcrafted dupattas.",
-    category: "Women's Ethnic Wear",
-    img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=womens-wear",
-  },
-  {
-    id: "attire-5",
-    badge: "HEIRLOOM SILK WEAVES",
-    title: "Handloom Banarasi Silks",
-    subtitle: "Exquisite floral jaal & gold zari palla hand-loomed by master artisans.",
-    category: "Traditional Sarees",
-    img: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=sarees",
-  },
-  {
-    id: "attire-6",
-    badge: "EVENING & FORMAL ATTIRE",
-    title: "Executive Business Suits",
-    subtitle: "Precision two-piece and three-piece slim fits crafted for discerning professionals.",
-    category: "Men's Suiting",
-    img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1000&q=85",
-    href: "/catalogue?category=blazers",
-  },
-];
 
 export const HomePage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -235,49 +178,11 @@ export const HomePage: React.FC = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<"NEW" | "BEST" | "SALE">("NEW");
 
-  // 3D Perspective Coverflow Showcase State
-  const [activeCoverflowIndex, setActiveCoverflowIndex] = useState(1);
-  const [isCoverflowHovered, setIsCoverflowHovered] = useState(false);
+  // Hanger Rail Collection State
+  const [activeHangerIndex, setActiveHangerIndex] = useState(0);
+  const [isHangerHovered, setIsHangerHovered] = useState(false);
   const touchStartXRef = React.useRef<number | null>(null);
   const touchEndXRef = React.useRef<number | null>(null);
-
-  const nextCoverflow = useCallback(() => {
-    setActiveCoverflowIndex((prev) => (prev + 1) % CLOTHING_SHOWCASE_ITEMS.length);
-  }, []);
-
-  const prevCoverflow = useCallback(() => {
-    setActiveCoverflowIndex(
-      (prev) => (prev - 1 + CLOTHING_SHOWCASE_ITEMS.length) % CLOTHING_SHOWCASE_ITEMS.length
-    );
-  }, []);
-
-  useEffect(() => {
-    if (isCoverflowHovered) return;
-    const interval = setInterval(() => {
-      nextCoverflow();
-    }, 4500);
-    return () => clearInterval(interval);
-  }, [isCoverflowHovered, nextCoverflow]);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndXRef.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (touchStartXRef.current === null || touchEndXRef.current === null) return;
-    const diff = touchStartXRef.current - touchEndXRef.current;
-    if (diff > 45) {
-      nextCoverflow();
-    } else if (diff < -45) {
-      prevCoverflow();
-    }
-    touchStartXRef.current = null;
-    touchEndXRef.current = null;
-  };
 
   // Auto advance hero slideshow every 6s
   useEffect(() => {
@@ -316,14 +221,85 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch catalogue products
-  const { data: catalogueData, isLoading: isCatalogueLoading } = useQuery<PaginatedResponse<Product>>({
+  // Fetch catalogue products (used across tabs & live hanger collection)
+  const { data: catalogueData, isLoading: isCatalogueLoading } = useQuery<PaginatedResponse<Product> | Product[]>({
     queryKey: ["customer-home-products"],
-    queryFn: () => defaultApiClient.get<PaginatedResponse<Product>>("/products?limit=24"),
+    queryFn: () => defaultApiClient.get<PaginatedResponse<Product> | Product[]>("/products?limit=24"),
     staleTime: 60000,
   });
 
-  const products = catalogueData?.items || [];
+  const products: Product[] = useMemo(() => {
+    if (Array.isArray(catalogueData)) return catalogueData;
+    if (Array.isArray(catalogueData?.items)) return catalogueData.items;
+    return [];
+  }, [catalogueData]);
+
+  // Live products for "Signature Clothing Collection" Hanger Rack
+  const hangerItems: HangerRackItem[] = useMemo(() => {
+    const withPhotos = [...products]
+      .filter((p) => Boolean(p.images?.[0]?.url || (p as any).imageUrl))
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      )
+      .slice(0, 8);
+
+    return withPhotos.map((p) => {
+      const v = p.variants?.[0];
+      const price = Number(v?.sellingPrice ?? p.basePrice ?? 0);
+      const mrp = v?.mrp != null ? Number(v.mrp) : undefined;
+      return {
+        id: p.id,
+        title: p.name,
+        category: p.category?.name || p.brand?.name || "Bagodi Collection",
+        price,
+        mrp: mrp && mrp > price ? mrp : undefined,
+        img: p.images?.[0]?.url || (p as any).imageUrl || "",
+        href: `/product/${p.slug || p.id}`,
+      };
+    });
+  }, [products]);
+
+  const hangerCount = hangerItems.length;
+  const safeActiveHangerIndex = hangerCount > 0 ? activeHangerIndex % hangerCount : 0;
+
+  const nextHanger = useCallback(() => {
+    if (hangerCount <= 1) return;
+    setActiveHangerIndex((prev) => (prev + 1) % hangerCount);
+  }, [hangerCount]);
+
+  const prevHanger = useCallback(() => {
+    if (hangerCount <= 1) return;
+    setActiveHangerIndex((prev) => (prev - 1 + hangerCount) % hangerCount);
+  }, [hangerCount]);
+
+  useEffect(() => {
+    if (isHangerHovered || hangerCount <= 1) return;
+    const interval = setInterval(() => {
+      nextHanger();
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isHangerHovered, hangerCount, nextHanger]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndXRef.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartXRef.current === null || touchEndXRef.current === null) return;
+    const diff = touchStartXRef.current - touchEndXRef.current;
+    if (diff > 45) {
+      nextHanger();
+    } else if (diff < -45) {
+      prevHanger();
+    }
+    touchStartXRef.current = null;
+    touchEndXRef.current = null;
+  };
 
   // Fetch wishlist
   const { data: wishlistItems = [] } = useQuery<{ productId: string }[]>({
@@ -685,124 +661,176 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ================================================================
-          7. 3D PERSPECTIVE COVERFLOW CLOTHING SHOWCASE
+          7. SIGNATURE CLOTHING COLLECTION — LIVE PRODUCT HANGER RACK
           ================================================================ */}
-      <section
-        className={styles.coverflowSection}
-        aria-label="Signature Clothing Collection"
-        onMouseEnter={() => setIsCoverflowHovered(true)}
-        onMouseLeave={() => setIsCoverflowHovered(false)}
-      >
-        <div className={styles.container}>
-          <div className={styles.coverflowHeader}>
-            <h2 className={styles.coverflowTitle}>Signature Clothing Collection</h2>
-          </div>
-        </div>
-
-        <div
-          className={styles.coverflowContainer}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+      {(isCatalogueLoading || hangerItems.length > 0) && (
+        <section
+          className={styles.coverflowSection}
+          aria-label="Signature Clothing Collection"
+          onMouseEnter={() => setIsHangerHovered(true)}
+          onMouseLeave={() => setIsHangerHovered(false)}
         >
-          <div className={styles.coverflowStage}>
-            {CLOTHING_SHOWCASE_ITEMS.map((item, idx) => {
-              const totalItems = CLOTHING_SHOWCASE_ITEMS.length;
-              let offset = (idx - activeCoverflowIndex + totalItems) % totalItems;
-              if (offset > totalItems / 2) {
-                offset -= totalItems;
-              }
+          <div className={styles.container}>
+            <div className={styles.coverflowHeader}>
+              <h2 className={styles.coverflowTitle}>Signature Clothing Collection</h2>
+            </div>
+          </div>
 
-              let positionClass = styles.coverflowCardHidden;
-              if (offset === 0) positionClass = styles.coverflowCardActive;
-              else if (offset === 1) positionClass = styles.coverflowCardNext;
-              else if (offset === -1) positionClass = styles.coverflowCardPrev;
-              else if (offset === 2) positionClass = styles.coverflowCardNext2;
-              else if (offset === -2) positionClass = styles.coverflowCardPrev2;
+          <div
+            className={styles.hangerShowcaseWrap}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            {/* Overhead Brass / Gunmetal Garment Rail */}
+            <div className={styles.hangerRailBar} aria-hidden="true">
+              <span className={styles.railMountLeft} />
+              <span className={styles.railMountRight} />
+            </div>
 
-              const isActive = offset === 0;
-
-              return (
-                <div
-                  key={item.id}
-                  className={`${styles.coverflowCard} ${positionClass}`}
-                  onClick={() => {
-                    if (!isActive) {
-                      setActiveCoverflowIndex(idx);
-                    }
-                  }}
-                  role="button"
-                  tabIndex={isActive ? 0 : -1}
-                  aria-label={`${item.title} - ${item.category}`}
-                >
-                  <img
-                    src={item.img}
-                    alt={item.title}
-                    className={styles.coverflowImg}
-                    loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
-                  />
-                  <div className={styles.coverflowCardGradient} />
-
-                  <div className={styles.coverflowTopTag}>
-                    <span>{item.badge}</span>
-                  </div>
-
-                  <div className={styles.coverflowCardContent}>
-                    <span className={styles.coverflowItemCategory}>{item.category}</span>
-                    <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
-
-                    {isActive ? (
-                      <Link to={item.href} className={styles.coverflowCtaBtn}>
-                        <span>Explore Attire</span>
-                        <ArrowRight size={15} />
-                      </Link>
-                    ) : (
-                      <div className={styles.coverflowTapHint}>
-                        <span>View Look</span>
-                      </div>
-                    )}
-                  </div>
+            {isCatalogueLoading && hangerItems.length === 0 ? (
+              <div className={styles.hangerStage}>
+                <div className={`${styles.hangerUnit} ${styles.hangerUnitActive}`}>
+                  <div className={styles.hangerHookSkeleton} />
+                  <div className={styles.skeletonImg} style={{ width: "100%", height: "440px", borderRadius: "14px" }} />
                 </div>
-              );
-            })}
+              </div>
+            ) : (
+              <div className={styles.hangerStage}>
+                {hangerItems.map((item, idx) => {
+                  let offset = (idx - safeActiveHangerIndex + hangerCount) % hangerCount;
+                  if (offset > hangerCount / 2) {
+                    offset -= hangerCount;
+                  }
+
+                  let positionClass = styles.hangerUnitHidden;
+                  if (offset === 0) positionClass = styles.hangerUnitActive;
+                  else if (offset === 1 && hangerCount >= 2) positionClass = styles.hangerUnitNext;
+                  else if (offset === -1 && hangerCount >= 3) positionClass = styles.hangerUnitPrev;
+                  else if (offset === 2 && hangerCount >= 4) positionClass = styles.hangerUnitNext2;
+                  else if (offset === -2 && hangerCount >= 5) positionClass = styles.hangerUnitPrev2;
+
+                  const isActive = offset === 0;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`${styles.hangerUnit} ${positionClass}`}
+                      onClick={() => {
+                        if (!isActive) {
+                          setActiveHangerIndex(idx);
+                        }
+                      }}
+                      role="button"
+                      tabIndex={isActive ? 0 : -1}
+                      aria-label={`${item.title} - ${item.category}`}
+                    >
+                      {/* Sculpted Brass Hook + Wood Boutique Coat Hanger */}
+                      <div className={styles.hangerFixture} aria-hidden="true">
+                        <svg viewBox="0 0 260 66" className={styles.hangerSvg} fill="none">
+                          {/* Metal hook gripping the overhead rail */}
+                          <path
+                            d="M130 2 C121 2 117 9 122 15 C126 19 130 22 130 28"
+                            stroke="#B8925A"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                          />
+                          <circle cx="130" cy="29" r="3.5" fill="#D4B483" stroke="#7A5B28" strokeWidth="1.2" />
+                          {/* Contoured walnut/brass coat hanger body */}
+                          <path
+                            d="M130 30 C108 32 52 50 18 59 C11 61 12 65 20 65 L240 65 C248 65 249 61 242 59 C208 50 152 32 130 30 Z"
+                            fill="url(#bagodiHangerWood)"
+                            stroke="#7A5B28"
+                            strokeWidth="1.5"
+                          />
+                          {/* Brass garment clips connecting to top corners */}
+                          <rect x="44" y="61" width="12" height="5" rx="1.5" fill="#C5A15B" />
+                          <rect x="204" y="61" width="12" height="5" rx="1.5" fill="#C5A15B" />
+                          <defs>
+                            <linearGradient id="bagodiHangerWood" x1="18" y1="30" x2="242" y2="65" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor="#4A3525" />
+                              <stop offset="50%" stopColor="#7C593C" />
+                              <stop offset="100%" stopColor="#3B291C" />
+                            </linearGradient>
+                          </defs>
+                        </svg>
+                      </div>
+
+                      {/* Hanging Apparel Display Card */}
+                      <div className={styles.hangerGarmentCard}>
+                        <img
+                          src={item.img}
+                          alt={item.title}
+                          className={styles.hangerGarmentImg}
+                          loading="eager"
+                        />
+                        <div className={styles.coverflowCardGradient} />
+
+                        <div className={styles.hangerPriceTag}>
+                          <span>₹{item.price.toLocaleString("en-IN")}</span>
+                          {item.mrp && (
+                            <span className={styles.hangerMrpStrike}>
+                              ₹{item.mrp.toLocaleString("en-IN")}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className={styles.coverflowCardContent}>
+                          <span className={styles.coverflowItemCategory}>{item.category}</span>
+                          <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
+
+                          {isActive ? (
+                            <Link to={item.href} className={styles.coverflowCtaBtn}>
+                              <span>Shop Now</span>
+                              <ArrowRight size={15} />
+                            </Link>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
 
-        {/* Carousel Navigation Controls (Arrows & Pill Indicators) */}
-        <div className={styles.coverflowControls}>
-          <button
-            type="button"
-            className={styles.coverflowNavBtn}
-            onClick={prevCoverflow}
-            aria-label="Previous attire"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          <div className={styles.coverflowDots}>
-            {CLOTHING_SHOWCASE_ITEMS.map((item, dotIdx) => (
+          {hangerCount > 1 && (
+            <div className={styles.coverflowControls}>
               <button
-                key={`dot-${item.id}`}
                 type="button"
-                className={`${styles.coverflowDot} ${
-                  dotIdx === activeCoverflowIndex ? styles.coverflowDotActive : ""
-                }`}
-                onClick={() => setActiveCoverflowIndex(dotIdx)}
-                aria-label={`Go to ${item.title}`}
-              />
-            ))}
-          </div>
+                className={styles.coverflowNavBtn}
+                onClick={prevHanger}
+                aria-label="Previous garment"
+              >
+                <ChevronLeft size={20} />
+              </button>
 
-          <button
-            type="button"
-            className={styles.coverflowNavBtn}
-            onClick={nextCoverflow}
-            aria-label="Next attire"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </section>
+              <div className={styles.coverflowDots}>
+                {hangerItems.map((item, dotIdx) => (
+                  <button
+                    key={`dot-${item.id}`}
+                    type="button"
+                    className={`${styles.coverflowDot} ${
+                      dotIdx === safeActiveHangerIndex ? styles.coverflowDotActive : ""
+                    }`}
+                    onClick={() => setActiveHangerIndex(dotIdx)}
+                    aria-label={`Select ${item.title}`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className={styles.coverflowNavBtn}
+                onClick={nextHanger}
+                aria-label="Next garment"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 };
