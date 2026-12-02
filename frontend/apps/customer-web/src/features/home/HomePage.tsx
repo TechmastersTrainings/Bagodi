@@ -178,9 +178,11 @@ export const HomePage: React.FC = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<"NEW" | "BEST" | "SALE">("NEW");
 
-  // Hanger Rail Collection State (manual / hover-to-center control)
+  // Hanger Rail Collection State (hover-to-center navigation)
   const [activeHangerIndex, setActiveHangerIndex] = useState(0);
+  const [arrowHoverDir, setArrowHoverDir] = useState<"prev" | "next" | null>(null);
   const lastHoverShiftAtRef = React.useRef<number>(0);
+  const lastHoverPointRef = React.useRef<{ x: number; y: number } | null>(null);
   const touchStartXRef = React.useRef<number | null>(null);
   const touchEndXRef = React.useRef<number | null>(null);
 
@@ -276,16 +278,34 @@ export const HomePage: React.FC = () => {
   }, [hangerCount]);
 
   const handleHangerHover = useCallback(
-    (idx: number) => {
+    (idx: number, clientX?: number, clientY?: number) => {
       if (idx === safeActiveHangerIndex) return;
       const now = Date.now();
-      // Prevent accidental re-triggering while neighbor cards glide under a stationary cursor
-      if (now - lastHoverShiftAtRef.current < 620) return;
+      if (now - lastHoverShiftAtRef.current < 460) return;
+
+      if (clientX !== undefined && clientY !== undefined && lastHoverPointRef.current) {
+        const dist = Math.hypot(clientX - lastHoverPointRef.current.x, clientY - lastHoverPointRef.current.y);
+        if (dist < 10) return;
+      }
+
       lastHoverShiftAtRef.current = now;
+      if (clientX !== undefined && clientY !== undefined) {
+        lastHoverPointRef.current = { x: clientX, y: clientY };
+      }
       setActiveHangerIndex(idx);
     },
     [safeActiveHangerIndex]
   );
+
+  // Continuous gentle slide while hovering Left / Right arrow buttons
+  useEffect(() => {
+    if (!arrowHoverDir || hangerCount <= 1) return;
+    const timer = setInterval(() => {
+      if (arrowHoverDir === "next") nextHanger();
+      else prevHanger();
+    }, 700);
+    return () => clearInterval(timer);
+  }, [arrowHoverDir, hangerCount, nextHanger, prevHanger]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.targetTouches[0].clientX;
@@ -720,7 +740,11 @@ export const HomePage: React.FC = () => {
                     <div
                       key={item.id}
                       className={`${styles.hangerUnit} ${positionClass}`}
-                      onMouseEnter={() => handleHangerHover(idx)}
+                      onMouseEnter={() => {
+                        lastHoverPointRef.current = null;
+                        handleHangerHover(idx);
+                      }}
+                      onMouseMove={(e) => handleHangerHover(idx, e.clientX, e.clientY)}
                       onClick={() => {
                         if (!isActive) {
                           lastHoverShiftAtRef.current = Date.now();
@@ -805,6 +829,11 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 className={styles.coverflowNavBtn}
+                onMouseEnter={() => {
+                  prevHanger();
+                  setArrowHoverDir("prev");
+                }}
+                onMouseLeave={() => setArrowHoverDir(null)}
                 onClick={prevHanger}
                 aria-label="Previous garment"
               >
@@ -819,7 +848,14 @@ export const HomePage: React.FC = () => {
                     className={`${styles.coverflowDot} ${
                       dotIdx === safeActiveHangerIndex ? styles.coverflowDotActive : ""
                     }`}
-                    onClick={() => setActiveHangerIndex(dotIdx)}
+                    onMouseEnter={() => {
+                      lastHoverShiftAtRef.current = Date.now();
+                      setActiveHangerIndex(dotIdx);
+                    }}
+                    onClick={() => {
+                      lastHoverShiftAtRef.current = Date.now();
+                      setActiveHangerIndex(dotIdx);
+                    }}
                     aria-label={`Select ${item.title}`}
                   />
                 ))}
@@ -828,6 +864,11 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 className={styles.coverflowNavBtn}
+                onMouseEnter={() => {
+                  nextHanger();
+                  setArrowHoverDir("next");
+                }}
+                onMouseLeave={() => setArrowHoverDir(null)}
                 onClick={nextHanger}
                 aria-label="Next garment"
               >
