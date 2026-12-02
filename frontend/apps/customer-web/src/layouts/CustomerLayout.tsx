@@ -445,7 +445,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
           <div className={styles.footerBottom}>
             <div className={styles.footerBottomInner}>
               <p className={styles.copyrightText}>
-                © 2026 BAGODI. All Rights Reserved.
+                © 2026 BAGODI. All Rights Reserved. Developed by Techmasters Innovations Private Limited.
               </p>
             </div>
           </div>
