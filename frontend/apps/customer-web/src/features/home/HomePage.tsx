@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styles from "./HomePage.module.css";
 import { ProductCard } from "../catalogue/components/ProductCard";
 import { defaultApiClient } from "@bagodi/api-client";
@@ -173,6 +173,7 @@ interface HangerRackItem {
 }
 
 export const HomePage: React.FC = () => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
   const [activeSlide, setActiveSlide] = useState(0);
@@ -180,7 +181,7 @@ export const HomePage: React.FC = () => {
 
   // Hanger Rail Collection State (hover-to-center navigation)
   const [activeHangerIndex, setActiveHangerIndex] = useState(0);
-  const [arrowHoverDir, setArrowHoverDir] = useState<"prev" | "next" | null>(null);
+  const [hoveredHangerId, setHoveredHangerId] = useState<string | null>(null);
   const lastHoverShiftAtRef = React.useRef<number>(0);
   const lastHoverPointRef = React.useRef<{ x: number; y: number } | null>(null);
   const touchStartXRef = React.useRef<number | null>(null);
@@ -242,7 +243,8 @@ export const HomePage: React.FC = () => {
       .filter((p) => Boolean(p.images?.[0]?.url || (p as any).imageUrl))
       .sort(
         (a, b) =>
-          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+          new Date(b.createdAt || (b as any).created_at || 0).getTime() -
+          new Date(a.createdAt || (a as any).created_at || 0).getTime()
       )
       .slice(0, 8);
 
@@ -296,16 +298,6 @@ export const HomePage: React.FC = () => {
     },
     [safeActiveHangerIndex]
   );
-
-  // Continuous gentle slide while hovering Left / Right arrow buttons
-  useEffect(() => {
-    if (!arrowHoverDir || hangerCount <= 1) return;
-    const timer = setInterval(() => {
-      if (arrowHoverDir === "next") nextHanger();
-      else prevHanger();
-    }, 700);
-    return () => clearInterval(timer);
-  }, [arrowHoverDir, hangerCount, nextHanger, prevHanger]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.targetTouches[0].clientX;
@@ -741,17 +733,23 @@ export const HomePage: React.FC = () => {
                       key={item.id}
                       className={`${styles.hangerUnit} ${positionClass}`}
                       onMouseEnter={() => {
+                        setHoveredHangerId(item.id);
                         lastHoverPointRef.current = null;
                         handleHangerHover(idx);
                       }}
+                      onMouseLeave={() => {
+                        setHoveredHangerId((prev) => (prev === item.id ? null : prev));
+                      }}
                       onMouseMove={(e) => handleHangerHover(idx, e.clientX, e.clientY)}
                       onClick={() => {
-                        if (!isActive) {
+                        if (isActive || hoveredHangerId === item.id) {
+                          navigate(item.href);
+                        } else {
                           lastHoverShiftAtRef.current = Date.now();
                           setActiveHangerIndex(idx);
                         }
                       }}
-                      role="button"
+                      role="link"
                       tabIndex={isActive ? 0 : -1}
                       aria-label={`${item.title} - ${item.category}`}
                     >
@@ -810,10 +808,10 @@ export const HomePage: React.FC = () => {
                           <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
 
                           {isActive ? (
-                            <Link to={item.href} className={styles.coverflowCtaBtn}>
+                            <span className={styles.coverflowCtaBtn}>
                               <span>Shop Now</span>
                               <ArrowRight size={15} />
-                            </Link>
+                            </span>
                           ) : null}
                         </div>
                       </div>
@@ -824,58 +822,27 @@ export const HomePage: React.FC = () => {
             )}
           </div>
 
-          {hangerCount > 1 && (
-            <div className={styles.coverflowControls}>
-              <button
-                type="button"
-                className={styles.coverflowNavBtn}
-                onMouseEnter={() => {
-                  prevHanger();
-                  setArrowHoverDir("prev");
-                }}
-                onMouseLeave={() => setArrowHoverDir(null)}
-                onClick={prevHanger}
-                aria-label="Previous garment"
-              >
-                <ChevronLeft size={20} />
-              </button>
-
-              <div className={styles.coverflowDots}>
-                {hangerItems.map((item, dotIdx) => (
-                  <button
-                    key={`dot-${item.id}`}
-                    type="button"
-                    className={`${styles.coverflowDot} ${
-                      dotIdx === safeActiveHangerIndex ? styles.coverflowDotActive : ""
-                    }`}
-                    onMouseEnter={() => {
-                      lastHoverShiftAtRef.current = Date.now();
-                      setActiveHangerIndex(dotIdx);
-                    }}
-                    onClick={() => {
-                      lastHoverShiftAtRef.current = Date.now();
-                      setActiveHangerIndex(dotIdx);
-                    }}
-                    aria-label={`Select ${item.title}`}
-                  />
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className={styles.coverflowNavBtn}
-                onMouseEnter={() => {
-                  nextHanger();
-                  setArrowHoverDir("next");
-                }}
-                onMouseLeave={() => setArrowHoverDir(null)}
-                onClick={nextHanger}
-                aria-label="Next garment"
-              >
-                <ChevronRight size={20} />
-              </button>
+          {/* Smooth Left-Scrolling Marquee about Bagodi Shopping Mall */}
+          <div className={styles.mallMarqueeWrap} aria-label="Bagodi Shopping Mall Highlights">
+            <div className={styles.mallMarqueeTrack}>
+              {[0, 1].map((dup) => (
+                <div key={dup} className={styles.mallMarqueeGroup} aria-hidden={dup === 1}>
+                  <span>BAGODI SHOPPING MALL</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                  <span>EST. 1968 · BIDAR</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                  <span>AUTHENTIC SILK MARK SAREES</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                  <span>BESPOKE SUITING &amp; TAILORING</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                  <span>MEN&apos;S · WOMEN&apos;S · KIDSWEAR</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                  <span>MEENAKSHI TOWER, UDGIR ROAD</span>
+                  <span className={styles.marqueeDot}>✦</span>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
         </section>
       )}
     </div>
