@@ -224,17 +224,28 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch catalogue products (used across tabs & live hanger collection)
+  // Fetch catalogue products (strictly live, active, published items from backend)
   const { data: catalogueData, isLoading: isCatalogueLoading } = useQuery<PaginatedResponse<Product> | Product[]>({
     queryKey: ["customer-home-products"],
     queryFn: () => defaultApiClient.get<PaginatedResponse<Product> | Product[]>("/products?limit=24"),
-    staleTime: 60000,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   const products: Product[] = useMemo(() => {
-    if (Array.isArray(catalogueData)) return catalogueData;
-    if (Array.isArray(catalogueData?.items)) return catalogueData.items;
-    return [];
+    const raw = Array.isArray(catalogueData)
+      ? catalogueData
+      : Array.isArray(catalogueData?.items)
+      ? catalogueData.items
+      : [];
+    return raw.filter(
+      (p: any) =>
+        p.status !== "archived" &&
+        p.status !== "draft" &&
+        p.is_published !== false &&
+        !p.isArchived &&
+        p.isActive !== false
+    );
   }, [catalogueData]);
 
   // Live products for "Signature Clothing Collection" Hanger Rack
