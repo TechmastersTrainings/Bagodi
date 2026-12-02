@@ -223,9 +223,9 @@ export const CustomerAuthPage: React.FC = () => {
                 alt="Bagodi Shopping Mall — ಬಾಗೋಡಿ"
                 style={{ height: 64, width: "auto", marginBottom: 10, display: "block" }}
               />
-              <h1 className={styles.title}>Welcome Back</h1>
+              <h1 className={styles.title}>Sign In</h1>
               <p className={styles.subtitle}>
-                Enter your mobile number or email address. We'll send an instant verification code to access your account.
+                Enter your mobile number or email for OTP verification.
               </p>
             </div>
 

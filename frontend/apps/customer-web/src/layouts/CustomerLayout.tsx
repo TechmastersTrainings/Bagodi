@@ -122,7 +122,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
       <div className={styles.announcementStrip}>
         <div className={styles.announcementInner}>
           <p className={styles.announcementItem}>
-            EST. 1968 · BIDAR FLAGSHIP STORE · AUTHENTIC SILK MARK PURE SILKS · BESPOKE MASTER TAILORING
+            EST. 1968 · BIDAR FLAGSHIP STORE
           </p>
         </div>
       </div>
@@ -399,7 +399,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
             <div>
               <h6 className={styles.footerColHeading}>Newsletter</h6>
               <p className={styles.footerDesc}>
-                Sign up for our newsletter to receive the latest updates on festive weaves, bespoke arrivals and exclusive seasonal offers.
+                Get new arrival &amp; festive offer updates.
               </p>
               {newsletterSubscribed ? (
                 <p style={{ color: "#2E7D32", fontWeight: 600, fontSize: "14px" }}>
@@ -427,7 +427,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({
           <div className={styles.footerBottom}>
             <div className={styles.footerBottomInner}>
               <p className={styles.copyrightText}>
-                © 2026 BAGODI. All Rights Reserved. Powered by TechMasters Innovations Private Limited.
+                © 2026 BAGODI. All Rights Reserved.
               </p>
             </div>
           </div>

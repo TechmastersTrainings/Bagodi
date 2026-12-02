@@ -196,8 +196,8 @@ export const CartPage: React.FC = () => {
         <div className={styles.cartContainer}>
           <div className={styles.emptyBagWrap}>
             <EmptyState
-              title="Your Bagodi Shopping Bag is Empty"
-              description="Discover handwoven silks, tailored suiting, and celebratory ethnic ensembles crafted at our Bidar flagship store."
+              title="Your Shopping Bag is Empty"
+              description="Add garments to continue."
               icon={<ShoppingBag size={44} strokeWidth={1.5} color="#6B1E2B" />}
               action={
                 <Link to="/catalogue" style={{ textDecoration: "none" }}>
@@ -308,7 +308,7 @@ export const CartPage: React.FC = () => {
                     </p>
                   ) : (
                     <p className={styles.deliverySubtext}>
-                      Dispatched directly from Bagodi Flagship Store, Bidar
+                      Enter PIN code for delivery time
                     </p>
                   )}
                   {pincodeError && <p className={styles.pincodeErrorText}>{pincodeError}</p>}
@@ -421,9 +421,6 @@ export const CartPage: React.FC = () => {
                         <div>
                           <span className={styles.itemBrandKicker}>{brandName}</span>
                           <h3 className={styles.itemName}>{productName}</h3>
-                          <p className={styles.soldByText}>
-                            Sold by: Bagodi Flagship Store, Bidar
-                          </p>
                         </div>
 
                         <button
@@ -690,7 +687,7 @@ export const CartPage: React.FC = () => {
 
               <div className={styles.trustFoot}>
                 <ShieldCheck size={14} color="#003C54" />
-                <span>100% Authentic Apparel • Insured Bidar Dispatch</span>
+                <span>Insured Dispatch • Bagodi Bidar</span>
               </div>
             </div>
           </aside>

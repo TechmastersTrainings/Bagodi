@@ -19,7 +19,6 @@ import {
   ArrowLeft,
   Tag,
   X,
-  Sparkles,
   Lock,
   RotateCcw,
 } from "lucide-react";
@@ -333,29 +332,22 @@ export const CheckoutPage: React.FC = () => {
         <div className={styles.headerTopRow}>
           <Link to="/cart" className={styles.backLink}>
             <ArrowLeft size={13} />
-            <span>Return to Bag</span>
+            <span>Back to Bag</span>
           </Link>
-          <div className={styles.atelierBadge}>
-            <Sparkles size={11} color="#C5A15B" />
-            <span>Bagodi Flagship Checkout</span>
-          </div>
         </div>
 
         <div className={styles.headerMainRow}>
           <div>
-            <h1 className={styles.checkoutTitle}>Checkout & Order Review</h1>
-            <p className={styles.checkoutSubtitle}>
-              Confirm delivery address, speed, and payment method for Flagship dispatch.
-            </p>
+            <h1 className={styles.checkoutTitle}>Checkout</h1>
           </div>
 
           {user && (
             <div className={styles.userBadgeCompact}>
               <CheckCircle2 size={13} className={styles.userBadgeCheck} />
               <span className={styles.userBadgeDetails}>
-                {user.fullName || (user as any)?.display_name || "Client"} • {user.phone || (user as any)?.phone_e164 || user.email || ""}
+                {user.fullName || (user as any)?.display_name || "Customer"} • {user.phone || (user as any)?.phone_e164 || user.email || ""}
               </span>
-              <span className={styles.userBadgeStatus}>Logged In</span>
+              <span className={styles.userBadgeStatus}>Signed In</span>
             </div>
           )}
         </div>
@@ -568,10 +560,10 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <div className={styles.optionContent}>
                   <div className={styles.optionTopRow}>
-                    <span className={styles.optionName}>Standard Dispatch (3-5 Days)</span>
+                    <span className={styles.optionName}>Standard Delivery</span>
                     <span className={styles.freeBadge}>FREE</span>
                   </div>
-                  <span className={styles.optionNote}>Bidar Flagship boutique insured packaging</span>
+                  <span className={styles.optionNote}>3–5 days</span>
                 </div>
               </div>
 
@@ -584,10 +576,10 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <div className={styles.optionContent}>
                   <div className={styles.optionTopRow}>
-                    <span className={styles.optionName}>Express Priority (1-2 Days)</span>
+                    <span className={styles.optionName}>Express Delivery</span>
                     <span className={styles.priceAddonBadge}>+₹150</span>
                   </div>
-                  <span className={styles.optionNote}>Priority air-courier handling</span>
+                  <span className={styles.optionNote}>1–2 days</span>
                 </div>
               </div>
             </div>
@@ -791,15 +783,11 @@ export const CheckoutPage: React.FC = () => {
             <div className={styles.securityTrustRow}>
               <div className={styles.trustItem}>
                 <ShieldCheck size={15} color="#16a34a" />
-                <span>Silk Mark Certified Handpicked Luxury</span>
-              </div>
-              <div className={styles.trustItem}>
-                <Truck size={15} color="#C5A15B" />
-                <span>Insured Bidar Flagship Dispatch</span>
+                <span>Insured Delivery • Authentic Garments</span>
               </div>
               <div className={styles.trustItem}>
                 <RotateCcw size={15} color="#6B1E2B" />
-                <span>24-Hour Easy Exchange Policy (Exchange Only)</span>
+                <span>24-Hour Exchange Policy (Exchange Only)</span>
               </div>
             </div>
           </div>

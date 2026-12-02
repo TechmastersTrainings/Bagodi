@@ -357,11 +357,9 @@ export const ProductDetailPage: React.FC = () => {
                     <span className={styles.discountPill}>-{discountPercent}%</span>
                   )}
                 </div>
-                <p className={styles.shortDesc}>
-                  {product.description && !product.description.startsWith("http")
-                    ? product.description
-                    : "Authentic garment tailored with premium handpicked fabric at Bagodi Flagship Boutique, Bidar."}
-                </p>
+                {product.description && !product.description.startsWith("http") && (
+                  <p className={styles.shortDesc}>{product.description}</p>
+                )}
               </div>
             </div>
 
@@ -427,10 +425,10 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Stock Status Line */}
             {isOutOfStock ? (
-              <p className={styles.stockOutText}>Out of stock in this variant.</p>
+              <p className={styles.stockOutText}>Out of stock</p>
             ) : isLowStock ? (
               <p className={styles.stockLowText}>
-                Only {activeVariant.availableStock} left in stock at Bidar Flagship Store.
+                Only {activeVariant.availableStock} left
               </p>
             ) : null}
 
@@ -521,18 +519,18 @@ export const ProductDetailPage: React.FC = () => {
               <div className={styles.assuranceItem}>
                 <Truck size={15} strokeWidth={1.7} />
                 <span>
-                  Estimated Delivery: <strong>2–5 days</strong> across Karnataka &amp; pan-India.
+                  Delivery: <strong>2–5 days</strong>
                 </span>
               </div>
               <div className={styles.assuranceItem}>
                 <RefreshCw size={15} strokeWidth={1.7} />
                 <span>
-                  <strong>24-Hour Exchange Available</strong> — No return or refund; size &amp; style exchange only.
+                  <strong>24-Hour Exchange Available</strong> — No return or refund; exchange only.
                 </span>
               </div>
               <div className={styles.assuranceItem}>
                 <ShieldCheck size={15} strokeWidth={1.7} />
-                <span>100% Authentic BAGODI Heritage • In-store alteration available in Bidar.</span>
+                <span>Alterations available at Bidar store</span>
               </div>
             </div>
 
@@ -600,15 +598,14 @@ export const ProductDetailPage: React.FC = () => {
                   <p className={styles.tabParagraph}>
                     {product.description && !product.description.startsWith("http")
                       ? product.description
-                      : "Curated at Bagodi Flagship Boutique, Bidar. Crafted with authentic materials, balanced proportions, and enduring comfort for celebratory and everyday occasions."}
+                      : "Crafted for comfort and everyday elegance."}
                   </p>
                 </div>
                 <div>
-                  <h3 className={styles.tabSubHeading}>FABRIC &amp; SPECIFICATIONS</h3>
+                  <h3 className={styles.tabSubHeading}>SPECIFICATIONS</h3>
                   <ul className={styles.tabList}>
-                    {product.fabricDetails && <li>Fabric &amp; Weave: {product.fabricDetails}</li>}
-                    <li>Inclusive of all applicable GST taxes</li>
-                    <li>Quality inspected at Bagodi Flagship Store, Bidar</li>
+                    {product.fabricDetails && <li>Fabric: {product.fabricDetails}</li>}
+                    <li>Inclusive of all GST taxes</li>
                   </ul>
                 </div>
               </div>
@@ -617,9 +614,9 @@ export const ProductDetailPage: React.FC = () => {
             {activeTab === "shipping" && (
               <div className={styles.tabTwoCol}>
                 <div>
-                  <h3 className={styles.tabSubHeading}>DISPATCH &amp; DELIVERY</h3>
+                  <h3 className={styles.tabSubHeading}>DELIVERY</h3>
                   <p className={styles.tabParagraph}>
-                    Orders are dispatched directly from Bagodi Shopping Mall, Meenakshi Tower, Udgir Road, Bidar. Standard delivery takes 2–5 business days across Karnataka and pan-India.
+                    Dispatched from Bagodi Store, Bidar. Delivery in 2–5 business days.
                   </p>
                 </div>
                 <div>
@@ -633,10 +630,10 @@ export const ProductDetailPage: React.FC = () => {
 
             {activeTab === "care" && (
               <div>
-                <h3 className={styles.tabSubHeading}>GARMENT CARE &amp; ALTERATIONS</h3>
+                <h3 className={styles.tabSubHeading}>CARE &amp; ALTERATIONS</h3>
                 <p className={styles.tabParagraph}>
                   {product.careInstructions ||
-                    "Dry clean recommended for pure silks, embroidered ethnic wear, and tailored wool suiting. Complimentary in-store tailoring and alterations are available at our Bidar flagship store."}
+                    "Dry clean recommended for silk and embroidered garments. Alterations available at Bidar store."}
                 </p>
               </div>
             )}

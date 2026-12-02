@@ -1219,7 +1219,8 @@
   }
 
   .sectionHeading {
-    font-size: 22px;
+    font-size: 21px;
+    line-height: 1.25;
   }
 
   .categoriesSection {
@@ -1227,11 +1228,16 @@
   }
 
   .sectionHeaderRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
     margin-bottom: 20px;
   }
 
   .viewAllLink {
-    font-size: 13px;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .circlesTrack {

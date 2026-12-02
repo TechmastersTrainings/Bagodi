@@ -11,7 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
-  Sparkles,
   ArrowUpRight,
   CheckCircle2,
 } from "lucide-react";
@@ -52,27 +51,27 @@ interface SlideData {
 const HERO_SLIDES: SlideData[] = [
   {
     id: "silks",
-    subheading: "AUTHENTIC SILK MARK HERITAGE",
+    subheading: "SILK MARK CERTIFIED",
     title: "Pure Handwoven Silks",
-    desc: "Exquisite Kanjeevarams, traditional Banarasi weaves, and ceremonial bridal sarees hand-loomed by master artisans.",
-    ctaText: "Shop Pure Silks",
+    desc: "",
+    ctaText: "Shop Silks",
     ctaHref: "/catalogue?category=sarees",
     img: heroFestiveSilksImg,
   },
   {
     id: "blazers",
-    subheading: "BESPOKE CEREMONIAL SUITING",
-    title: "Find Your Signature Style",
-    desc: "Discover tailored bandhgalas, fine wool suiting, and royal ceremonial couture from Bidar's premier fashion house.",
+    subheading: "BESPOKE SUITING",
+    title: "Tailored Suits & Bandhgalas",
+    desc: "",
     ctaText: "Explore Collection",
     ctaHref: "/catalogue?category=blazers",
     img: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=2400&q=92",
   },
   {
     id: "menswear",
-    subheading: "CONTEMPORARY & FESTIVE PRET",
+    subheading: "FESTIVE MENSWEAR",
     title: "Royal Menswear Edit",
-    desc: "Impeccably tailored suits, kurtas, and luxury ensembles for weddings, galas, and festive family celebrations.",
+    desc: "",
     ctaText: "Shop Menswear",
     ctaHref: "/catalogue?category=mens-wear",
     img: heroBandhgalaSuitImg,
@@ -384,7 +383,7 @@ export const HomePage: React.FC = () => {
                   <div className={styles.slideContent}>
                     <span className={styles.slideSubheading}>{slide.subheading}</span>
                     <h1 className={styles.slideTitle}>{slide.title}</h1>
-                    <p className={styles.slideDesc}>{slide.desc}</p>
+                    {slide.desc && <p className={styles.slideDesc}>{slide.desc}</p>}
                     <Link to={slide.ctaHref} className={styles.slideCtaBtn}>
                       <span>{slide.ctaText}</span>
                       <ArrowRight size={16} />
@@ -567,11 +566,9 @@ export const HomePage: React.FC = () => {
         <div className={styles.container}>
           <div className={styles.countdownGrid}>
             <div className={styles.countdownLeft}>
-              <span className={styles.countdownSubtitle}>LIMITED-TIME FESTIVE DEALS</span>
-              <h2 className={styles.countdownTitle}>Limited-Time Deals On!</h2>
+              <h2 className={styles.countdownTitle}>Festive Offers</h2>
               <p className={styles.countdownDesc}>
-                Enjoy up to 50% off select handcrafted silks, designer suits, and festive family apparel.
-                Complimentary doorstep delivery and master alteration guarantees included.
+                Up to 50% off selected collections.
               </p>
               <div className={styles.countdownBoxes}>
                 <div className={styles.timeBox}>
@@ -630,7 +627,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
                 <p className={styles.googleRatingMeta}>
-                  Based on <strong>4,820+ verified Google reviews</strong> · Bidar Flagship &amp; Online Store
+                  <strong>4,820+ verified Google reviews</strong>
                 </p>
               </div>
             </div>
@@ -698,10 +695,6 @@ export const HomePage: React.FC = () => {
       >
         <div className={styles.container}>
           <div className={styles.coverflowHeader}>
-            <div className={styles.coverflowBadge}>
-              <Sparkles size={14} />
-              <span>HANDCRAFTED ATTIRE &amp; APPAREL</span>
-            </div>
             <h2 className={styles.coverflowTitle}>Signature Clothing Collection</h2>
           </div>
         </div>
