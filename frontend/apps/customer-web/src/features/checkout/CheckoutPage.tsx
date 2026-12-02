@@ -790,16 +790,16 @@ export const CheckoutPage: React.FC = () => {
             {/* Compact Trust Assurance Strip */}
             <div className={styles.securityTrustRow}>
               <div className={styles.trustItem}>
-                <ShieldCheck size={13} color="#16a34a" />
+                <ShieldCheck size={15} color="#16a34a" />
                 <span>Silk Mark Certified Handpicked Luxury</span>
               </div>
               <div className={styles.trustItem}>
-                <Truck size={13} color="#C5A15B" />
+                <Truck size={15} color="#C5A15B" />
                 <span>Insured Bidar Flagship Dispatch</span>
               </div>
               <div className={styles.trustItem}>
-                <RotateCcw size={13} color="#6B1E2B" />
-                <span>7-Day Easy Exchange Policy</span>
+                <RotateCcw size={15} color="#6B1E2B" />
+                <span>24-Hour Easy Exchange Policy (Exchange Only)</span>
               </div>
             </div>
           </div>

@@ -527,7 +527,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className={styles.assuranceItem}>
                 <RefreshCw size={15} strokeWidth={1.7} />
                 <span>
-                  <strong>7 Days Exchange Available</strong> — No return or refund; size &amp; style exchange only.
+                  <strong>24-Hour Exchange Available</strong> — No return or refund; size &amp; style exchange only.
                 </span>
               </div>
               <div className={styles.assuranceItem}>
@@ -625,7 +625,7 @@ export const ProductDetailPage: React.FC = () => {
                 <div>
                   <h3 className={styles.tabSubHeading}>EXCHANGE POLICY</h3>
                   <p className={styles.tabParagraph}>
-                    Bagodi offers hassle-free size or style exchanges within 7 days of delivery in unused condition with original tags. Please note there are no cash refunds or returns—exchange only.
+                    Bagodi offers hassle-free size or style exchanges within 24 hours of delivery in unused condition with original tags. Please note there are no cash refunds or returns—exchange only.
                   </p>
                 </div>
               </div>

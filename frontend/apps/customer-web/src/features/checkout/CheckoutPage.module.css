@@ -3,7 +3,7 @@
 .checkoutContainer {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 14px 16px calc(76px + env(safe-area-inset-bottom, 0px)) 16px;
+  padding: 18px 20px calc(80px + env(safe-area-inset-bottom, 0px)) 20px;
   box-sizing: border-box;
 }
 
@@ -12,25 +12,27 @@
    ===================================================================== */
 
 .checkoutHeader {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .headerTopRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: #7E8580;
+  color: #6B726D;
   text-decoration: none;
   transition: color 0.15s ease;
 }
@@ -43,14 +45,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #B69A75;
+  color: #9A7B47;
   background: rgba(197, 161, 91, 0.1);
-  border: 1px solid rgba(197, 161, 91, 0.3);
-  padding: 3px 10px;
+  border: 1px solid rgba(197, 161, 91, 0.35);
+  padding: 4px 12px;
   border-radius: 999px;
 }
 
@@ -64,32 +66,34 @@
 
 .checkoutTitle {
   font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(20px, 2.2vw, 25px);
+  font-size: clamp(24px, 2.6vw, 31px);
   font-weight: 700;
   color: #121413;
   margin: 0;
   letter-spacing: -0.015em;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 
 .checkoutSubtitle {
-  font-size: 11.5px;
-  color: #666666;
-  margin: 2px 0 0 0;
-  line-height: 1.35;
+  font-size: 14px;
+  color: #555555;
+  margin: 4px 0 0 0;
+  line-height: 1.45;
 }
 
 /* Compact Logged In User Pill */
 .userBadgeCompact {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 8px;
   background: #F4FBF7;
   border: 1px solid #A7F3D0;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 13px;
   box-sizing: border-box;
+  max-width: 100%;
 }
 
 .userBadgeCheck {
@@ -100,17 +104,19 @@
 .userBadgeDetails {
   font-weight: 600;
   color: #111827;
+  word-break: break-word;
 }
 
 .userBadgeStatus {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #047857;
   background: #DCFCE7;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 /* =====================================================================
@@ -120,7 +126,7 @@
 .checkoutGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 18px;
 }
 
 @media (min-width: 960px) {
@@ -133,7 +139,7 @@
 .stepsColumn {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 /* =====================================================================
@@ -143,8 +149,8 @@
 .stepSection {
   background: #FFFFFF;
   border: 1px solid #E5E0D5;
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-radius: 14px;
+  padding: 16px 18px;
   box-shadow: 0 4px 16px rgba(24, 18, 12, 0.04);
   box-sizing: border-box;
 }
@@ -153,20 +159,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 7px;
+  gap: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #EDE4D3;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .stepHeaderTitleGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  min-width: 0;
 }
 
 .stepNumber {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--primary);
   color: #FAF6EF;
@@ -174,7 +182,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 13px;
   border: 1px solid #B8925A;
   flex-shrink: 0;
 }
@@ -186,7 +194,7 @@
 
 .stepTitle {
   font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 14.5px;
+  font-size: 18px;
   font-weight: 700;
   color: #121413;
   margin: 0;
@@ -196,17 +204,18 @@
 .addAddressHeaderBtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: transparent;
   border: 1px solid #B69A75;
   color: #8F6D26;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .addBtnTextMobile {
@@ -241,14 +250,14 @@
 
 .addressCard {
   border: 1.5px solid #EAE6DF;
-  border-radius: 9px;
-  padding: 9px 11px;
+  border-radius: 10px;
+  padding: 12px 14px;
   cursor: pointer;
   background: #FCFBF9;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
@@ -308,7 +317,7 @@
 
 .recipientName {
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 15px;
   color: #111827;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -316,8 +325,8 @@
 }
 
 .defaultBadge {
-  font-size: 9px;
-  padding: 1px 6px;
+  font-size: 10.5px;
+  padding: 2px 7px;
   background: rgba(197, 161, 91, 0.12);
   color: #8F6D26;
   border: 1px solid rgba(197, 161, 91, 0.35);
@@ -329,16 +338,16 @@
 }
 
 .addressBody {
-  font-size: 11px;
+  font-size: 13.5px;
   color: #4A4A4A;
-  line-height: 1.45;
+  line-height: 1.5;
   margin: 0;
   word-break: break-word;
   overflow-wrap: break-word;
 }
 
 .addressPhone {
-  font-size: 11px;
+  font-size: 13.5px;
   color: #1C1714;
   font-weight: 600;
 }
@@ -351,8 +360,8 @@
 /* Inline Address Form */
 .addressFormContainer {
   background: #FAF8F5;
-  padding: 12px 14px;
-  border-radius: 9px;
+  padding: 14px 16px;
+  border-radius: 10px;
   border: 1.5px solid #EAE6DF;
 }
 
@@ -360,11 +369,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .formTitle {
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 700;
   color: #111827;
   margin: 0;
@@ -373,13 +382,13 @@
 .formCancelBtn {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   background: transparent;
   border: none;
-  color: #777777;
-  font-size: 11px;
+  color: #666666;
+  font-size: 13px;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 3px 8px;
 }
 
 .formCancelBtn:hover {
@@ -440,12 +449,12 @@
 
 .compactOptionCard {
   border: 1.5px solid #EAE6DF;
-  border-radius: 9px;
-  padding: 8px 11px;
+  border-radius: 10px;
+  padding: 12px 14px;
   background: #FCFBF9;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   cursor: pointer;
   transition: all 0.15s ease;
   box-sizing: border-box;
@@ -467,7 +476,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -475,61 +484,64 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .optionName {
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #111827;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .optionNote {
-  font-size: 10px;
-  color: #666666;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: #5E5E5E;
+  line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 /* Compact Badges */
 .freeBadge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #15803D;
   background: #DCFCE7;
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
 }
 
 .priceAddonBadge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #8F6D26;
   background: rgba(197, 161, 91, 0.15);
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
 }
 
 .fastBadge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #15803D;
   background: #DCFCE7;
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
 }
 
 .zeroAdvanceBadge {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #8F6D26;
   background: rgba(197, 161, 91, 0.15);
-  padding: 1px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
 }
 
 /* =====================================================================
@@ -544,7 +556,7 @@
   background: #FFFFFF;
   border: 1.5px solid rgba(196, 154, 75, 0.45);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 18px 20px;
   box-shadow: 0 8px 26px rgba(24, 18, 12, 0.07);
   position: relative;
   overflow: hidden;
@@ -573,24 +585,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 7px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #F0ECE4;
-  margin-bottom: 9px;
+  margin-bottom: 12px;
 }
 
 .summaryTitle {
   font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: #121413;
 }
 
 .itemCountBadge {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #8F6D26;
   background: rgba(197, 161, 91, 0.12);
-  padding: 2px 7px;
+  padding: 3px 9px;
   border-radius: 999px;
 }
 
@@ -598,9 +610,9 @@
 .itemPreviewList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 9px;
-  max-height: 125px;
+  gap: 8px;
+  margin-bottom: 12px;
+  max-height: 160px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -618,15 +630,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
+  gap: 10px;
+  font-size: 14px;
 }
 
 .itemPreviewInfo {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
-  max-width: 70%;
+  flex: 1;
 }
 
 .itemPreviewName {
@@ -638,47 +651,49 @@
 }
 
 .itemPreviewMeta {
-  font-size: 10px;
-  color: #777777;
+  font-size: 12px;
+  color: #666666;
 }
 
 .itemPreviewPrice {
   font-weight: 600;
   color: #111827;
   font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
+  font-size: 14px;
+  flex-shrink: 0;
 }
 
 /* Privilege Coupon Section */
 .couponSection {
   border-top: 1px solid #F0ECE4;
-  padding: 8px 0;
+  padding: 12px 0;
 }
 
 .couponHeading {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: #8F6D26;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 5px;
+  gap: 5px;
+  margin-bottom: 7px;
 }
 
 .couponInputGroup {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .couponInputField {
   flex: 1;
+  min-width: 0;
   background: #FAF8F5;
   border: 1px solid #EAE6DF;
   border-radius: 7px;
-  padding: 6px 10px;
-  font-size: 11px;
+  padding: 9px 12px;
+  font-size: 13.5px;
   color: #111827;
   font-family: var(--font-mono, monospace);
   outline: none;
@@ -691,9 +706,10 @@
 }
 
 .applyCouponBtn {
-  font-size: 11px !important;
-  padding: 5px 12px !important;
-  height: 31px !important;
+  font-size: 13px !important;
+  padding: 0 14px !important;
+  height: 38px !important;
+  flex-shrink: 0;
 }
 
 .couponAppliedCard {
@@ -703,20 +719,20 @@
   background: #F4FBF7;
   border: 1px solid #A7F3D0;
   border-radius: 7px;
-  padding: 6px 10px;
+  padding: 8px 12px;
 }
 
 .appliedCode {
   display: block;
   font-weight: 700;
   color: #15803D;
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-family: var(--font-mono, monospace);
 }
 
 .appliedMsg {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #4A4A4A;
 }
 
@@ -732,23 +748,23 @@
 
 .couponErrorText {
   color: #6B1E2B;
-  font-size: 10px;
-  margin-top: 3px;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
 /* Price Calculations */
 .priceBreakdownSection {
   border-top: 1px solid #F0ECE4;
-  padding-top: 8px;
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
 }
 
 .priceRow {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #4A4A4A;
 }
 
@@ -762,25 +778,25 @@
   justify-content: space-between;
   align-items: baseline;
   border-top: 1px solid #EAE6DF;
-  padding-top: 7px;
-  margin-top: 4px;
+  padding-top: 10px;
+  margin-top: 6px;
 }
 
 .totalPayableLabel {
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: 16px;
   color: #111827;
   display: block;
 }
 
 .taxSubtext {
-  font-size: 9px;
-  color: #888888;
+  font-size: 11.5px;
+  color: #777777;
   display: block;
 }
 
 .totalPayableAmount {
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 700;
   color: #1A1511;
   font-family: var(--font-mono, monospace);
@@ -788,7 +804,7 @@
 
 /* Proceed CTA Button */
 .ctaButtonWrapper {
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .proceedBtn {
@@ -796,10 +812,10 @@
   border: 1px solid rgba(196, 154, 75, 0.6) !important;
   color: #FAF6EF !important;
   font-weight: 700 !important;
-  font-size: 13.5px !important;
+  font-size: 15.5px !important;
   letter-spacing: 0.02em !important;
-  height: 44px !important;
-  padding: 0 16px !important;
+  height: 48px !important;
+  padding: 0 18px !important;
   border-radius: 8px !important;
   box-shadow: 0 6px 18px rgba(24, 18, 12, 0.24) !important;
   cursor: pointer;
@@ -831,33 +847,58 @@
 .securityTrustRow {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 9px;
-  padding-top: 7px;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid #F0ECE4;
 }
 
 .trustItem {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  color: #666666;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #555555;
   font-weight: 500;
+  line-height: 1.35;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .checkoutContainer {
-    padding: 10px 12px calc(80px + env(safe-area-inset-bottom, 0px)) 12px;
+    padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px)) 14px;
+  }
+
+  .headerMainRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .userBadgeCompact {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 8px 12px;
   }
 
   .stepSection {
-    padding: 10px 12px;
+    padding: 14px 14px;
   }
 
+  .checkoutSummary {
+    padding: 16px 14px;
+  }
+
+  .proceedBtn {
+    height: 50px !important;
+    font-size: 15.5px !important;
+  }
+}
+
+@media (max-width: 480px) {
   .addAddressHeaderBtn {
-    font-size: 10px;
-    padding: 2px 6px;
+    font-size: 12.5px;
+    padding: 5px 10px;
   }
 
   .addBtnTextDesktop {
@@ -869,6 +910,14 @@
   }
 
   .checkoutTitle {
-    font-size: 19px;
+    font-size: 22px;
+  }
+
+  .stepTitle {
+    font-size: 16.5px;
+  }
+
+  .totalPayableAmount {
+    font-size: 20px;
   }
 }

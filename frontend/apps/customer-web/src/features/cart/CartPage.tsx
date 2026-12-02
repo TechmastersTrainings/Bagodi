@@ -520,7 +520,7 @@ export const CartPage: React.FC = () => {
                         <div className={styles.exchangePolicyLine}>
                           <RefreshCw size={13} className={styles.exchangeIcon} />
                           <span>
-                            <strong>7 days exchange available</strong>{" "}
+                            <strong>24-hour exchange available</strong>{" "}
                             <span className={styles.exchangeOnlySub}>
                               (Exchange only • No return or refund)
                             </span>

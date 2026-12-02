@@ -14,20 +14,20 @@ import { PolicyLayout } from "./PolicyLayout";
 import styles from "./PolicyLayout.module.css";
 
 const TOC_ITEMS = [
-  { id: "return-window", label: "1. 7-Day Return & Exchange Window" },
+  { id: "return-window", label: "1. 24-Hour Exchange Only Window" },
   { id: "garment-condition", label: "2. Condition & Eligibility Criteria" },
   { id: "non-returnable", label: "3. Non-Returnable Categories" },
   { id: "damaged-defective", label: "4. Transit Damage & Defective Items" },
-  { id: "refund-timelines", label: "5. Refund Modes & Timelines (2026)" },
+  { id: "refund-timelines", label: "5. Cancellation & Replacement Timelines" },
   { id: "order-cancellation", label: "6. Order Cancellation Policy" },
-  { id: "step-by-step", label: "7. How to Initiate a Return / Replace" },
+  { id: "step-by-step", label: "7. How to Initiate an Exchange" },
 ];
 
 export const RefundPolicyPage: React.FC = () => {
   return (
     <PolicyLayout
-      title="Refund, Return & Cancellation Policy"
-      leadSubtitle="Bagodi guarantees confidence and seamless satisfaction for every luxury purchase. This policy outlines clear, transparent guidelines for returns, exchanges, replacements, and automated refunds in strict accordance with Rule 5(3)(e) of the Consumer Protection (E-Commerce) Rules, 2026."
+      title="Exchange & Cancellation Policy"
+      leadSubtitle="Bagodi offers hassle-free size or style exchanges within 24 hours of delivery in unused condition with original tags. Please note there are no cash refunds or returns—exchange only."
       activePolicy="refund"
       tocItems={TOC_ITEMS}
     >
@@ -35,15 +35,16 @@ export const RefundPolicyPage: React.FC = () => {
       <section id="return-window" className={styles.sectionBlock}>
         <h2 className={styles.sectionHeading}>
           <Clock size={20} className={styles.sectionIcon} />
-          <span>1. Standard 7-Day Return & Exchange Window</span>
+          <span>1. Standard 24-Hour Exchange Only Window</span>
         </h2>
         <p className={styles.paragraph}>
-          We offer an affirmative <strong>7-calendar-day return and replacement window</strong> starting from the exact
-          date and timestamp when your parcel is marked as delivered by our logistics carrier.
+          We offer an affirmative <strong>24-hour size or style exchange window</strong> starting from the exact
+          date and timestamp when your parcel is marked as delivered by our logistics carrier. Please note that{" "}
+          <strong>no cash refunds or returns are offered—exchange only</strong>.
         </p>
         <p className={styles.paragraph}>
-          Whether you require a different size in a ready-made suit, wish to exchange an unstitched Raymond fabric cut,
-          or request a full refund, our dedicated Bidar Atelier Concierge team processes your request with priority.
+          Whether you require a different size in a ready-made kurta or suit, or wish to exchange an unused garment
+          with original tags intact, our dedicated Bidar Atelier Concierge team processes your exchange with priority.
         </p>
 
         <div className={styles.calloutBox}>
