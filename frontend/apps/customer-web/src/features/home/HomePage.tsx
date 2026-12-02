@@ -709,40 +709,38 @@ export const HomePage: React.FC = () => {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            {/* Overhead Brass / Gunmetal Garment Rail */}
-            <div className={styles.hangerRailBar} aria-hidden="true">
-              <span className={styles.railMountLeft} />
-              <span className={styles.railMountRight} />
-            </div>
-
             {isCatalogueLoading && hangerItems.length === 0 ? (
               <div className={styles.hangerStage}>
+                <div className={styles.hangerRailBar} aria-hidden="true" />
                 <div className={`${styles.hangerUnit} ${styles.hangerUnitActive}`}>
                   <div className={styles.hangerHookSkeleton} />
-                  <div className={styles.skeletonImg} style={{ width: "100%", height: "440px", borderRadius: "14px" }} />
+                  <div className={styles.skeletonImg} style={{ width: "100%", height: "305px", borderRadius: "14px" }} />
                 </div>
               </div>
             ) : (
               <div className={styles.hangerStage}>
+                {/* Minimalist Diagonal Steel Closet Rail (Receding Front-Left to Back-Right) */}
+                <div className={styles.hangerRailBar} aria-hidden="true" />
+
                 {hangerItems.map((item, idx) => {
-                  let offset = (idx - safeActiveHangerIndex + hangerCount) % hangerCount;
-                  if (offset > hangerCount / 2) {
-                    offset -= hangerCount;
-                  }
-
-                  let positionClass = styles.hangerUnitHidden;
-                  if (offset === 0) positionClass = styles.hangerUnitActive;
-                  else if (offset === 1 && hangerCount >= 2) positionClass = styles.hangerUnitNext;
-                  else if (offset === -1 && hangerCount >= 3) positionClass = styles.hangerUnitPrev;
-                  else if (offset === 2 && hangerCount >= 4) positionClass = styles.hangerUnitNext2;
-                  else if (offset === -2 && hangerCount >= 5) positionClass = styles.hangerUnitPrev2;
-
-                  const isActive = offset === 0;
+                  const slot = (idx - safeActiveHangerIndex + hangerCount) % hangerCount;
+                  const isActive = slot === 0;
+                  const scale = Number(Math.pow(0.88, slot).toFixed(3));
+                  const isVisible = slot < 6;
 
                   return (
                     <div
                       key={item.id}
-                      className={`${styles.hangerUnit} ${positionClass}`}
+                      className={`${styles.hangerUnit} ${isActive ? styles.hangerUnitActive : styles.hangerUnitQueued}`}
+                      style={
+                        {
+                          "--slot": slot,
+                          "--slot-scale": scale,
+                          zIndex: 30 - slot,
+                          opacity: isVisible ? 1 : 0,
+                          pointerEvents: isVisible ? "auto" : "none",
+                        } as React.CSSProperties
+                      }
                       onMouseEnter={() => {
                         setHoveredHangerId(item.id);
                         lastHoverPointRef.current = null;
@@ -764,32 +762,27 @@ export const HomePage: React.FC = () => {
                       tabIndex={isActive ? 0 : -1}
                       aria-label={`${item.title} - ${item.category}`}
                     >
-                      {/* Sculpted Brass Hook + Wood Boutique Coat Hanger */}
+                      {/* Matte Charcoal & Chrome Coat Hanger Hooked on Diagonal Rail */}
                       <div className={styles.hangerFixture} aria-hidden="true">
-                        <svg viewBox="0 0 260 66" className={styles.hangerSvg} fill="none">
-                          {/* Metal hook gripping the overhead rail */}
+                        <svg viewBox="0 0 240 56" className={styles.hangerSvg} fill="none">
                           <path
-                            d="M130 2 C121 2 117 9 122 15 C126 19 130 22 130 28"
-                            stroke="#B8925A"
-                            strokeWidth="3.5"
+                            d="M120 2 C112 2 109 8 113 13 C117 17 120 19 120 24"
+                            stroke="#2A2A2A"
+                            strokeWidth="3.2"
                             strokeLinecap="round"
                           />
-                          <circle cx="130" cy="29" r="3.5" fill="#D4B483" stroke="#7A5B28" strokeWidth="1.2" />
-                          {/* Contoured walnut/brass coat hanger body */}
+                          <circle cx="120" cy="25" r="3" fill="#444444" />
                           <path
-                            d="M130 30 C108 32 52 50 18 59 C11 61 12 65 20 65 L240 65 C248 65 249 61 242 59 C208 50 152 32 130 30 Z"
-                            fill="url(#bagodiHangerWood)"
-                            stroke="#7A5B28"
-                            strokeWidth="1.5"
+                            d="M120 26 C99 28 48 44 16 51 C10 53 11 56 19 56 L221 56 C229 56 230 53 224 51 C192 44 141 28 120 26 Z"
+                            fill="url(#bagodiDiagonalHanger)"
+                            stroke="#141414"
+                            strokeWidth="1.2"
                           />
-                          {/* Brass garment clips connecting to top corners */}
-                          <rect x="44" y="61" width="12" height="5" rx="1.5" fill="#C5A15B" />
-                          <rect x="204" y="61" width="12" height="5" rx="1.5" fill="#C5A15B" />
                           <defs>
-                            <linearGradient id="bagodiHangerWood" x1="18" y1="30" x2="242" y2="65" gradientUnits="userSpaceOnUse">
-                              <stop offset="0%" stopColor="#4A3525" />
-                              <stop offset="50%" stopColor="#7C593C" />
-                              <stop offset="100%" stopColor="#3B291C" />
+                            <linearGradient id="bagodiDiagonalHanger" x1="16" y1="26" x2="224" y2="56" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor="#1F1F1F" />
+                              <stop offset="50%" stopColor="#353535" />
+                              <stop offset="100%" stopColor="#171717" />
                             </linearGradient>
                           </defs>
                         </svg>
@@ -814,17 +807,17 @@ export const HomePage: React.FC = () => {
                           )}
                         </div>
 
-                        <div className={styles.coverflowCardContent}>
-                          <span className={styles.coverflowItemCategory}>{item.category}</span>
-                          <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
+                        {isActive && (
+                          <div className={styles.coverflowCardContent}>
+                            <span className={styles.coverflowItemCategory}>{item.category}</span>
+                            <h3 className={styles.coverflowItemTitle}>{item.title}</h3>
 
-                          {isActive ? (
                             <span className={styles.coverflowCtaBtn}>
                               <span>Shop Now</span>
                               <ArrowRight size={15} />
                             </span>
-                          ) : null}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );

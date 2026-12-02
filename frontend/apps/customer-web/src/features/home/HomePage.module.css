@@ -892,13 +892,13 @@
 }
 
 /* ================================================================
-   BOUTIQUE HANGER RACK COLLECTION (LIVE PRODUCTS)
+   DIAGONAL ONE-AFTER-ONE BOUTIQUE HANGER RACK
    ================================================================ */
 .hangerShowcaseWrap {
   position: relative;
   width: 100%;
   max-width: 100%;
-  padding: 22px 0 18px;
+  padding: 12px 0 18px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -907,119 +907,79 @@
   overflow: hidden;
 }
 
-.hangerRailBar {
-  position: absolute;
-  top: 20px;
-  left: 0;
-  right: 0;
-  height: 9px;
-  background: linear-gradient(180deg, #E2CFA8 0%, #B8925A 42%, #6E5225 85%, #C8AB78 100%);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.55);
-  z-index: 2;
-}
-
-.railMountLeft,
-.railMountRight {
-  position: absolute;
-  top: -7px;
-  width: 14px;
-  height: 22px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #3A2E24, #1C1611);
-  border: 1px solid #C5A15B;
-}
-
-.railMountLeft { left: 16px; }
-.railMountRight { right: 16px; }
-
 .hangerStage {
+  --step-x: 122px;
+  --step-y: 28px;
   position: relative;
-  width: 280px;
-  height: 390px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  width: 920px;
+  max-width: 100%;
+  height: 395px;
   z-index: 4;
 }
 
-@keyframes hangerGentleSway {
-  0% { transform: translateX(0%) scale(1) rotateZ(0deg); }
-  25% { transform: translateX(0%) scale(1) rotateZ(-1.35deg); }
-  55% { transform: translateX(0%) scale(1) rotateZ(0.95deg); }
-  80% { transform: translateX(0%) scale(1) rotateZ(-0.45deg); }
-  100% { transform: translateX(0%) scale(1) rotateZ(0deg); }
+.hangerRailBar {
+  position: absolute;
+  left: 95px;
+  top: -7px;
+  width: 780px;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #E8E8E6 0%, #8C8C88 50%, #2C2C2A 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  transform-origin: 0 50%;
+  transform: rotate(12.93deg);
+  z-index: 1;
+}
+
+@keyframes hangerDiagonalSway {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotateZ(0deg); }
+  30% { transform: translate3d(0, 0, 0) scale(1) rotateZ(-0.9deg); }
+  65% { transform: translate3d(0, 0, 0) scale(1) rotateZ(0.55deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotateZ(0deg); }
 }
 
 .hangerUnit {
   position: absolute;
-  top: -2px;
-  width: 100%;
+  left: 88px;
+  top: 18px;
+  width: 250px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform-origin: 50% 4px;
-  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 520ms ease,
-              filter 520ms ease;
+  transform-origin: 50% 6px;
+  transform: translate3d(
+      calc(var(--slot, 0) * var(--step-x)),
+      calc(var(--slot, 0) * var(--step-y)),
+      0
+    )
+    scale(var(--slot-scale, 1));
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 460ms ease,
+              filter 460ms ease;
   will-change: transform, opacity;
   cursor: pointer;
 }
 
 .hangerUnitActive {
-  transform: translateX(0%) scale(1) rotateZ(0deg);
-  z-index: 12;
-  opacity: 1;
   filter: none;
-  animation: hangerGentleSway 1100ms ease-out 1;
-  cursor: pointer;
+  animation: hangerDiagonalSway 950ms ease-out 1;
 }
 
-.hangerUnitActive:hover {
-  transform: translateX(0%) scale(1.015) rotateZ(0.8deg);
-}
-
-.hangerUnitPrev {
-  transform: translateX(-108%) scale(0.86) rotateZ(-2.2deg);
-  z-index: 8;
-  opacity: 0.92;
+.hangerUnitQueued {
   filter: brightness(0.95);
 }
 
-.hangerUnitNext {
-  transform: translateX(108%) scale(0.86) rotateZ(2.2deg);
-  z-index: 8;
-  opacity: 0.92;
-  filter: brightness(0.95);
-}
-
-.hangerUnitPrev2 {
-  transform: translateX(-206%) scale(0.74) rotateZ(-3.5deg);
-  z-index: 4;
-  opacity: 0.65;
-  filter: brightness(0.82);
-}
-
-.hangerUnitNext2 {
-  transform: translateX(206%) scale(0.74) rotateZ(3.5deg);
-  z-index: 4;
-  opacity: 0.65;
-  filter: brightness(0.82);
-}
-
-.hangerUnitHidden {
-  transform: scale(0.5);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 1;
+.hangerUnitQueued:hover {
+  filter: brightness(1);
 }
 
 .hangerFixture {
-  width: 205px;
-  height: 52px;
-  margin-bottom: -3px;
+  width: 190px;
+  height: 46px;
+  margin-bottom: -2px;
   position: relative;
   z-index: 3;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.16));
 }
 
 .hangerSvg {
@@ -1029,18 +989,18 @@
 }
 
 .hangerHookSkeleton {
-  width: 180px;
-  height: 48px;
+  width: 165px;
+  height: 44px;
 }
 
 .hangerGarmentCard {
   position: relative;
   width: 100%;
-  height: 325px;
+  height: 305px;
   border-radius: 14px;
   overflow: hidden;
   background-color: #F3EFE8;
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(184, 146, 90, 0.35);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 
 .hangerGarmentImg {
@@ -1489,40 +1449,34 @@
   }
 
   .hangerStage {
-    width: 68vw;
-    max-width: 245px;
-    height: 330px;
+    --step-x: 48px;
+    --step-y: 11px;
+    width: 100%;
+    max-width: 366px;
+    height: 305px;
+  }
+
+  .hangerRailBar {
+    left: 34px;
+    top: 4px;
+    width: 325px;
+    height: 5px;
+    transform: rotate(12.91deg);
+  }
+
+  .hangerUnit {
+    left: 12px;
+    top: 16px;
+    width: 172px;
   }
 
   .hangerFixture {
-    width: 175px;
-    height: 46px;
+    width: 136px;
+    height: 38px;
   }
 
   .hangerGarmentCard {
-    height: 276px;
-  }
-
-  .hangerUnitActive {
-    transform: translateX(0%) scale(1) rotateZ(0deg);
-  }
-
-  .hangerUnitPrev {
-    transform: translateX(-98%) scale(0.84) rotateZ(-2deg);
-  }
-
-  .hangerUnitNext {
-    transform: translateX(98%) scale(0.84) rotateZ(2deg);
-  }
-
-  .hangerUnitPrev2 {
-    transform: translateX(-188%) scale(0.7) rotateZ(-3deg);
-    opacity: 0.35;
-  }
-
-  .hangerUnitNext2 {
-    transform: translateX(188%) scale(0.7) rotateZ(3deg);
-    opacity: 0.35;
+    height: 220px;
   }
 
   .coverflowItemTitle {
