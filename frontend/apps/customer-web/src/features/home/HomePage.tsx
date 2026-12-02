@@ -178,9 +178,9 @@ export const HomePage: React.FC = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<"NEW" | "BEST" | "SALE">("NEW");
 
-  // Hanger Rail Collection State
+  // Hanger Rail Collection State (manual / hover-to-center control)
   const [activeHangerIndex, setActiveHangerIndex] = useState(0);
-  const [isHangerHovered, setIsHangerHovered] = useState(false);
+  const lastHoverShiftAtRef = React.useRef<number>(0);
   const touchStartXRef = React.useRef<number | null>(null);
   const touchEndXRef = React.useRef<number | null>(null);
 
@@ -265,21 +265,27 @@ export const HomePage: React.FC = () => {
 
   const nextHanger = useCallback(() => {
     if (hangerCount <= 1) return;
+    lastHoverShiftAtRef.current = Date.now();
     setActiveHangerIndex((prev) => (prev + 1) % hangerCount);
   }, [hangerCount]);
 
   const prevHanger = useCallback(() => {
     if (hangerCount <= 1) return;
+    lastHoverShiftAtRef.current = Date.now();
     setActiveHangerIndex((prev) => (prev - 1 + hangerCount) % hangerCount);
   }, [hangerCount]);
 
-  useEffect(() => {
-    if (isHangerHovered || hangerCount <= 1) return;
-    const interval = setInterval(() => {
-      nextHanger();
-    }, 4500);
-    return () => clearInterval(interval);
-  }, [isHangerHovered, hangerCount, nextHanger]);
+  const handleHangerHover = useCallback(
+    (idx: number) => {
+      if (idx === safeActiveHangerIndex) return;
+      const now = Date.now();
+      // Prevent accidental re-triggering while neighbor cards glide under a stationary cursor
+      if (now - lastHoverShiftAtRef.current < 620) return;
+      lastHoverShiftAtRef.current = now;
+      setActiveHangerIndex(idx);
+    },
+    [safeActiveHangerIndex]
+  );
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.targetTouches[0].clientX;
@@ -667,8 +673,6 @@ export const HomePage: React.FC = () => {
         <section
           className={styles.coverflowSection}
           aria-label="Signature Clothing Collection"
-          onMouseEnter={() => setIsHangerHovered(true)}
-          onMouseLeave={() => setIsHangerHovered(false)}
         >
           <div className={styles.container}>
             <div className={styles.coverflowHeader}>
@@ -716,8 +720,10 @@ export const HomePage: React.FC = () => {
                     <div
                       key={item.id}
                       className={`${styles.hangerUnit} ${positionClass}`}
+                      onMouseEnter={() => handleHangerHover(idx)}
                       onClick={() => {
                         if (!isActive) {
+                          lastHoverShiftAtRef.current = Date.now();
                           setActiveHangerIndex(idx);
                         }
                       }}
