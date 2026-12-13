@@ -43,6 +43,11 @@ REQUIRED_BRANDS = [
     ("Parx", "parx", "Premium urban casualwear, printed shirts, polos and chinos"),
     ("ColorPlus", "colorplus", "Smart casual cotton garments, chinos and leisure apparel"),
     ("Manyavar", "manyavar", "Royal Indian celebratory kurtas, sherwanis and festive coordinates"),
+    ("Arrow", "arrow", "Classic formal shirts, tailored trousers, suits and modern menswear"),
+    ("BlackBerry", "blackberry", "Tailored menswear, blazers, suits and sharp formal essentials"),
+    ("PepeGenes", "pepegenes", "Contemporary denim, casual shirts, polos and fashion essentials"),
+    ("US POLO ASSAN", "us-polo-assan", "Smart casual polos, shirts, denim and heritage sportswear"),
+    ("Heniis | ITALIAN COUTURE", "heniis-italian-couture", "Italian-inspired couture suiting, blazers and luxury formalwear"),
 ]
 
 
@@ -247,7 +252,7 @@ async def ensure_foundational_data():
                     cat.description = desc
                     cat.is_active = True
 
-            # 7. Required Brands (Bagodi Atelier, Raymond, Park Avenue, Parx, ColorPlus, Manyavar)
+            # 7. Required Brands (global platform brands seeded for merchant & storefront)
             for name, slug, desc in REQUIRED_BRANDS:
                 stmt = select(Brand).where(Brand.slug == slug)
                 b = (await db.execute(stmt)).scalar_one_or_none()

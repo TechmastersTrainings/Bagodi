@@ -688,3 +688,22 @@ async def test_barcode_lookup_scanner(client: AsyncClient, setup_tenants_and_use
     scan_unknown = await client.get("/api/v1/barcodes/9999999999999", headers=headers_a)
     assert scan_unknown.status_code == 404
     assert scan_unknown.json()["code"] == "BARCODE_NOT_FOUND"
+
+
+def test_required_brands_seed_includes_partner_labels():
+    from app.db.ensure_seeds import REQUIRED_BRANDS
+    from app.modules.catalog.schemas import BrandCreate
+
+    by_name = {name: slug for name, slug, _desc in REQUIRED_BRANDS}
+    expected_brands = [
+        ("Arrow", "arrow"),
+        ("BlackBerry", "blackberry"),
+        ("PepeGenes", "pepegenes"),
+        ("US POLO ASSAN", "us-polo-assan"),
+        ("Heniis | ITALIAN COUTURE", "heniis-italian-couture"),
+    ]
+    for name, slug in expected_brands:
+        assert by_name.get(name) == slug
+        validated = BrandCreate(name=name, slug=slug)
+        assert validated.name == name
+        assert validated.slug == slug
