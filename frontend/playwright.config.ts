@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "cd ../backend && APP_ENV=development OTP_PROVIDER=console ./.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000",
+        "cd ../backend && APP_ENV=development OTP_PROVIDER=console $( [ -x ./.venv/bin/uvicorn ] && echo ./.venv/bin/uvicorn || echo uvicorn ) app.main:app --host 127.0.0.1 --port 8000",
       url: "http://127.0.0.1:8000/api/v1/health",
       reuseExistingServer: !process.env.CI,
       timeout: 45_000,

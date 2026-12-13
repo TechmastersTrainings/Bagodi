@@ -254,7 +254,7 @@ async def ensure_foundational_data():
 
             # 7. Required Brands (global platform brands seeded for merchant & storefront)
             for name, slug, desc in REQUIRED_BRANDS:
-                stmt = select(Brand).where(Brand.slug == slug)
+                stmt = select(Brand).where(Brand.slug == slug, Brand.tenant_id.is_(None))
                 b = (await db.execute(stmt)).scalar_one_or_none()
                 if not b:
                     b = Brand(

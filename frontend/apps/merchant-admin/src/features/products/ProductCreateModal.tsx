@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -15,6 +15,14 @@ export interface ProductCreateModalProps {
 
 const PRESET_ALPHA_SIZES = ["FREE", "XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const PRESET_NUMERIC_SIZES = ["36", "38", "39", "40", "42", "44", "46"];
+
+const REQUIRED_PARTNER_BRANDS = [
+  { name: "Arrow", slug: "arrow", description: "Classic formal shirts, tailored trousers, suits and modern menswear" },
+  { name: "BlackBerry", slug: "blackberry", description: "Tailored menswear, blazers, suits and sharp formal essentials" },
+  { name: "PepeGenes", slug: "pepegenes", description: "Contemporary denim, casual shirts, polos and fashion essentials" },
+  { name: "US POLO ASSAN", slug: "us-polo-assan", description: "Smart casual polos, shirts, denim and heritage sportswear" },
+  { name: "Heniis | ITALIAN COUTURE", slug: "heniis-italian-couture", description: "Italian-inspired couture suiting, blazers and luxury formalwear" },
+] as const;
 
 export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, onClose }) => {
   const queryClient = useQueryClient();
@@ -55,11 +63,96 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
     enabled: isOpen,
   });
 
-  const { data: brands = [] } = useQuery<Brand[]>({
+  const {
+    data: rawBrands = [],
+    isFetched: isBrandsFetched,
+    isError: isBrandsError,
+  } = useQuery<Brand[]>({
     queryKey: ["admin-brands"],
-    queryFn: () => defaultApiClient.get<Brand[]>("/brands"),
-    enabled: isOpen,
+    queryFn: async () => {
+      try {
+        return await defaultApiClient.get<Brand[]>("/merchant/catalog/brands");
+      } catch {
+        return await defaultApiClient.get<Brand[]>("/brands");
+      }
+    },
   });
+
+  const provisionedSlugsRef = useRef<Set<string>>(new Set());
+  const isMountedRef = useRef<boolean>(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  // Ensure partner labels exist in database even before an API restart
+  useEffect(() => {
+    if (!isBrandsFetched || isBrandsError) return;
+
+    const existingKeys = new Set(
+      rawBrands.flatMap((b) => [b.slug?.toLowerCase(), b.name?.toLowerCase()])
+    );
+    const missing = REQUIRED_PARTNER_BRANDS.filter(
+      (req) =>
+        !existingKeys.has(req.slug.toLowerCase()) &&
+        !existingKeys.has(req.name.toLowerCase()) &&
+        !provisionedSlugsRef.current.has(req.slug)
+    );
+    if (missing.length === 0) return;
+
+    missing.forEach((req) => provisionedSlugsRef.current.add(req.slug));
+
+    (async () => {
+      const results = await Promise.allSettled(
+        missing.map(async (brand) => {
+          try {
+            return await defaultApiClient.post<Brand>("/platform/catalog/brands", {
+              ...brand,
+              is_active: true,
+            });
+          } catch {
+            return await defaultApiClient.post<Brand>("/merchant/catalog/brands", {
+              ...brand,
+              is_active: true,
+            });
+          }
+        })
+      );
+
+      const created = results
+        .filter((r): r is PromiseFulfilledResult<Brand> => r.status === "fulfilled" && Boolean(r.value?.id))
+        .map((r) => r.value);
+
+      if (isMountedRef.current && created.length > 0) {
+        queryClient.setQueryData<Brand[]>(["admin-brands"], (prev = []) => {
+          const merged = [...prev];
+          for (const b of created) {
+            if (!merged.some((m) => m.id === b.id || m.slug === b.slug)) {
+              merged.push(b);
+            }
+          }
+          return merged;
+        });
+        queryClient.invalidateQueries({ queryKey: ["admin-brands"] });
+      }
+    })();
+  }, [isBrandsFetched, isBrandsError, rawBrands, queryClient]);
+
+  const brands = useMemo(() => {
+    const bySlug = new Map<string, Brand>();
+    for (const b of rawBrands) {
+      if ((b as any).is_active === false || b.isActive === false) continue;
+      const key = (b.slug || b.name).toLowerCase();
+      const prev = bySlug.get(key);
+      const bTenant = (b as any).tenant_id ?? (b as any).tenantId ?? null;
+      if (!prev || bTenant === null) {
+        bySlug.set(key, b);
+      }
+    }
+    return Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [rawBrands]);
 
   const {
     register,
