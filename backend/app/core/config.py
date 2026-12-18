@@ -1,6 +1,10 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+_ROOT_DIR = _BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
@@ -9,6 +13,9 @@ class Settings(BaseSettings):
     debug: bool = False
     api_v1_prefix: str = "/api/v1"
     database_url: str
+    database_url_unpooled: str = ""
+    neon_branch: str = ""
+    neon_branch_id: str = ""
     cors_origins: str = ""
 
     # Authentication & JWT configuration
@@ -64,11 +71,20 @@ class Settings(BaseSettings):
         return ""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(
+            str(_ROOT_DIR / ".env.local"),
+            str(_ROOT_DIR / ".env"),
+            str(_BACKEND_DIR / ".env"),
+        ),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
     )
+
+    @property
+    def effective_migration_url(self) -> str:
+        """Prefer Neon direct (unpooled) connection string for schema migrations."""
+        return self.database_url_unpooled or self.database_url
 
     @property
     def cors_origin_list(self) -> list[str]:

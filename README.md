@@ -7,7 +7,6 @@ A multi-tenant-capable retail e-commerce platform for Bagodi, Bidar, owned and o
 - `frontend/`: customer website, merchant admin, platform super admin.
 - `backend/`: FastAPI modular-monolith foundation.
 - `docs/`: shared architecture and API contracts.
-- `infrastructure/`: local development services.
 
 ## Locked decisions
 
@@ -26,12 +25,11 @@ This repository intentionally contains no sample products, customers, orders, in
 
 ## Start backend
 
-1. Copy root `.env.example` to root `.env` and set a local PostgreSQL password.
-2. Copy `backend/.env.example` to `backend/.env` and set the matching PostgreSQL connection string.
-3. Start PostgreSQL using `docker compose -f infrastructure/docker-compose.yml up -d`.
-4. From `backend/`, create a virtual environment and install requirements.
-5. Run `alembic upgrade head` after the initial migration is generated and reviewed.
-6. Run `uvicorn app.main:app --reload`.
+1. Run `neon init -y --org-id <org-id> --project-id <project-id> --branch production --services postgres` and `neon deploy` to provision Neon Lakebase Postgres and populate `.env`.
+2. Ensure `backend/.env` uses the `DATABASE_URL` pulled from Neon.
+3. From `backend/`, activate the Python environment and install `requirements.txt`.
+4. Run `alembic upgrade head` against your Neon branch.
+5. Run `uvicorn app.main:app --reload`.
 
 See `docs/PHASE_0_FOUNDATION.md` before adding business modules.
 
