@@ -84,3 +84,17 @@ export type VariantCreateFormData = z.input<typeof variantCreateSchema>;
 export type CategoryCreateFormData = z.infer<typeof categoryCreateSchema>;
 export type BrandCreateFormData = z.infer<typeof brandCreateSchema>;
 
+/** Validate a batch garment payload against productCreateSchema and return field-keyed messages. */
+export function validateProductCreatePayload(payload: unknown): Record<string, string> {
+  const result = productCreateSchema.safeParse(payload);
+  if (result.success) return {};
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of result.error.issues) {
+    const key = String(issue.path[0] || "form");
+    if (!fieldErrors[key]) {
+      fieldErrors[key] = issue.message;
+    }
+  }
+  return fieldErrors;
+}
+

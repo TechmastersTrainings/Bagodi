@@ -13,3 +13,4 @@ export * from "./states/EmptyState";
 export * from "./states/ErrorState";
 export * from "./states/LoadingStates";
 export * from "./network/NetworkStatusBar";
+export * from "./products/InlineBatchGarmentForm";

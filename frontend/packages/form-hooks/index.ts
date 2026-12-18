@@ -46,6 +46,10 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
   options?: UseFormOptions<T>
 ): UseFormReturn<T> {
   const initialValues = (options?.defaultValues || {}) as T;
+  const defaultValuesRef = useRef<T>(initialValues);
+  defaultValuesRef.current = initialValues;
+  const resolverRef = useRef(options?.resolver);
+  resolverRef.current = options?.resolver;
   const [values, setValues] = useState<T>(initialValues);
   const valuesRef = useRef<T>(initialValues);
   valuesRef.current = values;
@@ -104,8 +108,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         setIsSubmitting(true);
         try {
           const currentValues = valuesRef.current;
-          if (options?.resolver) {
-            const res = await options.resolver(currentValues);
+          if (resolverRef.current) {
+            const res = await resolverRef.current(currentValues);
             if (res.errors && Object.keys(res.errors).length > 0) {
               setErrors(res.errors);
               if (onInvalid) {
@@ -127,17 +131,17 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         }
       };
     },
-    [options]
+    []
   );
 
   const reset = useCallback(
     (newValues?: Partial<T>) => {
-      const next = (newValues || options?.defaultValues || {}) as T;
+      const next = (newValues || defaultValuesRef.current || {}) as T;
       setValues(next);
       valuesRef.current = next;
       setErrors({});
     },
-    [options?.defaultValues]
+    []
   );
 
   const getValues = useCallback(

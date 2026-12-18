@@ -14,7 +14,7 @@ import { ProductCreateModal } from "./ProductCreateModal";
 import { VariantManagerModal } from "./VariantManagerModal";
 import { ProductPhotosModal } from "./ProductPhotosModal";
 import { ProductEditModal } from "./ProductEditModal";
-import { Plus, Search, Layers, Trash2, RefreshCw, Camera, Edit3, ExternalLink } from "lucide-react";
+import { Plus, Search, Layers, Trash2, RefreshCw, Camera, Edit3, ExternalLink, X, CheckCircle2 } from "lucide-react";
 import { formatINR, useDebounce } from "@bagodi/utilities";
 
 export const ProductListPage: React.FC = () => {
@@ -30,6 +30,7 @@ export const ProductListPage: React.FC = () => {
   const [selectedProductForPhotos, setSelectedProductForPhotos] = useState<Product | null>(null);
   const [selectedProductForEdit, setSelectedProductForEdit] = useState<Product | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [batchSuccessMessage, setBatchSuccessMessage] = useState<string | null>(null);
 
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
@@ -293,14 +294,60 @@ export const ProductListPage: React.FC = () => {
           </Button>
           <Button
             size="sm"
-            variant="primary"
-            leftIcon={<Plus size={16} />}
-            onClick={() => setIsCreateModalOpen(true)}
+            variant={isCreateModalOpen ? "secondary" : "primary"}
+            leftIcon={isCreateModalOpen ? <X size={16} /> : <Plus size={16} />}
+            onClick={() => {
+              setBatchSuccessMessage(null);
+              setIsCreateModalOpen((prev) => !prev);
+            }}
           >
-            New Garment
+            {isCreateModalOpen ? "Close Form" : "New Garment"}
           </Button>
         </div>
       </div>
+
+      {batchSuccessMessage && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            padding: "10px 14px",
+            marginBottom: "var(--space-4)",
+            borderRadius: "var(--radius-md)",
+            background: "#E8F5E9",
+            border: "1px solid #A5D6A7",
+            color: "#1B5E20",
+            fontSize: "var(--text-sm)",
+            fontWeight: 600,
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <CheckCircle2 size={16} /> {batchSuccessMessage}
+          </span>
+          <button
+            type="button"
+            onClick={() => setBatchSuccessMessage(null)}
+            style={{ background: "none", border: "none", color: "#1B5E20", cursor: "pointer" }}
+            aria-label="Dismiss notification"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {/* Inline Multi-Garment Creation Section */}
+      <ProductCreateModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSaved={(count) =>
+          setBatchSuccessMessage(
+            `Saved ${count} ${count === 1 ? "garment" : "garments"} to your live catalogue.`
+          )
+        }
+      />
 
       {/* Staging & Live Status Tabs */}
       <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
@@ -411,10 +458,6 @@ export const ProductListPage: React.FC = () => {
       )}
 
       {/* Modals */}
-      <ProductCreateModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
 
       <ProductEditModal
         isOpen={Boolean(selectedProductForEdit)}
