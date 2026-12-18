@@ -69,3 +69,192 @@ async def test_products_post_and_put_direct(client: AsyncClient, mint_jwt_token)
     # 5. Test DELETE /api/v1/products/{product_id}
     del_resp = await client.delete(f"/api/v1/products/{product_id}", headers=headers)
     assert del_resp.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_product_stock_sync_and_permanent_delete_with_r2_and_orders(
+    client: AsyncClient, mint_jwt_token, monkeypatch
+):
+    from uuid import UUID
+
+    from sqlalchemy import select
+
+    from app.core.passwords import hash_password
+    from app.core.storage import storage
+    from app.db.session import AsyncSessionLocal
+    from app.modules.catalog.models import Product, ProductImage, ProductVariant
+    from app.modules.identity.models import User
+    from app.modules.orders.models import Order, OrderItem
+    from app.modules.platform.models import Store, Tenant
+
+    async with AsyncSessionLocal() as db:
+        tenant = Tenant(
+            name="Bagodi Stock Test Tenant",
+            slug="bagodi-stock-test",
+            status="active",
+            legal_name="Bagodi Test Private Limited",
+            contact_email="stock@bagodi.in",
+            contact_phone="+919876500099",
+        )
+        db.add(tenant)
+        await db.flush()
+
+        store = Store(
+            tenant_id=tenant.id,
+            name="Bidar Store",
+            code="BDR-TEST-01",
+            status="active",
+            address_line="Main Market",
+            city="Bidar",
+            state="Karnataka",
+            postal_code="585401",
+        )
+        customer = User(
+            email="stockbuyer@bagodi.in",
+            phone_e164="+919876500088",
+            display_name="Stock Buyer",
+            password_hash=hash_password("Pass1234!"),
+            is_platform_user=False,
+            status="active",
+        )
+        db.add_all([store, customer])
+        await db.commit()
+        tenant_id = tenant.id
+        store_id = store.id
+        customer_id = customer.id
+
+    admin_token = mint_jwt_token(
+        is_platform_user=True,
+        tenant_id=tenant_id,
+        permissions=["platform.*", "catalog.*"],
+    )
+    headers_a = {"Authorization": f"Bearer {admin_token}"}
+
+    cat_resp = await client.post(
+        "/api/v1/platform/catalog/categories",
+        json={"name": "Arrow Formals", "slug": "arrow-formals"},
+        headers=headers_a,
+    )
+    assert cat_resp.status_code == 201
+    cat_id = cat_resp.json()["id"]
+
+    r2_key_url = "https://assets.bagodi.in/products/test-shirt-delete.jpg"
+    deleted_r2_urls: list[str] = []
+    monkeypatch.setattr(
+        storage,
+        "delete_by_url",
+        lambda url: deleted_r2_urls.append(url) or True,
+    )
+
+    # 1. Create product with S=0 (Out of stock) and M=4
+    create_resp = await client.post(
+        "/api/v1/products",
+        json={
+            "name": "Arrow Tailored Shirt",
+            "slug": "arrow-tailored-shirt-stock-test",
+            "description": "Tailored formal shirt with explicit per-size inventory.",
+            "categoryId": cat_id,
+            "basePrice": 2199,
+            "initialStock": 0,
+            "variants": [
+                {
+                    "name": "Arrow Tailored Shirt - S",
+                    "size": "S",
+                    "color": "White",
+                    "mrp": 2199,
+                    "sellingPrice": 2199,
+                    "initialStock": 0,
+                    "status": "active",
+                },
+                {
+                    "name": "Arrow Tailored Shirt - M",
+                    "size": "M",
+                    "color": "White",
+                    "mrp": 2199,
+                    "sellingPrice": 2199,
+                    "initialStock": 4,
+                    "status": "active",
+                },
+            ],
+            "images": [
+                {
+                    "url": r2_key_url,
+                    "altText": "Arrow Shirt",
+                    "displayOrder": 1,
+                    "isPrimary": True,
+                }
+            ],
+        },
+        headers=headers_a,
+    )
+    assert create_resp.status_code == 201, create_resp.text
+    created = create_resp.json()
+    product_id = UUID(created["id"])
+    stock_by_size = {v["size"]: v["availableStock"] for v in created["variants"]}
+    assert stock_by_size == {"S": 0, "M": 4}
+
+    # 2. Update variant stocks via PUT /api/v1/products/{product_id}
+    var_s_id = next(v["id"] for v in created["variants"] if v["size"] == "S")
+    var_m_id = next(v["id"] for v in created["variants"] if v["size"] == "M")
+    put_resp = await client.put(
+        f"/api/v1/products/{product_id}",
+        json={
+            "variantStocks": [
+                {"variantId": var_s_id, "quantity": 3},
+                {"variantId": var_m_id, "quantity": 0},
+            ]
+        },
+        headers=headers_a,
+    )
+    assert put_resp.status_code == 200, put_resp.text
+    updated_stock_by_size = {v["size"]: v["availableStock"] for v in put_resp.json()["variants"]}
+    assert updated_stock_by_size == {"S": 3, "M": 0}
+
+    # 3. Record an order referencing variant S, then verify permanent delete still deletes DB + R2 cleanly
+    async with AsyncSessionLocal() as db:
+        order = Order(
+            tenant_id=tenant_id,
+            store_id=store_id,
+            customer_id=customer_id,
+            order_number="ORD-DEL-TEST-001",
+            status="CONFIRMED",
+            payment_status="captured",
+            payment_method="online",
+            fulfillment_status="unfulfilled",
+            currency="INR",
+            subtotal=2199,
+            discount_amount=0,
+            shipping_fee=0,
+            total_amount=2199,
+            customer_name="Test Buyer",
+            customer_phone="+919876543210",
+            shipping_address={"full_name": "Test Buyer", "city": "Bidar", "postal_code": "585401"},
+        )
+        db.add(order)
+        await db.flush()
+        order_item = OrderItem(
+            tenant_id=tenant_id,
+            order_id=order.id,
+            variant_id=UUID(var_s_id),
+            sku=next(v["sku"] for v in created["variants"] if v["size"] == "S"),
+            product_name="Arrow Tailored Shirt",
+            variant_name="Arrow Tailored Shirt - S",
+            quantity=1,
+            unit_price=2199,
+            total_price=2199,
+        )
+        db.add(order_item)
+        await db.commit()
+        order_item_id = order_item.id
+
+    del_resp = await client.delete(f"/api/v1/products/{product_id}", headers=headers_a)
+    assert del_resp.status_code == 204, del_resp.text
+
+    async with AsyncSessionLocal() as db:
+        assert (await db.execute(select(Product).where(Product.id == product_id))).scalar_one_or_none() is None
+        assert (await db.execute(select(ProductVariant).where(ProductVariant.product_id == product_id))).scalars().all() == []
+        assert (await db.execute(select(ProductImage).where(ProductImage.product_id == product_id))).scalars().all() == []
+        assert deleted_r2_urls == [r2_key_url]
+        refreshed_item = (await db.execute(select(OrderItem).where(OrderItem.id == order_item_id))).scalar_one()
+        assert refreshed_item.variant_id is None
+        assert refreshed_item.product_name == "Arrow Tailored Shirt"

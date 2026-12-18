@@ -37,6 +37,33 @@ describe("Product & Variant Validation Schemas", () => {
       });
       expect(res.success).toBe(false);
     });
+
+    it("should accept zero stock and reject negative stock in initialStock", () => {
+      const zeroRes = productCreateSchema.safeParse({
+        name: "Silk Kurta",
+        slug: "silk-kurta",
+        description: "Handloom silk kurta crafted in Bidar.",
+        categoryId: "cat_1",
+        brandId: "brd_1",
+        basePrice: 1999,
+        initialStock: 0,
+      });
+      expect(zeroRes.success).toBe(true);
+      if (zeroRes.success) {
+        expect(zeroRes.data.initialStock).toBe(0);
+      }
+
+      const negRes = productCreateSchema.safeParse({
+        name: "Silk Kurta",
+        slug: "silk-kurta",
+        description: "Handloom silk kurta crafted in Bidar.",
+        categoryId: "cat_1",
+        brandId: "brd_1",
+        basePrice: 1999,
+        initialStock: -3,
+      });
+      expect(negRes.success).toBe(false);
+    });
   });
 
   describe("variantCreateSchema", () => {

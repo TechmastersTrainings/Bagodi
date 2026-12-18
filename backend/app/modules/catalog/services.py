@@ -4,7 +4,7 @@ import time
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -19,6 +19,7 @@ from app.modules.catalog.schemas import (
     ProductUpdate,
     ProductVariantCreate,
     ProductVariantUpdate,
+    VariantStockUpdate,
 )
 from app.modules.inventory.models import StockBalance
 from app.modules.inventory.services import InventoryService
@@ -293,22 +294,19 @@ class ProductService:
         db.add(product)
         await db.flush()
 
-        # 6. Resolve active store for initial stock deposit if any variant has initial_stock > 0
-        has_initial_stock = any(getattr(v, "initial_stock", 0) > 0 for v in data.variants)
-        default_store = None
-        if has_initial_stock:
-            store_stmt = (
-                select(Store)
-                .where(Store.tenant_id == tenant_id, Store.status == "active")
-                .order_by(Store.code.asc())
-            )
-            default_store = (await db.execute(store_stmt)).scalars().first()
-            if not default_store:
-                default_store = (
-                    await db.execute(select(Store).where(Store.tenant_id == tenant_id))
-                ).scalars().first()
+        # 6. Resolve active store for initial stock ledger/balance initialization
+        store_stmt = (
+            select(Store)
+            .where(Store.tenant_id == tenant_id, Store.status == "active")
+            .order_by(Store.code.asc())
+        )
+        default_store = (await db.execute(store_stmt)).scalars().first()
+        if not default_store:
+            default_store = (
+                await db.execute(select(Store).where(Store.tenant_id == tenant_id))
+            ).scalars().first()
 
-        # 7. Add variants and post initial stock movements to double-entry ledger
+        # 7. Add variants and post initial stock movements (or initialize zero balance row)
         for v in data.variants:
             variant = ProductVariant(
                 tenant_id=tenant_id,
@@ -326,22 +324,27 @@ class ProductService:
             db.add(variant)
             await db.flush()
 
-            init_stock = getattr(v, "initial_stock", 0)
-            if init_stock > 0 and default_store:
-                await InventoryService.post_movement(
-                    db=db,
-                    tenant_id=tenant_id,
-                    store_id=default_store.id,
-                    variant_id=variant.id,
-                    movement_type="PURCHASE_RECEIPT",
-                    from_account="EXTERNAL_VENDOR",
-                    to_account="STORE_ON_HAND",
-                    quantity=init_stock,
-                    on_hand_delta=init_stock,
-                    reference_type="INITIAL_STOCK",
-                    reference_id=f"INIT-{variant.sku}",
-                    notes=f"Initial stock for size {variant.size or 'Standard'}",
-                )
+            init_stock = max(0, int(getattr(v, "initial_stock", 0) or 0))
+            if default_store:
+                if init_stock > 0:
+                    await InventoryService.post_movement(
+                        db=db,
+                        tenant_id=tenant_id,
+                        store_id=default_store.id,
+                        variant_id=variant.id,
+                        movement_type="PURCHASE_RECEIPT",
+                        from_account="EXTERNAL_VENDOR",
+                        to_account="STORE_ON_HAND",
+                        quantity=init_stock,
+                        on_hand_delta=init_stock,
+                        reference_type="INITIAL_STOCK",
+                        reference_id=f"INIT-{variant.sku}",
+                        notes=f"Initial stock for size {variant.size or 'Standard'}",
+                    )
+                else:
+                    await InventoryService.get_or_create_balance_for_update(
+                        db, tenant_id=tenant_id, store_id=default_store.id, variant_id=variant.id
+                    )
 
         # 8. Add images (clean base64 into Cloudflare R2 URLs)
         for img in data.images:
@@ -415,6 +418,61 @@ class ProductService:
         return products
 
     @staticmethod
+    async def sync_variant_stocks(
+        db: AsyncSession,
+        tenant_id: UUID,
+        product: Product,
+        variant_stocks: list[VariantStockUpdate] | None,
+    ) -> None:
+        """Reconcile product variant stock levels to exact available quantities."""
+        if not variant_stocks:
+            return
+
+        store = (
+            await db.execute(
+                select(Store)
+                .where(Store.tenant_id == tenant_id, Store.status == "active")
+                .order_by(Store.code.asc())
+            )
+        ).scalars().first()
+        if not store:
+            store = (
+                await db.execute(select(Store).where(Store.tenant_id == tenant_id))
+            ).scalars().first()
+        if not store:
+            return
+
+        product_variant_ids = {v.id for v in (product.variants or [])}
+        if not product_variant_ids:
+            v_stmt = select(ProductVariant.id).where(ProductVariant.product_id == product.id)
+            product_variant_ids = set((await db.execute(v_stmt)).scalars().all())
+
+        for entry in variant_stocks:
+            if entry.variant_id not in product_variant_ids:
+                continue
+            balance = await InventoryService.get_or_create_balance_for_update(
+                db, tenant_id=tenant_id, store_id=store.id, variant_id=entry.variant_id
+            )
+            target_avail = max(0, int(entry.quantity))
+            delta = target_avail - balance.available_qty
+            if delta == 0:
+                continue
+            await InventoryService.post_movement(
+                db=db,
+                tenant_id=tenant_id,
+                store_id=store.id,
+                variant_id=entry.variant_id,
+                movement_type="STOCK_ADJUSTMENT",
+                from_account="PHYSICAL_AUDIT_ADJUSTMENT" if delta < 0 else "AUDIT_SURPLUS",
+                to_account="STORE_ON_HAND",
+                quantity=abs(delta),
+                on_hand_delta=delta,
+                reference_type="PRODUCT_EDIT_STOCK_SYNC",
+                reference_id=f"PROD-{product.id.hex[:8].upper()}",
+                notes=f"Stock updated via garment editor to {target_avail} unit(s)",
+            )
+
+    @staticmethod
     async def update_merchant_product(
         db: AsyncSession, tenant_id: UUID, product_id: UUID, data: ProductUpdate
     ) -> Product:
@@ -435,31 +493,34 @@ class ProductService:
         if data.is_published is not None:
             product.is_published = data.is_published
 
+        await ProductService.sync_variant_stocks(db, tenant_id, product, data.variant_stocks)
         await db.commit()
         return await ProductService.get_merchant_product(db, tenant_id, product.id)
 
     @staticmethod
     async def delete_product_permanently(db: AsyncSession, product: Product) -> None:
-        """Delete a product, its variants/inventory/cart rows, and its R2 assets cleanly."""
+        """Permanently delete a product, its variants/inventory/cart/wishlist rows, and its R2 assets."""
         var_stmt = select(ProductVariant.id).where(ProductVariant.product_id == product.id)
         variant_ids = list((await db.execute(var_stmt)).scalars().all())
+
+        # Gather all image URLs upfront before cascading DB delete
+        img_cond = ProductImage.product_id == product.id
         if variant_ids:
-            from app.modules.orders.models import CartItem, OrderItem
+            img_cond = or_(img_cond, ProductImage.variant_id.in_(variant_ids))
+        img_stmt = select(ProductImage.url).where(img_cond)
+        image_urls = list(dict.fromkeys(u for u in (await db.execute(img_stmt)).scalars().all() if u))
 
-            has_order = (
-                await db.execute(select(OrderItem.id).where(OrderItem.variant_id.in_(variant_ids)).limit(1))
-            ).scalar_one_or_none()
-            if has_order:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail={
-                        "code": "PRODUCT_HAS_ORDERS",
-                        "message": "Cannot permanently delete a product referenced by existing orders; unpublish it instead.",
-                    },
-                )
+        from app.modules.orders.models import (
+            CartItem,
+            OrderItem,
+            OrderReturnRequest,
+            WishlistItem,
+        )
 
-            await db.execute(delete(CartItem).where(CartItem.variant_id.in_(variant_ids)))
+        await db.execute(delete(WishlistItem).where(WishlistItem.product_id == product.id))
 
+        if variant_ids:
+            from app.modules.delivery.models import ShipmentItem
             from app.modules.inventory.models import (
                 InventoryLedger,
                 PurchaseOrderItem,
@@ -468,20 +529,36 @@ class ProductService:
                 StoreTransferItem,
             )
 
+            # Detach order/shipment/return history from deleted variant IDs while keeping snapshot text intact
+            await db.execute(
+                update(OrderReturnRequest)
+                .where(OrderReturnRequest.requested_variant_id.in_(variant_ids))
+                .values(requested_variant_id=None)
+            )
+            await db.execute(
+                update(ShipmentItem)
+                .where(ShipmentItem.variant_id.in_(variant_ids))
+                .values(variant_id=None)
+            )
+            await db.execute(
+                update(OrderItem)
+                .where(OrderItem.variant_id.in_(variant_ids))
+                .values(variant_id=None)
+            )
+
+            await db.execute(delete(CartItem).where(CartItem.variant_id.in_(variant_ids)))
             await db.execute(delete(InventoryLedger).where(InventoryLedger.variant_id.in_(variant_ids)))
             await db.execute(delete(StockBalance).where(StockBalance.variant_id.in_(variant_ids)))
             await db.execute(delete(PurchaseOrderItem).where(PurchaseOrderItem.variant_id.in_(variant_ids)))
             await db.execute(delete(StockReceiptItem).where(StockReceiptItem.variant_id.in_(variant_ids)))
             await db.execute(delete(StoreTransferItem).where(StoreTransferItem.variant_id.in_(variant_ids)))
 
-        img_stmt = select(ProductImage.url).where(ProductImage.product_id == product.id)
-        image_urls = (await db.execute(img_stmt)).scalars().all()
-        for url in image_urls:
-            if url:
-                storage.delete_by_url(url)
-
         await db.delete(product)
         await db.commit()
+
+        # Delete R2 objects only after the database commit succeeds
+        for url in image_urls:
+            storage.delete_by_url(url)
 
     @staticmethod
     async def delete_merchant_product(

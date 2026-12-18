@@ -247,7 +247,7 @@ async def create_product_direct(
                     color="Standard",
                     mrp=price,
                     base_price=price,
-                    initial_stock=10,
+                    initial_stock=max(0, int(data.initial_stock or 0)),
                     status="active",
                 )
             )
@@ -304,11 +304,16 @@ async def update_product_direct(
             if v.mrp and v.mrp < v.base_price:
                 v.mrp = v.base_price
 
+    removed_image_urls: list[str] = []
     if data.images is not None:
+        old_urls = [img.url for img in list(product.images) if img.url]
         for img in list(product.images):
             await db.delete(img)
+        new_urls: set[str] = set()
         for img_data in data.images:
             clean_url = storage.upload_base64_data_url(img_data.url, folder="products")
+            if clean_url:
+                new_urls.add(clean_url)
             new_img = ProductImage(
                 tenant_id=product.tenant_id,
                 product_id=product.id,
@@ -318,8 +323,13 @@ async def update_product_direct(
                 is_primary=img_data.is_primary,
             )
             db.add(new_img)
+        removed_image_urls = [u for u in dict.fromkeys(old_urls) if u not in new_urls]
 
+    await ProductService.sync_variant_stocks(db, product.tenant_id, product, data.variant_stocks)
     await db.commit()
+    for removed_url in removed_image_urls:
+        storage.delete_by_url(removed_url)
+
     await db.refresh(product)
     await ProductService._attach_stock_balances(db, [product])
     return product
@@ -335,16 +345,22 @@ async def delete_product_direct(
     principal: Annotated[SecurityPrincipal, Depends(get_security_principal)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
-    if not (
+    allowed_roles = {"SUPER_ADMIN", "MERCHANT_OWNER", "MERCHANT_ADMIN", "STORE_MANAGER"}
+    has_role = any(r in allowed_roles for r in (principal.roles or ()))
+    is_authorized = (
         principal.is_platform_user
+        or has_role
         or principal.has_permission("catalog.products.delete")
         or principal.has_permission("catalog.*")
-    ):
+        or principal.has_permission("platform.*")
+        or principal.has_permission("platform.admin")
+    )
+    if not is_authorized:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
                 "code": "PERMISSION_DENIED",
-                "message": "Requires 'catalog.products.delete' permission.",
+                "message": "Requires merchant or platform admin permissions to delete products.",
             },
         )
 
@@ -352,7 +368,7 @@ async def delete_product_direct(
     product = (await db.execute(stmt)).scalar_one_or_none()
     if not product:
         return
-    if not principal.is_platform_user and product.tenant_id != principal.tenant_id:
+    if not principal.is_platform_user and "SUPER_ADMIN" not in (principal.roles or ()) and principal.tenant_id and product.tenant_id != principal.tenant_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"code": "CROSS_TENANT_DENIED", "message": "Cannot delete another merchant's product."},

@@ -129,26 +129,60 @@ class CloudflareR2Storage:
                 return False
         return False
 
+    def extract_object_key(self, file_url: str) -> str | None:
+        """Extracts the Cloudflare R2 object key from a CDN/R2 URL or relative key, or None for external URLs."""
+        if not file_url or not isinstance(file_url, str):
+            return None
+
+        cleaned = file_url.split("?")[0].split("#")[0].strip()
+        if not cleaned or cleaned.startswith("data:"):
+            return None
+
+        from urllib.parse import unquote, urlparse
+
+        if not cleaned.startswith(("http://", "https://")):
+            return unquote(cleaned.lstrip("/")) or None
+
+        parsed = urlparse(cleaned)
+        host = (parsed.netloc or "").lower()
+        path = unquote((parsed.path or "").lstrip("/"))
+        if not path:
+            return None
+
+        public_domain = (self.settings.r2_public_domain or "").strip().rstrip("/")
+        public_parsed = urlparse(public_domain) if public_domain else None
+        endpoint_parsed = urlparse(self.settings.r2_endpoint_url) if self.settings.r2_endpoint_url else None
+
+        is_known_r2_host = (
+            host.endswith((".r2.dev", ".r2.cloudflarestorage.com"))
+            or host in ("assets.bagodi.in", "cdn.bagodi.in")
+            or (public_parsed and host == (public_parsed.netloc or "").lower())
+            or (endpoint_parsed and host == (endpoint_parsed.netloc or "").lower())
+        )
+        if not is_known_r2_host:
+            return None
+
+        # Strip configured public-domain base path if present
+        if public_parsed and public_parsed.path:
+            base_prefix = unquote(public_parsed.path.strip("/"))
+            if base_prefix and path.startswith(f"{base_prefix}/"):
+                path = path[len(base_prefix) + 1 :]
+
+        # Strip bucket prefix when URL uses S3 path-style endpoint
+        if self.settings.r2_bucket_name and path.startswith(f"{self.settings.r2_bucket_name}/"):
+            path = path[len(self.settings.r2_bucket_name) + 1 :]
+
+        return path or None
+
     def delete_by_url(self, file_url: str) -> bool:
         """
         Given a full CDN or R2 URL, extracts the object key and deletes it from Cloudflare R2.
         e.g. 'https://assets.bagodi.in/products/product-1234.jpg' -> 'products/product-1234.jpg'
         """
-        if not file_url or not isinstance(file_url, str):
-            return False
-
         try:
-            from urllib.parse import urlparse
-            clean_url = file_url.split("?")[0].strip()
-            parsed = urlparse(clean_url)
-            path = parsed.path.lstrip("/")
-
-            # If path starts with bucket_name, strip it
-            if self.settings.r2_bucket_name and path.startswith(f"{self.settings.r2_bucket_name}/"):
-                path = path[len(self.settings.r2_bucket_name) + 1:]
-
-            if path:
-                return self.delete_file(path)
+            object_key = self.extract_object_key(file_url)
+            if object_key:
+                return self.delete_file(object_key)
         except Exception as e:
             logger.error(f"Error parsing URL for R2 deletion ({file_url}): {e}")
         return False

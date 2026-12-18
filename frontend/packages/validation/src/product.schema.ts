@@ -25,6 +25,7 @@ export const productCreateSchema = z.object({
   categoryId: z.string().min(1, "Please select a category"),
   brandId: z.string().min(1, "Please select a brand"),
   basePrice: z.number().min(0, "Base price must be greater than or equal to 0"),
+  initialStock: z.number().int("Stock must be a whole number").min(0, "Stock cannot be negative").default(0),
   returnEligible: z.boolean().default(true),
   exchangeEligible: z.boolean().default(true),
   returnWindowDays: z.number().int().min(0).max(30).default(7),

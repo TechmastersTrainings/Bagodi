@@ -191,6 +191,7 @@ class ProductCreate(BaseModel):
     base_price: Decimal | None = Field(default=None, alias="basePrice")
     status: Literal["draft", "active", "archived"] = Field(default="draft")
     is_published: bool = Field(default=True, alias="isPublished")
+    initial_stock: int = Field(default=0, ge=0, alias="initialStock")
     variants: list[ProductVariantCreate] = Field(default_factory=list)
     sizes: list[str] | None = Field(default=None)
     size: str | None = Field(default=None)
@@ -202,6 +203,13 @@ class ProductCreate(BaseModel):
         if v is None or (isinstance(v, str) and not v.strip()):
             return None
         return v
+
+
+class VariantStockUpdate(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    variant_id: UUID = Field(..., alias="variantId")
+    quantity: int = Field(..., ge=0)
 
 
 class ProductUpdate(BaseModel):
@@ -217,6 +225,7 @@ class ProductUpdate(BaseModel):
     sizes: list[str] | None = Field(default=None)
     size: str | None = Field(default=None)
     images: list[ProductImageCreate] | None = Field(default=None)
+    variant_stocks: list[VariantStockUpdate] | None = Field(default=None, alias="variantStocks")
 
     @field_validator("brand_id", mode="before")
     @classmethod

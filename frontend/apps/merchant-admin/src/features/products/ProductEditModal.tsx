@@ -4,7 +4,7 @@ import { defaultApiClient } from "@bagodi/api-client";
 import { Product, ProductImage, Category } from "@bagodi/shared-types";
 import { Modal, Button, TextInput, ApiErrorCard } from "@bagodi/shared-components";
 import { ProductPhotoManager } from "./ProductPhotoManager";
-import { CheckCircle, ExternalLink, Globe, Sparkles } from "lucide-react";
+import { CheckCircle, ExternalLink, Globe, Sparkles, Trash2 } from "lucide-react";
 
 export interface ProductEditModalProps {
   isOpen: boolean;
@@ -25,6 +25,7 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
   const [fabricDetails, setFabricDetails] = useState<string>("");
   const [careInstructions, setCareInstructions] = useState<string>("");
   const [photos, setPhotos] = useState<ProductImage[]>([]);
+  const [variantStocks, setVariantStocks] = useState<Record<string, number>>({});
   const [isLive, setIsLive] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -44,6 +45,11 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
       setFabricDetails(product.fabricDetails || "");
       setCareInstructions(product.careInstructions || "");
       setPhotos(product.images || []);
+      const stockInit: Record<string, number> = {};
+      for (const v of product.variants || []) {
+        stockInit[v.id] = Math.max(0, Number(v.availableStock ?? (v as any).available_qty ?? 0) || 0);
+      }
+      setVariantStocks(stockInit);
       setIsLive(Boolean(product.isActive && !product.isArchived));
       setApiError(null);
       setSuccessMsg(null);
@@ -56,6 +62,7 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
       queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
       setSuccessMsg(`Garment "${name}" successfully updated.`);
       setTimeout(() => {
         onClose();
@@ -66,7 +73,29 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => defaultApiClient.delete(`/products/${product?.id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
+      onClose();
+    },
+    onError: (err: unknown) => {
+      setApiError(err instanceof Error ? err.message : "Failed to permanently delete garment.");
+    },
+  });
+
   if (!product || !isOpen) return null;
+
+  const buildVariantStocksPayload = () =>
+    (product.variants || []).map((v) => ({
+      variantId: v.id,
+      quantity: Math.max(
+        0,
+        Math.floor(Number(variantStocks[v.id] ?? v.availableStock ?? (v as any).available_qty ?? 0) || 0)
+      ),
+    }));
 
   const handleSaveOnly = () => {
     setApiError(null);
@@ -80,6 +109,7 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
       fabricDetails,
       careInstructions,
       images: photos,
+      variantStocks: buildVariantStocksPayload(),
     });
   };
 
@@ -95,6 +125,7 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
       fabricDetails,
       careInstructions,
       images: photos,
+      variantStocks: buildVariantStocksPayload(),
       isActive: targetLiveState,
       isArchived: false,
     });
@@ -220,6 +251,66 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
           />
         </div>
 
+        {/* Stock Quantity by Size */}
+        {(product.variants || []).length > 0 && (
+          <div
+            style={{
+              background: "#FAF8F3",
+              border: "1px solid #E5E1D8",
+              borderRadius: 8,
+              padding: "12px 14px",
+            }}
+          >
+            <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#4A4E4B", marginBottom: 8 }}>
+              Inventory Stock by Size (0 = Out of Stock)
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              {(product.variants || []).map((v) => {
+                const qty = variantStocks[v.id] ?? v.availableStock ?? (v as any).available_qty ?? 0;
+                return (
+                  <div
+                    key={v.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "6px 10px",
+                      borderRadius: 6,
+                      background: "#FFFFFF",
+                      border: qty === 0 ? "1px solid rgba(197, 34, 31, 0.5)" : "1px solid #E5E1D8",
+                    }}
+                  >
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#111412" }}>
+                      {v.size || v.sku || "FREE"}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={qty}
+                      aria-label={`Stock for size ${v.size || v.sku || "FREE"}`}
+                      onChange={(e) => {
+                        const next = e.target.value === "" ? 0 : Math.max(0, Math.floor(Number(e.target.value) || 0));
+                        setVariantStocks((prev) => ({ ...prev, [v.id]: next }));
+                      }}
+                      style={{
+                        width: 72,
+                        height: 28,
+                        padding: "0 8px",
+                        borderRadius: 5,
+                        border: "1px solid #D8D2C5",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: qty === 0 ? "#C5221F" : "#111412",
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Description & Craftsmanship */}
         <div>
           <label style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "#4A4E4B" }}>
@@ -272,9 +363,31 @@ export const ProductEditModal: React.FC<ProductEditModalProps> = ({
             marginTop: 8,
           }}
         >
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Button type="button" variant="outline" size="sm" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<Trash2 size={13} color="#C5221F" />}
+              isLoading={deleteMutation.isPending}
+              style={{ color: "#C5221F" }}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    `Permanently delete "${product.name}"? This removes the product, its variants, and its R2 images from storage.`
+                  )
+                ) {
+                  setApiError(null);
+                  deleteMutation.mutate();
+                }
+              }}
+            >
+              Delete Product
+            </Button>
+          </div>
 
           <div style={{ display: "flex", gap: 10 }}>
             <Button

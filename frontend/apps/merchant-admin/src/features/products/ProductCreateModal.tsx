@@ -30,20 +30,64 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
   const [photos, setPhotos] = useState<ProductImage[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(["FREE"]);
   const [customSizeInput, setCustomSizeInput] = useState<string>("");
+  const [sizeStocks, setSizeStocks] = useState<Record<string, number>>({ FREE: 0 });
+  const customizedSizesRef = useRef<Set<string>>(new Set());
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ProductCreateFormData>({
+    resolver: zodResolver(productCreateSchema),
+    defaultValues: {
+      returnEligible: true,
+      exchangeEligible: true,
+      returnWindowDays: 7,
+      basePrice: 0,
+      initialStock: 0,
+    },
+  });
+
+  const defaultStockValue = watch("initialStock");
+  const normalizedDefaultStock = Number.isFinite(Number(defaultStockValue))
+    ? Math.max(0, Math.floor(Number(defaultStockValue)))
+    : 0;
+
+  useEffect(() => {
+    setSizeStocks((prev) => {
+      let changed = false;
+      const next: Record<string, number> = { ...prev };
+      for (const sz of selectedSizes) {
+        if (!customizedSizesRef.current.has(sz) && next[sz] !== normalizedDefaultStock) {
+          next[sz] = normalizedDefaultStock;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [normalizedDefaultStock, selectedSizes]);
 
   const toggleSize = (sz: string) => {
     if (selectedSizes.includes(sz)) {
       if (selectedSizes.length > 1) {
         setSelectedSizes(selectedSizes.filter((s) => s !== sz));
+        customizedSizesRef.current.delete(sz);
       }
     } else {
-      if (selectedSizes.length === 1 && selectedSizes[0] === "FREE" && sz !== "FREE") {
-        setSelectedSizes([sz]);
-      } else if (sz === "FREE") {
-        setSelectedSizes(["FREE"]);
-      } else {
-        setSelectedSizes([...selectedSizes.filter((s) => s !== "FREE"), sz]);
-      }
+      const nextSizes =
+        selectedSizes.length === 1 && selectedSizes[0] === "FREE" && sz !== "FREE"
+          ? [sz]
+          : sz === "FREE"
+          ? ["FREE"]
+          : [...selectedSizes.filter((s) => s !== "FREE"), sz];
+      setSelectedSizes(nextSizes);
+      setSizeStocks((prev) => ({
+        ...prev,
+        [sz]: prev[sz] !== undefined ? prev[sz] : normalizedDefaultStock,
+      }));
     }
   };
 
@@ -52,8 +96,18 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
     const trimmed = customSizeInput.trim().toUpperCase();
     if (trimmed && !selectedSizes.includes(trimmed)) {
       setSelectedSizes([...selectedSizes.filter((s) => s !== "FREE"), trimmed]);
+      setSizeStocks((prev) => ({
+        ...prev,
+        [trimmed]: prev[trimmed] !== undefined ? prev[trimmed] : normalizedDefaultStock,
+      }));
       setCustomSizeInput("");
     }
+  };
+
+  const handleSizeStockChange = (sz: string, rawVal: string) => {
+    const parsed = rawVal === "" ? 0 : Math.max(0, Math.floor(Number(rawVal) || 0));
+    customizedSizesRef.current.add(sz);
+    setSizeStocks((prev) => ({ ...prev, [sz]: parsed }));
   };
 
   // Fetch categories and brands
@@ -154,23 +208,6 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
     return Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [rawBrands]);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    watch,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<ProductCreateFormData>({
-    resolver: zodResolver(productCreateSchema),
-    defaultValues: {
-      returnEligible: true,
-      exchangeEligible: true,
-      returnWindowDays: 7,
-      basePrice: 0,
-    },
-  });
-
   // Auto-slugify product name
   const nameValue = watch("name");
   useEffect(() => {
@@ -187,6 +224,8 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
     reset();
     setPhotos([]);
     setSelectedSizes(["FREE"]);
+    setSizeStocks({ FREE: 0 });
+    customizedSizesRef.current.clear();
     setCustomSizeInput("");
     onClose();
   };
@@ -196,6 +235,8 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
       defaultApiClient.post<Product>("/products", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
       handleClose();
     },
     onError: (err: unknown) => {
@@ -205,18 +246,23 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
 
   const onSubmit = (data: ProductCreateFormData) => {
     setApiError(null);
-    const variants = selectedSizes.map((sz) => ({
-      name: `${data.name} - ${sz}`,
-      size: sz,
-      color: "Standard",
-      mrp: data.basePrice,
-      sellingPrice: data.basePrice,
-      initialStock: 10,
-      status: "active",
-    }));
+    const fallbackStock = Math.max(0, Math.floor(Number(data.initialStock) || 0));
+    const variants = selectedSizes.map((sz) => {
+      const stockForSize = Math.max(0, Math.floor(Number(sizeStocks[sz] ?? fallbackStock) || 0));
+      return {
+        name: `${data.name} - ${sz}`,
+        size: sz,
+        color: "Standard",
+        mrp: data.basePrice,
+        sellingPrice: data.basePrice,
+        initialStock: stockForSize,
+        status: "active",
+      };
+    });
 
     createMutation.mutate({
       ...data,
+      initialStock: fallbackStock,
       sizes: selectedSizes,
       variants,
       images: photos,
@@ -309,14 +355,30 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
           </div>
         </div>
 
-        <TextInput
-          label="Base Price (INR)"
-          type="number"
-          placeholder="1499"
-          isRequired
-          error={errors.basePrice?.message}
-          {...register("basePrice", { valueAsNumber: true })}
-        />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}>
+          <TextInput
+            label="Base Price (INR)"
+            type="number"
+            min={0}
+            placeholder="1499"
+            isRequired
+            error={errors.basePrice?.message}
+            {...register("basePrice", { valueAsNumber: true })}
+          />
+          <TextInput
+            label="Stock Quantity (Units)"
+            type="number"
+            min={0}
+            step={1}
+            placeholder="0"
+            isRequired
+            helperText="Enter 0 to mark Out of Stock, or available units per size"
+            error={errors.initialStock?.message}
+            {...register("initialStock", {
+              setValueAs: (v: unknown) => (v === "" || Number.isNaN(Number(v)) ? 0 : Math.max(0, Math.floor(Number(v)))),
+            })}
+          />
+        </div>
 
         {/* Garment Size Selection & Sizing Matrix */}
         <div style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-lg)", padding: "var(--space-3)" }}>
@@ -384,6 +446,53 @@ export const ProductCreateModal: React.FC<ProductCreateModalProps> = ({ isOpen, 
                   >
                     {sz} {isSelected && "✓"}
                   </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Stock per Selected Size */}
+          <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px dashed var(--border-default)" }}>
+            <div style={{ fontSize: "11px", color: "var(--text-tertiary)", marginBottom: 6 }}>
+              Stock per Selected Size (0 = Out of Stock):
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {selectedSizes.map((sz) => {
+                const qty = sizeStocks[sz] ?? normalizedDefaultStock;
+                return (
+                  <div
+                    key={sz}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "4px 8px",
+                      borderRadius: "6px",
+                      background: "var(--bg-surface)",
+                      border: qty === 0 ? "1px solid rgba(197, 34, 31, 0.45)" : "1px solid var(--border-default)",
+                    }}
+                  >
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-primary)" }}>{sz}:</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={qty}
+                      aria-label={`Stock for size ${sz}`}
+                      onChange={(e) => handleSizeStockChange(sz, e.target.value)}
+                      style={{
+                        width: 64,
+                        height: 26,
+                        padding: "0 6px",
+                        borderRadius: 4,
+                        border: "1px solid var(--border-default)",
+                        background: "var(--bg-secondary)",
+                        color: qty === 0 ? "#C5221F" : "var(--text-primary)",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                      }}
+                    />
+                  </div>
                 );
               })}
             </div>

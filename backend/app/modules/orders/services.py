@@ -1080,6 +1080,8 @@ class OrderService:
             # Physically dispatch inventory out of store reserved stock exactly once
             if not order.reservation_released:
                 for item in order.items:
+                    if not item.variant_id:
+                        continue
                     await InventoryService.dispatch_stock(
                         db=db,
                         tenant_id=tenant_id,
@@ -1105,6 +1107,8 @@ class OrderService:
             # Release reserved stock back to available pool
             if not order.reservation_released:
                 for item in order.items:
+                    if not item.variant_id:
+                        continue
                     await InventoryService.release_reservation(
                         db=db,
                         tenant_id=tenant_id,
@@ -1137,6 +1141,8 @@ class OrderService:
         elif target_status == "RETURNED":
             # Return inspected goods back into stock
             for item in order.items:
+                if not item.variant_id:
+                    continue
                 await InventoryService.return_customer_stock(
                     db=db,
                     tenant_id=tenant_id,
@@ -1368,6 +1374,8 @@ class OrderService:
         for order in expired_orders:
             # Release reservation
             for item in order.items:
+                if not item.variant_id:
+                    continue
                 await InventoryService.release_reservation(
                     db=db,
                     tenant_id=order.tenant_id,

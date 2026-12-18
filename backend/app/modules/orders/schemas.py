@@ -253,7 +253,7 @@ class OrderItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    variant_id: UUID
+    variant_id: UUID | None = None
     sku: str
     product_name: str
     variant_name: str

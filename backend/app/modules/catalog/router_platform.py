@@ -178,6 +178,7 @@ async def update_platform_product(
         product.status = data.status
     if data.is_published is not None:
         product.is_published = data.is_published
+    await ProductService.sync_variant_stocks(db, product.tenant_id, product, data.variant_stocks)
     await db.commit()
     await db.refresh(product)
     await ProductService._attach_stock_balances(db, [product])
@@ -195,4 +196,4 @@ async def delete_platform_product(
 ):
     prod = (await db.execute(select(Product).where(Product.id == product_id))).scalar_one_or_none()
     if prod:
-        await ProductService.delete_merchant_product(db, prod.tenant_id, product_id)
+        await ProductService.delete_product_permanently(db, prod)

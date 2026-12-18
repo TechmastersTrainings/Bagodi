@@ -29,6 +29,7 @@ export const ProductListPage: React.FC = () => {
   const [selectedProductForVariants, setSelectedProductForVariants] = useState<Product | null>(null);
   const [selectedProductForPhotos, setSelectedProductForPhotos] = useState<Product | null>(null);
   const [selectedProductForEdit, setSelectedProductForEdit] = useState<Product | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Fetch categories
   const { data: categories = [] } = useQuery<Category[]>({
@@ -57,7 +58,17 @@ export const ProductListPage: React.FC = () => {
   const deleteMutation = useMutation({
     mutationFn: (productId: string) => defaultApiClient.delete(`/products/${productId}`),
     onSuccess: () => {
+      setDeleteError(null);
       queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
+    },
+    onError: (err: unknown) => {
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : "Failed to delete product from catalogue, database, and R2 storage."
+      );
     },
   });
 
@@ -181,6 +192,22 @@ export const ProductListPage: React.FC = () => {
       ),
     },
     {
+      key: "stock",
+      header: "Stock",
+      render: (r) => {
+        const totalStock = (r.variants || []).reduce(
+          (sum, v) => sum + Math.max(0, Number(v.availableStock ?? (v as any).available_qty ?? 0) || 0),
+          0
+        );
+        return (
+          <StatusBadge
+            variant={totalStock <= 0 ? "danger" : totalStock <= 5 ? "warning" : "success"}
+            label={totalStock <= 0 ? "Out of Stock (0)" : `${totalStock} Units`}
+          />
+        );
+      },
+    },
+    {
       key: "status",
       header: "Status",
       render: (r) => (
@@ -230,8 +257,10 @@ export const ProductListPage: React.FC = () => {
             variant="ghost"
             leftIcon={<Trash2 size={13} color="#C5221F" />}
             style={{ color: "#C5221F" }}
+            isLoading={deleteMutation.isPending && deleteMutation.variables === r.id}
             onClick={() => {
-              if (window.confirm(`Delete "${r.name}"? This will permanently remove the garment and all its size variants from the catalogue.`)) {
+              if (window.confirm(`Permanently delete "${r.name}"? This removes the product, its size variants from the database, and its images from R2.`)) {
+                setDeleteError(null);
                 deleteMutation.mutate(r.id);
               }
             }}
@@ -353,6 +382,12 @@ export const ProductListPage: React.FC = () => {
           ))}
         </select>
       </div>
+
+      {deleteError && (
+        <div style={{ marginBottom: "var(--space-4)" }}>
+          <ApiErrorCard message={deleteError} />
+        </div>
+      )}
 
       {error ? (
         <ApiErrorCard message="Failed to load product list from catalogue service." onRetry={() => refetch()} />

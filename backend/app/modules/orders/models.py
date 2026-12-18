@@ -171,10 +171,10 @@ class OrderItem(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    variant_id: Mapped[PG_UUID] = mapped_column(
+    variant_id: Mapped[PG_UUID | None] = mapped_column(
         PG_UUID(as_uuid=True),
-        ForeignKey("product_variants.id", ondelete="RESTRICT"),
-        nullable=False,
+        ForeignKey("product_variants.id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
     sku: Mapped[str] = mapped_column(String(80), nullable=False)
