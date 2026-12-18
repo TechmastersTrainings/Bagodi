@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +14,7 @@ import {
   StatusBadge,
   ApiErrorCard,
 } from "@bagodi/shared-components";
-import { Plus, Barcode } from "lucide-react";
+import { Plus, Barcode, Trash2 } from "lucide-react";
 import { formatINR } from "@bagodi/utilities";
 
 export interface VariantManagerModalProps {
@@ -31,6 +31,7 @@ export const VariantManagerModal: React.FC<VariantManagerModalProps> = ({
   const queryClient = useQueryClient();
   const [apiError, setApiError] = useState<string | null>(null);
   const [isAddingVariant, setIsAddingVariant] = useState<boolean>(false);
+  const [localVariants, setLocalVariants] = useState<ProductVariant[]>([]);
 
   const {
     register,
@@ -45,19 +46,45 @@ export const VariantManagerModal: React.FC<VariantManagerModalProps> = ({
     },
   });
 
+  useEffect(() => {
+    setLocalVariants(product?.variants || []);
+    setApiError(null);
+    setIsAddingVariant(false);
+    reset({
+      productId: product?.id || "",
+      initialStock: 0,
+    });
+  }, [product, isOpen, reset]);
+
   // Mutate create variant
   const createVariantMutation = useMutation({
     mutationFn: (payload: VariantCreateFormData) =>
       defaultApiClient.post<ProductVariant>("/variants", payload),
-    onSuccess: () => {
+    onSuccess: (created) => {
+      setLocalVariants((prev) => [...prev, created]);
       queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
       queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
-      reset();
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
+      reset({ productId: product?.id || "", initialStock: 0 });
       setIsAddingVariant(false);
       setApiError(null);
     },
     onError: (err: unknown) => {
       setApiError(err instanceof Error ? err.message : "Failed to create variant. Check for duplicate SKU or Barcode.");
+    },
+  });
+
+  const deleteVariantMutation = useMutation({
+    mutationFn: (variantId: string) => defaultApiClient.delete(`/variants/${variantId}`),
+    onSuccess: (_res, variantId) => {
+      setLocalVariants((prev) => prev.filter((v) => v.id !== variantId));
+      queryClient.invalidateQueries({ queryKey: ["admin-products-list"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory-list"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-valuation"] });
+      setApiError(null);
+    },
+    onError: (err: unknown) => {
+      setApiError(err instanceof Error ? err.message : "Failed to remove variant.");
     },
   });
 
@@ -80,6 +107,27 @@ export const VariantManagerModal: React.FC<VariantManagerModalProps> = ({
         label={`${r.availableStock} Units`}
       />
     )},
+    {
+      key: "actions",
+      header: "",
+      render: (r) =>
+        localVariants.length > 1 ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={<Trash2 size={13} color="#C5221F" />}
+            style={{ color: "#C5221F" }}
+            isLoading={deleteVariantMutation.isPending && deleteVariantMutation.variables === r.id}
+            onClick={() => {
+              if (window.confirm(`Delete size variant "${r.size || r.sku}"?`)) {
+                deleteVariantMutation.mutate(r.id);
+              }
+            }}
+          >
+            Delete
+          </Button>
+        ) : null,
+    },
   ];
 
   return (
@@ -192,7 +240,7 @@ export const VariantManagerModal: React.FC<VariantManagerModalProps> = ({
         {/* Existing Variants Table */}
         <DataTable
           columns={columns}
-          data={product?.variants || []}
+          data={localVariants}
           emptyTitle="No Variants Configured"
           emptyDescription="Click 'Add Variant' above to configure sizes and SKUs for this garment."
         />

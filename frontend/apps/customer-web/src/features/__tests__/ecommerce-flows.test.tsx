@@ -33,6 +33,7 @@ vi.mock("../orders/CustomerDeliveryTrackingModal", () => ({
 import { WishlistPage } from "../account/WishlistPage";
 import { OrdersPage } from "../orders/OrdersPage";
 import { ContactPage } from "../policies/ContactPage";
+import { ProductGallery } from "../product-details/components/ProductGallery";
 
 function renderWithProviders(ui: React.ReactElement) {
   const client = new QueryClient({
@@ -165,6 +166,29 @@ describe("Customer Storefront Production Flows", () => {
       });
     });
     confirmSpy.mockRestore();
+  });
+
+  it("expands ProductGallery main stage full width when product has a single image", () => {
+    const { container: singleContainer } = render(
+      <ProductGallery
+        productName="Classic Lenin Shirt"
+        images={[{ id: "img-1", url: "https://cdn.bagodi.in/shirt.jpg", altText: "Shirt", isPrimary: true, displayOrder: 1 }]}
+      />
+    );
+    expect(singleContainer.firstElementChild?.className).toMatch(/gallerySingle/);
+    expect(screen.queryAllByRole("button", { name: /View photo/i })).toHaveLength(0);
+
+    const { container: multiContainer } = render(
+      <ProductGallery
+        productName="New Kurta"
+        images={[
+          { id: "img-1", url: "https://cdn.bagodi.in/k1.jpg", altText: "Kurta 1", isPrimary: true, displayOrder: 1 },
+          { id: "img-2", url: "https://cdn.bagodi.in/k2.jpg", altText: "Kurta 2", isPrimary: false, displayOrder: 2 },
+        ]}
+      />
+    );
+    expect(multiContainer.firstElementChild?.className).not.toMatch(/gallerySingle/);
+    expect(screen.getAllByRole("button", { name: /View photo/i })).toHaveLength(2);
   });
 });
 

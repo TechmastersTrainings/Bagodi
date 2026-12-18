@@ -193,22 +193,61 @@ async def test_product_stock_sync_and_permanent_delete_with_r2_and_orders(
     stock_by_size = {v["size"]: v["availableStock"] for v in created["variants"]}
     assert stock_by_size == {"S": 0, "M": 4}
 
-    # 2. Update variant stocks via PUT /api/v1/products/{product_id}
+    # 2. Update metadata (slug, brandId, fabricDetails, careInstructions, basePrice) & variant stocks via PUT
+    brand_resp = await client.post(
+        "/api/v1/platform/catalog/brands",
+        json={"name": "Arrow Studio", "slug": "arrow-studio"},
+        headers=headers_a,
+    )
+    assert brand_resp.status_code == 201
+    brand_id = brand_resp.json()["id"]
+
     var_s_id = next(v["id"] for v in created["variants"] if v["size"] == "S")
     var_m_id = next(v["id"] for v in created["variants"] if v["size"] == "M")
     put_resp = await client.put(
         f"/api/v1/products/{product_id}",
         json={
+            "name": "Arrow Tailored Formal Shirt",
+            "slug": "arrow-tailored-formal-shirt",
+            "brandId": brand_id,
+            "basePrice": 2499,
+            "fabricDetails": "100% Giza Cotton",
+            "careInstructions": "Machine wash gentle",
             "variantStocks": [
                 {"variantId": var_s_id, "quantity": 3},
                 {"variantId": var_m_id, "quantity": 0},
-            ]
+            ],
         },
         headers=headers_a,
     )
     assert put_resp.status_code == 200, put_resp.text
-    updated_stock_by_size = {v["size"]: v["availableStock"] for v in put_resp.json()["variants"]}
+    put_body = put_resp.json()
+    assert put_body["name"] == "Arrow Tailored Formal Shirt"
+    assert put_body["slug"] == "arrow-tailored-formal-shirt"
+    assert put_body["brandId"] == brand_id
+    assert put_body["fabricDetails"] == "100% Giza Cotton"
+    assert put_body["careInstructions"] == "Machine wash gentle"
+    assert put_body["basePrice"] == 2499.0
+    updated_stock_by_size = {v["size"]: v["availableStock"] for v in put_body["variants"]}
     assert updated_stock_by_size == {"S": 3, "M": 0}
+
+    # Add and delete a variant on existing product
+    add_var_resp = await client.post(
+        "/api/v1/variants",
+        json={
+            "productId": str(product_id),
+            "size": "L",
+            "colorName": "White",
+            "mrp": 2499,
+            "sellingPrice": 2499,
+            "initialStock": 2,
+        },
+        headers=headers_a,
+    )
+    assert add_var_resp.status_code == 201, add_var_resp.text
+    var_l_id = add_var_resp.json()["id"]
+    del_var_resp = await client.delete(f"/api/v1/variants/{var_l_id}", headers=headers_a)
+    assert del_var_resp.status_code == 204, del_var_resp.text
 
     # 3. Record an order referencing variant S, then verify permanent delete still deletes DB + R2 cleanly
     async with AsyncSessionLocal() as db:

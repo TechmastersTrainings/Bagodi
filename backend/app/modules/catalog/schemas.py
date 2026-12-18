@@ -188,6 +188,8 @@ class ProductCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=250)
     slug: str | None = Field(default=None, max_length=150)
     description: str | None = Field(default=None, max_length=2000)
+    fabric_details: str | None = Field(default=None, max_length=1000, alias="fabricDetails")
+    care_instructions: str | None = Field(default=None, max_length=1000, alias="careInstructions")
     base_price: Decimal | None = Field(default=None, alias="basePrice")
     status: Literal["draft", "active", "archived"] = Field(default="draft")
     is_published: bool = Field(default=True, alias="isPublished")
@@ -218,7 +220,10 @@ class ProductUpdate(BaseModel):
     category_id: UUID | None = Field(default=None, alias="categoryId")
     brand_id: UUID | None = Field(default=None, alias="brandId")
     name: str | None = Field(default=None, min_length=2, max_length=250)
+    slug: str | None = Field(default=None, max_length=150)
     description: str | None = Field(default=None, max_length=2000)
+    fabric_details: str | None = Field(default=None, max_length=1000, alias="fabricDetails")
+    care_instructions: str | None = Field(default=None, max_length=1000, alias="careInstructions")
     base_price: Decimal | None = Field(default=None, alias="basePrice")
     status: Literal["draft", "active", "archived"] | None = Field(default=None)
     is_published: bool | None = Field(default=None, alias="isPublished")
@@ -247,6 +252,8 @@ class ProductDetailResponse(BaseModel):
     name: str
     slug: str
     description: str | None
+    fabric_details: str | None = None
+    care_instructions: str | None = None
     status: str
     is_published: bool
     variants: list[ProductVariantResponse] = Field(default_factory=list)
@@ -285,6 +292,16 @@ class ProductDetailResponse(BaseModel):
     @property
     def brandId(self) -> UUID | None:
         return self.brand_id
+
+    @computed_field
+    @property
+    def fabricDetails(self) -> str | None:
+        return self.fabric_details
+
+    @computed_field
+    @property
+    def careInstructions(self) -> str | None:
+        return self.care_instructions
 
     @computed_field
     @property

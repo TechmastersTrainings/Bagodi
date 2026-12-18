@@ -1,6 +1,7 @@
 import random
 import re
 import time
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
@@ -288,6 +289,8 @@ class ProductService:
             name=data.name,
             slug=product_slug,
             description=data.description,
+            fabric_details=data.fabric_details,
+            care_instructions=data.care_instructions,
             status=data.status,
             is_published=data.is_published,
         )
@@ -473,11 +476,10 @@ class ProductService:
             )
 
     @staticmethod
-    async def update_merchant_product(
-        db: AsyncSession, tenant_id: UUID, product_id: UUID, data: ProductUpdate
-    ) -> Product:
-        product = await ProductService.get_merchant_product(db, tenant_id, product_id)
-
+    async def apply_product_updates(
+        db: AsyncSession, tenant_id: UUID, product: Product, data: ProductUpdate
+    ) -> list[str]:
+        """Apply metadata, slug, category/brand, price, image, and variant stock updates cleanly."""
         if data.category_id is not None:
             await CategoryService.get_category_by_id(db, data.category_id, tenant_id)
             product.category_id = data.category_id
@@ -486,15 +488,76 @@ class ProductService:
             product.brand_id = data.brand_id
         if data.name is not None:
             product.name = data.name
+        if data.slug is not None and data.slug.strip():
+            clean_slug = re.sub(r"[^a-z0-9-]+", "-", data.slug.strip().lower()).strip("-")
+            if clean_slug and clean_slug != product.slug:
+                dup_stmt = select(Product.id).where(
+                    Product.tenant_id == product.tenant_id,
+                    Product.slug == clean_slug,
+                    Product.id != product.id,
+                )
+                if (await db.execute(dup_stmt)).scalar_one_or_none():
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail={
+                            "code": "PRODUCT_SLUG_EXISTS",
+                            "message": f"Product slug '{clean_slug}' already exists.",
+                        },
+                    )
+                product.slug = clean_slug
         if data.description is not None:
             product.description = data.description
+        if data.fabric_details is not None:
+            product.fabric_details = data.fabric_details
+        if data.care_instructions is not None:
+            product.care_instructions = data.care_instructions
         if data.status is not None:
             product.status = data.status
         if data.is_published is not None:
             product.is_published = data.is_published
 
+        if data.base_price is not None and product.variants:
+            target_price = Decimal(str(data.base_price))
+            for v in product.variants:
+                v.base_price = target_price
+                if v.mrp is None or v.mrp < target_price:
+                    v.mrp = target_price
+
+        removed_image_urls: list[str] = []
+        if data.images is not None:
+            old_urls = [img.url for img in list(product.images) if img.url]
+            for img in list(product.images):
+                await db.delete(img)
+            new_urls: set[str] = set()
+            for img_data in data.images:
+                clean_url = storage.upload_base64_data_url(img_data.url, folder="products")
+                if clean_url:
+                    new_urls.add(clean_url)
+                db.add(
+                    ProductImage(
+                        tenant_id=product.tenant_id,
+                        product_id=product.id,
+                        variant_id=img_data.variant_id,
+                        url=clean_url,
+                        alt_text=img_data.alt_text,
+                        sort_order=img_data.sort_order,
+                        is_primary=img_data.is_primary,
+                    )
+                )
+            removed_image_urls = [u for u in dict.fromkeys(old_urls) if u not in new_urls]
+
         await ProductService.sync_variant_stocks(db, tenant_id, product, data.variant_stocks)
+        return removed_image_urls
+
+    @staticmethod
+    async def update_merchant_product(
+        db: AsyncSession, tenant_id: UUID, product_id: UUID, data: ProductUpdate
+    ) -> Product:
+        product = await ProductService.get_merchant_product(db, tenant_id, product_id)
+        removed_image_urls = await ProductService.apply_product_updates(db, tenant_id, product, data)
         await db.commit()
+        for removed_url in removed_image_urls:
+            storage.delete_by_url(removed_url)
         return await ProductService.get_merchant_product(db, tenant_id, product.id)
 
     @staticmethod
@@ -568,6 +631,44 @@ class ProductService:
         await ProductService.delete_product_permanently(db, product)
 
     @staticmethod
+    async def delete_variant_permanently(db: AsyncSession, variant: ProductVariant) -> None:
+        """Delete a variant and clean up stock/cart/order-link references safely."""
+        from app.modules.delivery.models import ShipmentItem
+        from app.modules.inventory.models import (
+            InventoryLedger,
+            PurchaseOrderItem,
+            StockBalance,
+            StockReceiptItem,
+            StoreTransferItem,
+        )
+        from app.modules.orders.models import CartItem, OrderItem, OrderReturnRequest
+
+        await db.execute(
+            update(OrderReturnRequest)
+            .where(OrderReturnRequest.requested_variant_id == variant.id)
+            .values(requested_variant_id=None)
+        )
+        await db.execute(
+            update(ShipmentItem)
+            .where(ShipmentItem.variant_id == variant.id)
+            .values(variant_id=None)
+        )
+        await db.execute(
+            update(OrderItem)
+            .where(OrderItem.variant_id == variant.id)
+            .values(variant_id=None)
+        )
+        await db.execute(delete(CartItem).where(CartItem.variant_id == variant.id))
+        await db.execute(delete(InventoryLedger).where(InventoryLedger.variant_id == variant.id))
+        await db.execute(delete(StockBalance).where(StockBalance.variant_id == variant.id))
+        await db.execute(delete(PurchaseOrderItem).where(PurchaseOrderItem.variant_id == variant.id))
+        await db.execute(delete(StockReceiptItem).where(StockReceiptItem.variant_id == variant.id))
+        await db.execute(delete(StoreTransferItem).where(StoreTransferItem.variant_id == variant.id))
+
+        await db.delete(variant)
+        await db.commit()
+
+    @staticmethod
     async def delete_variant(
         db: AsyncSession, tenant_id: UUID, variant_id: UUID
     ) -> None:
@@ -580,8 +681,7 @@ class ProductService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "VARIANT_NOT_FOUND", "message": "Variant not found."},
             )
-        await db.delete(variant)
-        await db.commit()
+        await ProductService.delete_variant_permanently(db, variant)
 
     @staticmethod
     async def add_variant(

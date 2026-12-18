@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.security import require_platform_admin
+from app.core.storage import storage
 from app.db.session import get_db
 from app.modules.catalog.models import Product
 from app.modules.catalog.schemas import (
@@ -166,23 +167,13 @@ async def update_platform_product(
     product = (await db.execute(stmt)).scalar_one_or_none()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
-    if data.name is not None:
-        product.name = data.name
-    if data.description is not None:
-        product.description = data.description
-    if data.category_id is not None:
-        product.category_id = data.category_id
-    if data.brand_id is not None:
-        product.brand_id = data.brand_id
-    if data.status is not None:
-        product.status = data.status
-    if data.is_published is not None:
-        product.is_published = data.is_published
-    await ProductService.sync_variant_stocks(db, product.tenant_id, product, data.variant_stocks)
+    removed_image_urls = await ProductService.apply_product_updates(
+        db, product.tenant_id, product, data
+    )
     await db.commit()
-    await db.refresh(product)
-    await ProductService._attach_stock_balances(db, [product])
-    return product
+    for removed_url in removed_image_urls:
+        storage.delete_by_url(removed_url)
+    return await ProductService.get_merchant_product(db, product.tenant_id, product.id)
 
 
 @router.delete(

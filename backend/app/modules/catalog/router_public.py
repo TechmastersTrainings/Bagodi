@@ -14,7 +14,7 @@ from app.core.security import (
 )
 from app.core.storage import storage
 from app.db.session import get_db
-from app.modules.catalog.models import Brand, Category, Product, ProductImage, ProductVariant
+from app.modules.catalog.models import Brand, Category, Product, ProductVariant
 from app.modules.catalog.schemas import (
     BrandResponse,
     CategoryResponse,
@@ -285,54 +285,14 @@ async def update_product_direct(
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    if data.name is not None:
-        product.name = data.name
-    if data.description is not None:
-        product.description = data.description
-    if data.category_id is not None:
-        product.category_id = data.category_id
-    if data.brand_id is not None:
-        product.brand_id = data.brand_id
-    if data.status is not None:
-        product.status = data.status
-    if data.is_published is not None:
-        product.is_published = data.is_published
-
-    if data.base_price is not None and product.variants:
-        for v in product.variants:
-            v.base_price = Decimal(str(data.base_price))
-            if v.mrp and v.mrp < v.base_price:
-                v.mrp = v.base_price
-
-    removed_image_urls: list[str] = []
-    if data.images is not None:
-        old_urls = [img.url for img in list(product.images) if img.url]
-        for img in list(product.images):
-            await db.delete(img)
-        new_urls: set[str] = set()
-        for img_data in data.images:
-            clean_url = storage.upload_base64_data_url(img_data.url, folder="products")
-            if clean_url:
-                new_urls.add(clean_url)
-            new_img = ProductImage(
-                tenant_id=product.tenant_id,
-                product_id=product.id,
-                url=clean_url,
-                alt_text=img_data.alt_text,
-                sort_order=img_data.sort_order,
-                is_primary=img_data.is_primary,
-            )
-            db.add(new_img)
-        removed_image_urls = [u for u in dict.fromkeys(old_urls) if u not in new_urls]
-
-    await ProductService.sync_variant_stocks(db, product.tenant_id, product, data.variant_stocks)
+    removed_image_urls = await ProductService.apply_product_updates(
+        db, product.tenant_id, product, data
+    )
     await db.commit()
     for removed_url in removed_image_urls:
         storage.delete_by_url(removed_url)
 
-    await db.refresh(product)
-    await ProductService._attach_stock_balances(db, [product])
-    return product
+    return await ProductService.get_merchant_product(db, product.tenant_id, product.id)
 
 
 @storefront_router.delete(
@@ -427,5 +387,4 @@ async def delete_variant_direct(
     stmt = select(ProductVariant).where(ProductVariant.id == variant_id)
     variant = (await db.execute(stmt)).scalar_one_or_none()
     if variant:
-        await db.delete(variant)
-        await db.commit()
+        await ProductService.delete_variant_permanently(db, variant)

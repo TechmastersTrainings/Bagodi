@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./ProductGallery.module.css";
 import { ProductImage } from "@bagodi/shared-types";
 
@@ -10,12 +10,17 @@ export interface ProductGalleryProps {
 export const ProductGallery: React.FC<ProductGalleryProps> = ({ images, productName }) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [productName, images.length]);
+
+  const hasMultiple = images.length > 1;
   const activeImage = images[selectedIndex] || images[0];
 
   return (
-    <div className={styles.galleryRoot}>
+    <div className={`${styles.galleryRoot} ${!hasMultiple ? styles.gallerySingle : ""}`}>
       {/* Thumbnails */}
-      {images.length > 1 && (
+      {hasMultiple && (
         <div className={styles.thumbnailsList}>
           {images.map((img, idx) => (
             <button
