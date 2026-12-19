@@ -1,4 +1,4 @@
-/* Modave Faithful Product Gallery — Responsive Above-the-Fold Viewport Fit */
+/* Modave Faithful Product Gallery — Responsive Above-the-Fold + Amazon-Style Fabric Hover Zoom */
 
 .galleryRoot {
   display: grid;
@@ -6,6 +6,7 @@
   gap: 14px;
   align-items: start;
   width: 100%;
+  position: relative;
 }
 
 .gallerySingle {
@@ -49,6 +50,12 @@
   display: block;
 }
 
+.stageWrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
 .mainStage {
   position: relative;
   width: 100%;
@@ -62,21 +69,83 @@
   background-color: #FFFFFF;
   border: 1px solid #F0EDE6;
   padding: 8px;
+  cursor: zoom-in;
 }
 
+.mainStageZooming {
+  cursor: crosshair;
+}
+
+/* width/height auto preserves exact rendered image box for pixel-accurate zoom coordinates */
 .mainImage {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   object-position: center center;
   display: block;
-  transition: transform 0.45s ease;
+  transition: transform 0.25s ease;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.mainStage:hover .mainImage {
-  transform: scale(1.03);
+.zoomHintBadge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.72);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.zoomLens {
+  position: absolute;
+  border: 1.5px solid #8C6A34;
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: 0 0 0 9999px rgba(17, 20, 18, 0.08);
+  pointer-events: none;
+  border-radius: 4px;
+  z-index: 3;
+}
+
+/* Desktop Amazon-style side magnifier pane over product details area */
+.zoomFlyoutPane {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 18px);
+  width: min(520px, 42vw);
+  height: 100%;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  background-repeat: no-repeat;
+  border: 1px solid #DFD8CC;
+  box-shadow: 0 24px 56px rgba(17, 20, 18, 0.16);
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.zoomFlyoutLabel {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.78);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .placeholderStage {
@@ -89,6 +158,18 @@
   font-family: "Kumbh Sans", sans-serif;
   font-size: 14px;
   letter-spacing: 0.14em;
+}
+
+/* Tablet fallback: zoom smoothly inside stage if narrow desktop lacks room for side pane */
+@media (max-width: 1080px) {
+  .zoomFlyoutPane,
+  .zoomLens {
+    display: none;
+  }
+
+  .mainStage:hover .mainImage {
+    transform: scale(1.75);
+  }
 }
 
 @media (max-width: 1024px) {
@@ -134,5 +215,9 @@
     order: 1;
     height: clamp(260px, 50dvh, 430px);
     padding: 6px;
+  }
+
+  .zoomHintBadge {
+    display: none;
   }
 }

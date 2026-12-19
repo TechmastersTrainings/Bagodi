@@ -189,6 +189,40 @@ describe("Customer Storefront Production Flows", () => {
     );
     expect(multiContainer.firstElementChild?.className).not.toMatch(/gallerySingle/);
     expect(screen.getAllByRole("button", { name: /View photo/i })).toHaveLength(2);
+
+    // Amazon-style fabric hover zoom triggers lens & flyout when hovering active image bounds
+    const mainStage = multiContainer.querySelector('[data-testid="product-main-stage"]') as HTMLElement;
+    const mainImg = mainStage.querySelector("img") as HTMLImageElement;
+    Object.defineProperty(mainImg, "complete", { value: true, configurable: true });
+    Object.defineProperty(mainImg, "naturalWidth", { value: 800, configurable: true });
+    vi.spyOn(mainStage, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 500,
+      bottom: 600,
+      width: 500,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(mainImg, "getBoundingClientRect").mockReturnValue({
+      left: 50,
+      top: 20,
+      right: 450,
+      bottom: 580,
+      width: 400,
+      height: 560,
+      x: 50,
+      y: 20,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.mouseMove(mainStage, { clientX: 250, clientY: 220 });
+    expect(screen.getByTestId("product-zoom-flyout")).toBeInTheDocument();
+
+    fireEvent.mouseLeave(mainStage);
+    expect(screen.queryByTestId("product-zoom-flyout")).not.toBeInTheDocument();
   });
 });
 
