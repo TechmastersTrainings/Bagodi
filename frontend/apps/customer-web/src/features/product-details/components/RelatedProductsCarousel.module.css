@@ -1,0 +1,230 @@
+.carouselSection {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid #E9E6DF;
+}
+
+.headerRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.heading {
+  margin: 0;
+  font-family: "Kumbh Sans", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #181818;
+  letter-spacing: -0.01em;
+}
+
+.pageIndicator {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4D4E4F;
+  white-space: nowrap;
+}
+
+.carouselFrame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navBtn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #D5D9D9;
+  background-color: #FFFFFF;
+  color: #181818;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(15, 17, 17, 0.08);
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  background-color: #F7FAFA;
+  border-color: #A2A6AC;
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.gridTrack {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  border-radius: 6px;
+  padding: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.card:hover {
+  background-color: #FAF8F4;
+}
+
+.thumbWrap {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: #FFFFFF;
+  border: 1px solid #EFECE6;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  margin-bottom: 10px;
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.22s ease;
+}
+
+.card:hover .thumbImg {
+  transform: scale(1.04);
+}
+
+.thumbPlaceholder {
+  font-size: 11px;
+  color: #8C8A84;
+  text-align: center;
+}
+
+.brandLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B655D;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titleLink {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #0F5B6B;
+  margin: 0 0 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card:hover .titleLink {
+  color: #6B1E2B;
+  text-decoration: underline;
+}
+
+.priceLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.discountText {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #B12704;
+}
+
+.sellingPrice {
+  font-size: 16px;
+  font-weight: 700;
+  color: #181818;
+}
+
+.mrpLine {
+  font-size: 11.5px;
+  color: #565959;
+  margin-bottom: 3px;
+}
+
+.mrpValue {
+  text-decoration: line-through;
+}
+
+.deliveryLine {
+  font-size: 11.5px;
+  color: #3E3A34;
+  line-height: 1.35;
+}
+
+.lowStockNote {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #B12704;
+}
+
+@media (max-width: 1199px) {
+  .gridTrack {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .gridTrack {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .carouselSection {
+    margin-top: 36px;
+    padding-top: 22px;
+  }
+
+  .heading {
+    font-size: 18px;
+  }
+
+  .carouselFrame {
+    gap: 6px;
+  }
+
+  .navBtn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .gridTrack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sellingPrice {
+    font-size: 14.5px;
+  }
+}

@@ -6,7 +6,7 @@ import { defaultApiClient } from "@bagodi/api-client";
 import { Product, ProductVariant, PaginatedResponse } from "@bagodi/shared-types";
 import { useAuth } from "@bagodi/authentication";
 import { ProductGallery } from "./components/ProductGallery";
-import { ProductCard } from "../catalogue/components/ProductCard";
+import { RelatedProductsCarousel } from "./components/RelatedProductsCarousel";
 import {
   Button,
   SkeletonCard,
@@ -87,20 +87,21 @@ export const ProductDetailPage: React.FC = () => {
     product?.id && wishlistItems.some((item) => item.productId === product.id)
   );
 
-  // Related products in same category
-  const { data: relatedData } = useQuery<PaginatedResponse<Product>>({
-    queryKey: ["related-products", product?.category?.id],
+  // Related products in same category (API returns array or paginated response)
+  const { data: relatedData } = useQuery<Product[] | PaginatedResponse<Product>>({
+    queryKey: ["related-products", product?.category?.id || product?.categoryId],
     queryFn: () =>
-      defaultApiClient.get<PaginatedResponse<Product>>("/products", {
-        params: { categoryId: product?.category?.id, pageSize: 5 },
+      defaultApiClient.get<Product[] | PaginatedResponse<Product>>("/products", {
+        params: { categoryId: product?.category?.id || product?.categoryId, pageSize: 30 },
       }),
-    enabled: Boolean(product?.category?.id),
+    enabled: Boolean(product?.category?.id || product?.categoryId),
     retry: false,
   });
 
-  const relatedProducts = (relatedData?.items || [])
-    .filter((p) => p.id !== product?.id)
-    .slice(0, 4);
+  const relatedProducts = React.useMemo(() => {
+    const rawList = Array.isArray(relatedData) ? relatedData : relatedData?.items || [];
+    return rawList.filter((p) => p.id !== product?.id && p.status !== "archived");
+  }, [relatedData, product?.id]);
 
   // Extract clean apparel sizes (S, M, L, XL, XXL) without numeric clutter or XS/3XL
   const variants = product?.variants || [];
@@ -645,17 +646,8 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. Related Products Section */}
-        {relatedProducts.length > 0 && (
-          <section className={styles.relatedSection}>
-            <h2 className={styles.relatedHeading}>Related Products</h2>
-            <div className={styles.relatedGrid}>
-              {relatedProducts.map((rel) => (
-                <ProductCard key={rel.id} product={rel} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* 4. Products Related To This Item Carousel */}
+        <RelatedProductsCarousel products={relatedProducts} />
       </div>
     </div>
   );

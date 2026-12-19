@@ -34,6 +34,7 @@ import { WishlistPage } from "../account/WishlistPage";
 import { OrdersPage } from "../orders/OrdersPage";
 import { ContactPage } from "../policies/ContactPage";
 import { ProductGallery } from "../product-details/components/ProductGallery";
+import { RelatedProductsCarousel } from "../product-details/components/RelatedProductsCarousel";
 
 function renderWithProviders(ui: React.ReactElement) {
   const client = new QueryClient({
@@ -223,6 +224,52 @@ describe("Customer Storefront Production Flows", () => {
 
     fireEvent.mouseLeave(mainStage);
     expect(screen.queryByTestId("product-zoom-flyout")).not.toBeInTheDocument();
+  });
+
+  it("renders RelatedProductsCarousel with Page X of Y indicator and Next/Prev arrow pagination", () => {
+    const sampleProducts = Array.from({ length: 8 }, (_, idx) => ({
+      id: `prod-${idx + 1}`,
+      name: `BlackBerry Shirt ${idx + 1}`,
+      slug: `blackberry-shirt-${idx + 1}`,
+      basePrice: 2499 + idx * 100,
+      isActive: true,
+      brand: { id: "brand-bb", name: "BlackBerry", slug: "blackberry" },
+      images: [
+        {
+          id: `img-${idx + 1}`,
+          url: `https://cdn.bagodi.in/shirt-${idx + 1}.jpg`,
+          altText: `Shirt ${idx + 1} — Studio Front`,
+          isPrimary: false,
+          displayOrder: 2,
+        },
+      ],
+      variants: [
+        {
+          id: `var-${idx + 1}`,
+          sku: `SKU-${idx + 1}`,
+          size: "M",
+          sellingPrice: 2499 + idx * 100,
+          mrp: 2999 + idx * 100,
+          availableStock: 2,
+        },
+      ],
+    })) as any;
+
+    render(
+      <MemoryRouter>
+        <RelatedProductsCarousel products={sampleProducts} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("Products related to this item")).toBeInTheDocument();
+    const pageText = screen.getByTestId("related-page-indicator").textContent || "";
+    expect(pageText).toMatch(/^Page 1 of \d+$/);
+
+    fireEvent.click(screen.getByRole("button", { name: /Next related products/i }));
+    expect(screen.getByTestId("related-page-indicator").textContent).toMatch(/^Page 2 of \d+$/);
+
+    fireEvent.click(screen.getByRole("button", { name: /Previous related products/i }));
+    expect(screen.getByTestId("related-page-indicator").textContent).toMatch(/^Page 1 of \d+$/);
   });
 });
 
