@@ -4,7 +4,7 @@
   font-family: "Kumbh Sans", sans-serif;
   background-color: #FFFFFF;
   color: #181818;
-  padding: 16px 0 64px;
+  padding: 12px 0 64px;
 }
 
 .container {
@@ -19,7 +19,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .breadcrumbs {
