@@ -51,6 +51,13 @@ export const ProductPhotoManager: React.FC<ProductPhotoManagerProps> = ({
   const [enteredUrl, setEnteredUrl] = useState<string>("");
   const [uploadingSlot, setUploadingSlot] = useState<number | null>(null);
   const fileInputRefs = useRef<{ [key: number]: HTMLInputElement | null }>({});
+  const sessionUploadedUrlsRef = useRef<Set<string>>(new Set());
+
+  const cleanupSessionUploadIfUnused = (candidateUrl: string | undefined) => {
+    if (!candidateUrl || !sessionUploadedUrlsRef.current.has(candidateUrl)) return;
+    sessionUploadedUrlsRef.current.delete(candidateUrl);
+    void defaultApiClient.delete("/media", { params: { url: candidateUrl } }).catch(() => undefined);
+  };
 
   const handleFileUpload = async (slotNumber: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,6 +71,7 @@ export const ProductPhotoManager: React.FC<ProductPhotoManagerProps> = ({
 
       const res = await defaultApiClient.post<{ url: string }>("/media/upload", formData);
       if (res && res.url) {
+        sessionUploadedUrlsRef.current.add(res.url);
         assignImageToSlot(slotNumber, res.url, file.name);
       } else {
         throw new Error("No URL returned from R2 media upload");
@@ -94,6 +102,10 @@ export const ProductPhotoManager: React.FC<ProductPhotoManagerProps> = ({
     };
 
     if (existingIndex >= 0) {
+      const previousUrl = currentList[existingIndex].url;
+      if (previousUrl && previousUrl !== url) {
+        cleanupSessionUploadIfUnused(previousUrl);
+      }
       currentList[existingIndex] = {
         ...currentList[existingIndex],
         url,
@@ -115,6 +127,10 @@ export const ProductPhotoManager: React.FC<ProductPhotoManagerProps> = ({
   };
 
   const handleRemoveSlot = (slotNumber: number) => {
+    const removed = images.find((img) => img.displayOrder === slotNumber);
+    if (removed?.url) {
+      cleanupSessionUploadIfUnused(removed.url);
+    }
     const filtered = images.filter((img) => img.displayOrder !== slotNumber);
     onChange(filtered);
   };

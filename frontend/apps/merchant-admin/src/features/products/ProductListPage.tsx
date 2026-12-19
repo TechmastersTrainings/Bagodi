@@ -289,7 +289,15 @@ export const ProductListPage: React.FC = () => {
         </div>
 
         <div style={{ display: "flex", gap: "var(--space-3)" }}>
-          <Button size="sm" variant="secondary" leftIcon={<RefreshCw size={14} />} onClick={() => refetch()}>
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={<RefreshCw size={14} />}
+            onClick={() => {
+              void defaultApiClient.post("/media/sync-cleanup").catch(() => undefined);
+              void refetch();
+            }}
+          >
             Sync
           </Button>
           <Button

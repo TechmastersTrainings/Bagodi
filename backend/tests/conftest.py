@@ -16,8 +16,28 @@ settings = get_settings()
 settings.otp_provider = "in_memory"
 
 
+def _ensure_safe_test_database() -> None:
+    """Prevent accidental destructive test truncation on non-test or remote production databases."""
+    import os
+    from urllib.parse import urlparse
+
+    if os.environ.get("BAGODI_ALLOW_TEST_TRUNCATE") == "1":
+        return
+    parsed = urlparse(settings.database_url)
+    host = (parsed.hostname or "").lower()
+    db_name = (parsed.path or "").lstrip("/").lower()
+    is_local = host in ("localhost", "127.0.0.1", "::1", "")
+    is_test_db = "test" in db_name
+    if not (is_local or is_test_db):
+        raise RuntimeError(
+            f"Refusing to run destructive pytest cleanup against non-test database '{host}/{db_name}'. "
+            "Set DATABASE_URL to a local/test DB or export BAGODI_ALLOW_TEST_TRUNCATE=1 on an isolated branch."
+        )
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def cleanup_db_after_each_test():
+    _ensure_safe_test_database()
     InMemoryTestOTPProvider.clear()
     yield
     # Clean up test transactions to keep the database completely clean and free of leftover test data

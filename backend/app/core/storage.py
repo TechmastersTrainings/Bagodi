@@ -129,6 +129,20 @@ class CloudflareR2Storage:
                 return False
         return False
 
+    def list_object_keys(self, prefix: str = "products/") -> list[str]:
+        """List all object keys currently stored in Cloudflare R2 under the given prefix."""
+        client = self._get_client()
+        if not client or not self.settings.r2_bucket_name:
+            return []
+        keys: list[str] = []
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=self.settings.r2_bucket_name, Prefix=prefix):
+            for obj in page.get("Contents", []):
+                key = obj.get("Key")
+                if key:
+                    keys.append(key)
+        return keys
+
     def extract_object_key(self, file_url: str) -> str | None:
         """Extracts the Cloudflare R2 object key from a CDN/R2 URL or relative key, or None for external URLs."""
         if not file_url or not isinstance(file_url, str):

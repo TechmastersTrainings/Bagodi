@@ -1,14 +1,45 @@
 import io
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import SecurityPrincipal, get_security_principal
 from app.core.storage import storage
+from app.db.session import get_db
+from app.modules.catalog.models import ProductImage
 
 router = APIRouter(prefix="/media", tags=["Media Storage"])
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 ALLOWED_FOLDERS = {"products", "boutiques", "kyc", "branding", "banners"}
+PROTECTED_STATIC_KEYS = {
+    "products/27487cc39d0b4ec780a7c09f5f17e5f0.webp",
+    "products/14ead1c2d388489794c70e945413f7df.jpg",
+}
+
+
+def _require_catalog_media_principal(principal: SecurityPrincipal) -> None:
+    allowed_roles = {"SUPER_ADMIN", "MERCHANT_OWNER", "MERCHANT_ADMIN", "STORE_MANAGER"}
+    has_role = any(r in allowed_roles for r in (principal.roles or ()))
+    is_authorized = (
+        principal.is_platform_user
+        or has_role
+        or principal.has_permission("catalog.products.delete")
+        or principal.has_permission("catalog.products.update")
+        or principal.has_permission("catalog.*")
+        or principal.has_permission("platform.*")
+        or principal.has_permission("platform.admin")
+    )
+    if not is_authorized:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "PERMISSION_DENIED",
+                "message": "Requires merchant or platform admin permissions to manage media.",
+            },
+        )
 
 
 @router.post("/upload")
@@ -76,3 +107,49 @@ async def upload_media_file(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to upload file to Cloudflare R2: {e!s}",
         ) from e
+
+
+@router.delete("")
+async def delete_unreferenced_media(
+    principal: Annotated[SecurityPrincipal, Depends(get_security_principal)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    url: Annotated[str, Query(description="R2 CDN URL or object key to remove if unreferenced")],
+):
+    """Delete an unreferenced R2 asset (e.g. replaced/removed before saving a product)."""
+    _require_catalog_media_principal(principal)
+    object_key = storage.extract_object_key(url)
+    if not object_key:
+        return {"deleted": False, "reason": "not_an_r2_asset"}
+    prefix = object_key.split("/", 1)[0]
+    if prefix not in ALLOWED_FOLDERS or object_key in PROTECTED_STATIC_KEYS:
+        return {"deleted": False, "reason": "protected_asset"}
+
+    # Ensure we never delete any object still attached in product_images
+    existing_urls = (await db.execute(select(ProductImage.url))).scalars().all()
+    if any(storage.extract_object_key(u) == object_key for u in existing_urls if u):
+        return {"deleted": False, "reason": "still_referenced_in_db"}
+
+    deleted = storage.delete_file(object_key)
+    return {"deleted": deleted, "key": object_key}
+
+
+@router.post("/sync-cleanup")
+async def sync_and_prune_orphan_media(
+    principal: Annotated[SecurityPrincipal, Depends(get_security_principal)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """Compare live product_images against Cloudflare R2 products/ prefix and prune unreferenced orphans."""
+    _require_catalog_media_principal(principal)
+    db_urls = (await db.execute(select(ProductImage.url))).scalars().all()
+    live_keys = {k for k in (storage.extract_object_key(u) for u in db_urls if u) if k}
+    keep_keys = live_keys | PROTECTED_STATIC_KEYS
+
+    r2_keys = storage.list_object_keys(prefix="products/")
+    orphans = [k for k in r2_keys if k not in keep_keys]
+    deleted_keys = [k for k in orphans if storage.delete_file(k)]
+    return {
+        "dbImageCount": len(live_keys),
+        "r2BeforeCount": len(r2_keys),
+        "orphansDeleted": len(deleted_keys),
+        "r2AfterCount": len(r2_keys) - len(deleted_keys),
+    }

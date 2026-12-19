@@ -550,14 +550,26 @@ class ProductService:
         return removed_image_urls
 
     @staticmethod
+    async def _delete_unreferenced_r2_urls(db: AsyncSession, candidate_urls: list[str]) -> None:
+        """Delete candidate R2 image URLs only if no remaining ProductImage row references them."""
+        unique_urls = [u for u in dict.fromkeys(candidate_urls) if u]
+        if not unique_urls:
+            return
+        still_used_stmt = select(ProductImage.url).where(ProductImage.url.in_(unique_urls))
+        still_used = set((await db.execute(still_used_stmt)).scalars().all())
+        for url in unique_urls:
+            if url in still_used:
+                continue
+            storage.delete_by_url(url)
+
+    @staticmethod
     async def update_merchant_product(
         db: AsyncSession, tenant_id: UUID, product_id: UUID, data: ProductUpdate
     ) -> Product:
         product = await ProductService.get_merchant_product(db, tenant_id, product_id)
         removed_image_urls = await ProductService.apply_product_updates(db, tenant_id, product, data)
         await db.commit()
-        for removed_url in removed_image_urls:
-            storage.delete_by_url(removed_url)
+        await ProductService._delete_unreferenced_r2_urls(db, removed_image_urls)
         return await ProductService.get_merchant_product(db, tenant_id, product.id)
 
     @staticmethod
@@ -616,12 +628,14 @@ class ProductService:
             await db.execute(delete(StockReceiptItem).where(StockReceiptItem.variant_id.in_(variant_ids)))
             await db.execute(delete(StoreTransferItem).where(StoreTransferItem.variant_id.in_(variant_ids)))
 
-        await db.delete(product)
+        await db.execute(delete(ProductImage).where(img_cond))
+        await db.execute(delete(ProductVariant).where(ProductVariant.product_id == product.id))
+        await db.execute(delete(Product).where(Product.id == product.id))
+        db.expire_all()
         await db.commit()
 
         # Delete R2 objects only after the database commit succeeds
-        for url in image_urls:
-            storage.delete_by_url(url)
+        await ProductService._delete_unreferenced_r2_urls(db, image_urls)
 
     @staticmethod
     async def delete_merchant_product(
@@ -632,7 +646,7 @@ class ProductService:
 
     @staticmethod
     async def delete_variant_permanently(db: AsyncSession, variant: ProductVariant) -> None:
-        """Delete a variant and clean up stock/cart/order-link references safely."""
+        """Delete a variant and clean up stock/cart/order-link/variant-image references safely."""
         from app.modules.delivery.models import ShipmentItem
         from app.modules.inventory.models import (
             InventoryLedger,
@@ -642,6 +656,20 @@ class ProductService:
             StoreTransferItem,
         )
         from app.modules.orders.models import CartItem, OrderItem, OrderReturnRequest
+
+        variant_img_urls = list(
+            dict.fromkeys(
+                u
+                for u in (
+                    await db.execute(
+                        select(ProductImage.url).where(ProductImage.variant_id == variant.id)
+                    )
+                )
+                .scalars()
+                .all()
+                if u
+            )
+        )
 
         await db.execute(
             update(OrderReturnRequest)
@@ -664,9 +692,12 @@ class ProductService:
         await db.execute(delete(PurchaseOrderItem).where(PurchaseOrderItem.variant_id == variant.id))
         await db.execute(delete(StockReceiptItem).where(StockReceiptItem.variant_id == variant.id))
         await db.execute(delete(StoreTransferItem).where(StoreTransferItem.variant_id == variant.id))
+        await db.execute(delete(ProductImage).where(ProductImage.variant_id == variant.id))
 
-        await db.delete(variant)
+        await db.execute(delete(ProductVariant).where(ProductVariant.id == variant.id))
+        db.expire_all()
         await db.commit()
+        await ProductService._delete_unreferenced_r2_urls(db, variant_img_urls)
 
     @staticmethod
     async def delete_variant(

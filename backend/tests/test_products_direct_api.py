@@ -297,3 +297,59 @@ async def test_product_stock_sync_and_permanent_delete_with_r2_and_orders(
         refreshed_item = (await db.execute(select(OrderItem).where(OrderItem.id == order_item_id))).scalar_one()
         assert refreshed_item.variant_id is None
         assert refreshed_item.product_name == "Arrow Tailored Shirt"
+
+    # 4. Verify DELETE /media guards referenced assets and deletes unreferenced R2 assets + sync-cleanup prunes orphans
+    kept_key = "products/kept-live.jpg"
+    orphan_key = "products/orphan-stale.jpg"
+    deleted_keys: list[str] = []
+    monkeypatch.setattr(storage, "list_object_keys", lambda prefix="products/": [kept_key, orphan_key])
+    monkeypatch.setattr(storage, "delete_file", lambda key: deleted_keys.append(key) or True)
+
+    prod2_resp = await client.post(
+        "/api/v1/products",
+        json={
+            "name": "Kept Silk Shirt",
+            "categoryId": cat_id,
+            "basePrice": 2999.00,
+            "isPublished": True,
+            "images": [
+                {
+                    "url": f"https://assets.bagodi.in/{kept_key}",
+                    "altText": "Kept Front",
+                    "displayOrder": 1,
+                    "isPrimary": True,
+                }
+            ],
+        },
+        headers=headers_a,
+    )
+    assert prod2_resp.status_code == 201, prod2_resp.text
+
+    del_kept_resp = await client.delete(
+        "/api/v1/media",
+        params={"url": f"https://assets.bagodi.in/{kept_key}"},
+        headers=headers_a,
+    )
+    assert del_kept_resp.status_code == 200
+    assert del_kept_resp.json()["deleted"] is False
+    assert del_kept_resp.json()["reason"] == "still_referenced_in_db"
+
+    del_orphan_resp = await client.delete(
+        "/api/v1/media",
+        params={"url": f"https://assets.bagodi.in/{orphan_key}"},
+        headers=headers_a,
+    )
+    assert del_orphan_resp.status_code == 200
+    assert del_orphan_resp.json() == {"deleted": True, "key": orphan_key}
+    assert deleted_keys == [orphan_key]
+
+    deleted_keys.clear()
+    sync_resp = await client.post("/api/v1/media/sync-cleanup", headers=headers_a)
+    assert sync_resp.status_code == 200
+    assert sync_resp.json() == {
+        "dbImageCount": 1,
+        "r2BeforeCount": 2,
+        "orphansDeleted": 1,
+        "r2AfterCount": 1,
+    }
+    assert deleted_keys == [orphan_key]
