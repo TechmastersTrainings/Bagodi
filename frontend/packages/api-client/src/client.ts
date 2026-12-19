@@ -40,6 +40,29 @@ function getEnvVar(key: string): string | undefined {
   return undefined;
 }
 
+const COLD_START_TIMEOUT_MS = 65000;
+const TRANSIENT_WAKE_STATUSES = new Set([502, 503, 504]);
+const IDEMPOTENT_METHODS = new Set(["GET", "HEAD"]);
+const RETRY_DELAY_MS = 1200;
+
+function sleepWithSignal(ms: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 export class ApiClient {
   private baseUrl: string;
   private defaultTimeoutMs: number;
@@ -66,7 +89,7 @@ export class ApiClient {
     }
 
     this.baseUrl = resolvedBase;
-    this.defaultTimeoutMs = config.defaultTimeoutMs || 30000;
+    this.defaultTimeoutMs = config.defaultTimeoutMs ?? COLD_START_TIMEOUT_MS;
   }
 
   public updateConfig(authConfig: ApiClientAuthConfig): void {
@@ -151,22 +174,63 @@ export class ApiClient {
       }
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const method = (fetchInit.method || "GET").toUpperCase();
+    const canRetryWake = IDEMPOTENT_METHODS.has(method);
+    const maxAttempts = canRetryWake ? 2 : 1;
 
-    try {
-      let response: Response;
+    const executeFetch = async (signal: AbortSignal): Promise<Response> => {
       try {
-        response = await fetch(url, {
+        return await fetch(url, {
           ...fetchInit,
           headers,
-          signal: fetchInit.signal || controller.signal,
+          signal,
         });
       } catch (err: any) {
-        if (err.name === "AbortError") {
+        if (err?.name === "AbortError") {
           throw new NetworkError("Request timed out");
         }
         throw new NetworkError(err?.message || "Network request failed. Ensure backend service is reachable.");
+      }
+    };
+
+    const controller = new AbortController();
+    const externalSignal = fetchInit.signal;
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+      }
+    }
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      let response: Response | null = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          response = await executeFetch(controller.signal);
+          if (
+            attempt < maxAttempts &&
+            TRANSIENT_WAKE_STATUSES.has(response.status) &&
+            !controller.signal.aborted
+          ) {
+            await sleepWithSignal(RETRY_DELAY_MS, controller.signal);
+            continue;
+          }
+          break;
+        } catch (err) {
+          const isCallerOrTimeoutAbort = controller.signal.aborted;
+          if (attempt < maxAttempts && !isCallerOrTimeoutAbort && err instanceof NetworkError) {
+            await sleepWithSignal(RETRY_DELAY_MS, controller.signal);
+            continue;
+          }
+          throw err;
+        }
+      }
+
+      if (!response) {
+        throw new NetworkError("Network request failed. Ensure backend service is reachable.");
       }
 
       // Handle 401 Unauthorized with token refresh mutex
@@ -207,11 +271,7 @@ export class ApiClient {
         const newToken = await this.refreshPromise;
         if (newToken) {
           headers.set("Authorization", `Bearer ${newToken}`);
-          response = await fetch(url, {
-            ...fetchInit,
-            headers,
-            signal: fetchInit.signal || controller.signal,
-          });
+          response = await executeFetch(controller.signal);
         }
       }
 
@@ -232,6 +292,7 @@ export class ApiClient {
       return (await response.text()) as unknown as T;
     } finally {
       clearTimeout(timer);
+      externalSignal?.removeEventListener("abort", onExternalAbort);
     }
   }
 

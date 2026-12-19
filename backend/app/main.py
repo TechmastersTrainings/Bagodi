@@ -272,6 +272,7 @@ async def general_exception_handler(request: Request, exc: Exception):
     )
 
 
+app.include_router(health_router)
 app.include_router(health_router, prefix=settings.api_v1_prefix)
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
 app.include_router(merchant_users_router, prefix=settings.api_v1_prefix)

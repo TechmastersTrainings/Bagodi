@@ -1,8 +1,9 @@
 import "@bagodi/design-system/css";
-import React, { Component, ErrorInfo, ReactNode } from "react";
+import React, { Component, ErrorInfo, ReactNode, useEffect } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@bagodi/authentication";
+import { defaultApiClient } from "@bagodi/api-client";
 import { AppRoutes } from "./routes/AppRoutes";
 import { Button } from "@bagodi/shared-components";
 
@@ -83,6 +84,13 @@ const queryClient = new QueryClient({
 });
 
 export const App: React.FC = () => {
+  // Proactively wake the backend service as soon as a visitor lands on any route
+  useEffect(() => {
+    const mode = (import.meta as any)?.env?.MODE;
+    if (typeof window === "undefined" || mode === "test") return;
+    void defaultApiClient.get("/health", { skipAuth: true }).catch(() => undefined);
+  }, []);
+
   return (
     <AppErrorBoundary>
       <QueryClientProvider client={queryClient}>

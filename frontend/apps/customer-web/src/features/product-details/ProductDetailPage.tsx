@@ -88,19 +88,22 @@ export const ProductDetailPage: React.FC = () => {
   );
 
   // Related products in same category (API returns array or paginated response)
+  const categoryId = product?.category?.id || (product as { categoryId?: string } | undefined)?.categoryId;
   const { data: relatedData } = useQuery<Product[] | PaginatedResponse<Product>>({
-    queryKey: ["related-products", product?.category?.id || product?.categoryId],
+    queryKey: ["related-products", categoryId],
     queryFn: () =>
       defaultApiClient.get<Product[] | PaginatedResponse<Product>>("/products", {
-        params: { categoryId: product?.category?.id || product?.categoryId, pageSize: 30 },
+        params: { categoryId, pageSize: 30 },
       }),
-    enabled: Boolean(product?.category?.id || product?.categoryId),
+    enabled: Boolean(categoryId),
     retry: false,
   });
 
   const relatedProducts = React.useMemo(() => {
     const rawList = Array.isArray(relatedData) ? relatedData : relatedData?.items || [];
-    return rawList.filter((p) => p.id !== product?.id && p.status !== "archived");
+    return rawList.filter(
+      (p) => p.id !== product?.id && !p.isArchived && (p as { status?: string }).status !== "archived"
+    );
   }, [relatedData, product?.id]);
 
   // Extract clean apparel sizes (S, M, L, XL, XXL) without numeric clutter or XS/3XL
